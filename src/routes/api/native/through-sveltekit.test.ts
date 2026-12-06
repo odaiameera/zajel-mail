@@ -106,6 +106,8 @@ const SIGNED_IN: [path: string, mail: boolean][] = [
 	['/api/native/folder/abc', true],
 	['/api/native/flagged', true],
 	['/api/native/search?q=invoice', true],
+	['/api/native/email/abc', true],
+	['/api/native/email/abc?single=1&load=1', true],
 	['/api/native/settings', true],
 	['/api/native/settings/inbox-tabs', true],
 	['/api/native/settings/out-of-office', false]
