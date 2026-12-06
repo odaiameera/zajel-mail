@@ -613,6 +613,7 @@ npm run build     # production build
 | `src/lib/icons.ts` | The icon registry. Every icon is named by the job it does. |
 | `src/routes/(app)/` | The app's pages: inbox, folders, search, calendar, contacts and settings. |
 | `src/routes/api/` | JSON endpoints the pages call. |
+| `src/routes/api/native/` | JSON for a native client: sign-in, the app shell, the message lists and settings data, answered by the pages' own loads and form actions. |
 | `src/lib/server/db/migrations/` | Numbered SQL migrations. They run automatically at startup. |
 
 ### How we work
