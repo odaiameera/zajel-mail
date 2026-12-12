@@ -22,10 +22,6 @@ export function fromDayKey(key: string): Date {
 	return new Date(y, (m ?? 1) - 1, d ?? 1);
 }
 
-export function isValidDayKey(key: string | null | undefined): key is string {
-	return !!key && /^\d{4}-\d{2}-\d{2}$/.test(key) && !isNaN(fromDayKey(key).getTime());
-}
-
 export function startOfDay(d: Date): Date {
 	return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }

@@ -14,6 +14,7 @@ import { upcomingReminders } from '../calendar/service';
 import { inboxHoldSince } from '../mail-pipeline/hold';
 import { heldCondition, holdRecheckDelay, splitHeld } from '$lib/inbox-hold';
 import { sendPushToUser, type PushPayload } from './send';
+import { listenForEmailChanges } from '../jmap-event-stream';
 
 /**
  * Push notifications for new mail and event reminders, sent from the server
@@ -39,9 +40,6 @@ const REMINDER_HORIZON_MS = REMINDER_POLL_MS + 60_000;
 const SENT_REMINDER_TTL_MS = 2 * 86_400_000;
 /** Gathers a burst of state changes (delivery, then Jev or rules moving it) into one check. */
 const CHECK_DEBOUNCE_MS = 2_000;
-const PING_SECONDS = 60;
-/** No bytes, not even a ping, for this long: the stream is dead. */
-const STALL_MS = PING_SECONDS * 3 * 1000;
 const MIN_BACKOFF_MS = 5_000;
 const MAX_BACKOFF_MS = 5 * 60_000;
 const MAILBOX_CACHE_MS = 10 * 60_000;
@@ -169,47 +167,15 @@ export class MailWatcher {
 	}
 
 	/** Hold the account's event stream open until it ends, stalls or is stopped. */
-	private async listen(auth: AuthState, onOpen: () => void): Promise<void> {
-		const controller = new AbortController();
-		this.abort = controller;
-		let stall: ReturnType<typeof setTimeout> | undefined;
-		const resetStall = () => {
-			clearTimeout(stall);
-			stall = setTimeout(() => controller.abort(), STALL_MS);
-		};
-		try {
-			const res = await fetch(
-				`${auth.apiUrl}eventsource/?types=Email&closeafter=no&ping=${PING_SECONDS}`,
-				{
-					headers: { Authorization: auth.authHeader, Accept: 'text/event-stream' },
-					signal: controller.signal
-				}
-			);
-			if (res.status === 401) throw new JMAPAuthError('Authentication failed');
-			if (!res.ok || !res.body) throw new Error(`event stream ${res.status}`);
+	private listen(auth: AuthState, onOpen: () => void): Promise<void> {
+		this.abort = new AbortController();
+		const schedule = () => this.scheduleCheck();
+		return listenForEmailChanges(auth, this.abort, () => {
 			console.log(`[push] watching ${this.target.account.email}`);
 			onOpen();
 			// Mail may have arrived while the stream was down.
-			this.scheduleCheck();
-			resetStall();
-
-			const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-			let buffer = '';
-			for (;;) {
-				const { value, done } = await reader.read();
-				if (done) break;
-				resetStall();
-				buffer += value.replace(/\r/g, '');
-				let end: number;
-				while ((end = buffer.indexOf('\n\n')) !== -1) {
-					const event = buffer.slice(0, end);
-					buffer = buffer.slice(end + 2);
-					if (/^event:\s*state\s*$/m.test(event)) this.scheduleCheck();
-				}
-			}
-		} finally {
-			clearTimeout(stall);
-		}
+			schedule();
+		}, schedule);
 	}
 
 	private scheduleCheck(): void {

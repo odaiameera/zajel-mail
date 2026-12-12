@@ -5,7 +5,8 @@ import { countUnreadByCategory } from '$lib/jmap/email';
 import { loadListPage } from '$lib/server/conversations';
 import type { ThreadSummary } from '$lib/threads';
 import { userEmailFromAuth } from '$lib/server/user';
-import { getDefaultPageSize, getDefaultSort } from '$lib/server/db/queries/app-prefs';
+import { getDefaultSort } from '$lib/server/db/queries/app-prefs';
+import { pageCount, pageParams } from '$lib/server/list-page';
 import { getJevSettings } from '$lib/server/db/queries/jev-settings';
 import { inboxHoldSince } from '$lib/server/mail-pipeline/hold';
 import { shownCondition } from '$lib/inbox-hold';
@@ -16,17 +17,6 @@ import {
 	parseInboxCategory,
 	type InboxTabsState
 } from '$lib/types/categories';
-
-const ALLOWED_PAGE_SIZES = [10, 25, 50, 100];
-
-function parsePagination(url: URL, userId: string): { page: number; pageSize: number } {
-	const defaultSize = getDefaultPageSize(userId);
-	const rawSize = parseInt(url.searchParams.get('pageSize') ?? '', 10);
-	const pageSize = ALLOWED_PAGE_SIZES.includes(rawSize) ? rawSize : defaultSize;
-	const rawPage = parseInt(url.searchParams.get('page') ?? '', 10);
-	const page = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
-	return { page, pageSize };
-}
 
 export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	if (!locals.auth) {
@@ -53,7 +43,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	}
 
 	const userEmail = userEmailFromAuth(locals.auth);
-	const { page, pageSize } = parsePagination(url, locals.user?.id ?? '');
+	const { page, pageSize } = pageParams(url, locals.user?.id ?? '');
 	const filter = parseListFilter(url.searchParams.get('filter'));
 
 	// With tabs on, the Inbox list is one tab's mail; with them off it is
@@ -79,12 +69,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 		tabsOn ? countUnreadByCategory(client, locals.auth.accountId, inbox.id, hold) : null
 	]);
 
-	const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
-	if (page > totalPages) {
-		const clamped = new URL(url);
-		clamped.searchParams.set('page', String(totalPages));
-		redirect(303, clamped.pathname + clamped.search);
-	}
+	const totalPages = pageCount(url, page, pageSize, result.total);
 
 	const inboxTabs: InboxTabsState | null =
 		category && tabUnread ? { active: category, unread: tabUnread } : null;

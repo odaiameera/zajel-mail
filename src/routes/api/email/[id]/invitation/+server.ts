@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { userEmailFromAuth } from '$lib/server/user';
-import { findExistingCopy, summarizeInvitation } from '$lib/server/calendar/imip';
+import { downloadInvitation, findExistingCopy, summarizeInvitation } from '$lib/server/calendar/imip';
 import { listCalendarsWithMeta } from '$lib/server/calendar/service';
 
 /**
@@ -17,17 +17,8 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	const blobId = url.searchParams.get('blobId');
 	if (!blobId) return json({ error: 'blobId is required' }, { status: 400 });
 
-	const downloadUrl = `${locals.auth.apiUrl}download/${locals.auth.accountId}/${encodeURIComponent(blobId)}/invite.ics`;
-	let ics: string;
-	try {
-		const res = await fetch(downloadUrl, {
-			headers: { Authorization: locals.auth.authHeader }
-		});
-		if (!res.ok) return json({ error: `Download failed (${res.status})` }, { status: 502 });
-		ics = await res.text();
-	} catch {
-		return json({ error: 'Download failed' }, { status: 502 });
-	}
+	const ics = await downloadInvitation(locals.auth, blobId);
+	if (ics instanceof Response) return ics;
 
 	const summary = summarizeInvitation(ics, userEmail);
 	if (!summary) return json({ found: false });

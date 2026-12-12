@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { userEmailFromAuth } from '$lib/server/user';
-import { importInvitation } from '$lib/server/calendar/imip';
+import { downloadInvitation, importInvitation } from '$lib/server/calendar/imip';
 import { sendItipReply, type ReplyOutcome } from '$lib/server/calendar/itip-reply';
 import { CalDAVError } from '$lib/server/calendar/caldav';
 
@@ -29,17 +29,8 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 			? body.partStat.toUpperCase()
 			: null;
 
-	const downloadUrl = `${locals.auth.apiUrl}download/${locals.auth.accountId}/${encodeURIComponent(body.blobId)}/invite.ics`;
-	let ics: string;
-	try {
-		const res = await fetch(downloadUrl, {
-			headers: { Authorization: locals.auth.authHeader }
-		});
-		if (!res.ok) return json({ error: `Download failed (${res.status})` }, { status: 502 });
-		ics = await res.text();
-	} catch {
-		return json({ error: 'Download failed' }, { status: 502 });
-	}
+	const ics = await downloadInvitation(locals.auth, body.blobId);
+	if (ics instanceof Response) return ics;
 
 	let result: { eventId: string; uid: string };
 	try {

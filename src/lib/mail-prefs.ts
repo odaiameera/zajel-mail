@@ -16,6 +16,15 @@ export function parseMarkReadDelay(raw: string | undefined | null): number {
 	return Math.max(0, Math.min(MAX_MARK_READ_DELAY, n));
 }
 
+export const PAGE_SIZES = [10, 25, 50, 100] as const;
+export const DEFAULT_PAGE_SIZE = 50;
+
+/** Rows per page; anything not on the list is the default. */
+export function parsePageSize(raw: unknown): number {
+	const n = typeof raw === 'number' ? raw : parseInt(String(raw ?? ''), 10);
+	return (PAGE_SIZES as readonly number[]).includes(n) ? n : DEFAULT_PAGE_SIZE;
+}
+
 export const MAIL_SORTS = ['date_desc', 'date_asc', 'subject', 'from'] as const;
 export type MailSort = (typeof MAIL_SORTS)[number];
 

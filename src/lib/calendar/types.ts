@@ -129,8 +129,6 @@ export const DEFAULT_CALENDAR_COLOR = '#0969da';
 /** Which occurrences a recurring-event edit/delete applies to. */
 export type EditScope = 'instance' | 'following' | 'all';
 
-export const WEEKDAY_CODES: RRuleWeekday[] = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-
 /** Human label for a recurrence rule, e.g. "Weekly on Mon, Wed". */
 export function describeRRule(rule: RecurrenceRule | null): string {
 	if (!rule) return 'Does not repeat';

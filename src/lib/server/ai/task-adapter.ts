@@ -23,10 +23,6 @@ export function taskAdapterProviders(): TaskProvider[] {
 	return providers;
 }
 
-export function taskAdapterConfigured(): boolean {
-	return taskAdapterProviders().length > 0;
-}
-
 async function providerFetch(
 	provider: string,
 	url: string | URL,
