@@ -52,6 +52,8 @@ export interface ToolContext {
 	timeZone: string;
 	/** What this turn has used of what it may do on its own (budget.ts). */
 	budget: TurnBudget;
+	/** What `budget` counts over when that isn't one turn, for the refusal's wording. */
+	budgetOwner?: string;
 	mailboxes(): Promise<Mailbox[]>;
 }
 
@@ -306,7 +308,7 @@ const archive: AgentTool = {
 	async run(ctx, input) {
 		const list = ids(input.email_ids);
 		if (list.length === 0) return { content: 'No valid email ids', isError: true };
-		const refused = spend(ctx.budget, 'moved', list.length);
+		const refused = spend(ctx.budget, 'moved', list.length, ctx.budgetOwner);
 		if (refused) return { content: refused, isError: true };
 		await filing.moveToArchive(ctx.client, ctx.auth.accountId, list);
 		const done = `Archived ${plural(list.length, 'message')}`;
@@ -325,7 +327,7 @@ const moveToTrash: AgentTool = {
 		const boxes = await ctx.mailboxes();
 		const trash = boxes.find((m) => m.role === 'trash');
 		if (!trash) return { content: 'This account has no Trash', isError: true };
-		const refused = spend(ctx.budget, 'trashed', list.length);
+		const refused = spend(ctx.budget, 'trashed', list.length, ctx.budgetOwner);
 		if (refused) return { content: refused, isError: true };
 		await filing.moveToTrash(ctx.client, ctx.auth.accountId, list, { mailboxes: boxes });
 		const done = `Moved ${plural(list.length, 'message')} to Trash`;
@@ -352,7 +354,7 @@ const moveToFolder: AgentTool = {
 				isError: true
 			};
 		}
-		const refused = spend(ctx.budget, 'moved', list.length);
+		const refused = spend(ctx.budget, 'moved', list.length, ctx.budgetOwner);
 		if (refused) return { content: refused, isError: true };
 		await filing.moveToFolder(ctx.client, ctx.auth.accountId, list, folder.id, { mailboxes: boxes });
 		const done = `Moved ${plural(list.length, 'message')} to ${folder.name}`;
@@ -483,7 +485,7 @@ const saveDraftTool: AgentTool = {
 		}
 		const message = await composeReply(ctx, request);
 		if ('error' in message) return { content: message.error, isError: true };
-		const refused = spend(ctx.budget, 'drafts', 1);
+		const refused = spend(ctx.budget, 'drafts', 1, ctx.budgetOwner);
 		if (refused) return { content: refused, isError: true };
 		const saved = await saveComposedDraft(ctx.auth, ctx.userEmail, message);
 		if (!saved.success || !saved.id) return { content: saved.error ?? 'Could not save the draft', isError: true };
@@ -506,7 +508,7 @@ const remindMe: AgentTool = {
 	async run(ctx, input) {
 		if (!telegramConfigured()) return { content: 'Telegram isn’t set up on this server', isError: true };
 		if (!getLink(ctx.userId)) return { content: 'The user hasn’t linked Telegram yet (Settings → Notifications)', isError: true };
-		const refused = spend(ctx.budget, 'reminders', 1);
+		const refused = spend(ctx.budget, 'reminders', 1, ctx.budgetOwner);
 		if (refused) return { content: refused, isError: true };
 		const text = str(input.text, 500);
 		const [emailId] = ids([input.email_id]);

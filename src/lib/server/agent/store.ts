@@ -6,7 +6,8 @@ import { getDb } from '../db/index';
  * of everything the agent did. See migration 021.
  */
 
-export type AgentSource = 'chat' | 'telegram' | 'job';
+/** Where a tool was asked from. `connector` is an outside assistant, over MCP (see ../connector). */
+export type AgentSource = 'chat' | 'telegram' | 'job' | 'connector';
 export type ToolTier = 'read' | 'self' | 'outward';
 export type ActionStatus = 'pending' | 'done' | 'cancelled' | 'failed' | 'expired';
 

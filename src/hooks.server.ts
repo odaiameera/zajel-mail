@@ -77,8 +77,37 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 function crossSiteWrite(request: Request, url: URL): boolean {
 	if (SAFE_METHODS.has(request.method)) return false;
+	if (TOKEN_ONLY_PATHS.has(url.pathname)) return false;
 	const origin = request.headers.get('origin');
 	return origin !== null && origin !== url.origin;
+}
+
+// The connector's endpoints an app calls from its own servers (see
+// $lib/server/connector). They go by the token or the code in the request
+// and never by the session cookie, so there is nothing for another site to
+// ride on, and the app calling them is by definition another origin, or
+// sends none.
+const TOKEN_ONLY_PATHS = new Set(['/mcp', '/oauth/register', '/oauth/token', '/oauth/revoke']);
+
+// SvelteKit's own check on form posts (a form may only be posted from this
+// site) is switched off in svelte.config.js and made here instead, because
+// it runs before any hook and has no exceptions: OAuth's token endpoint is,
+// by its standard, a form posted by a server that sends no Origin. Every
+// other form post is held to exactly what SvelteKit held it to. A post that
+// names another site is already refused above, whatever its type; this adds
+// the form post that names none.
+const FORM_TYPES = new Set([
+	'application/x-www-form-urlencoded',
+	'multipart/form-data',
+	'text/plain',
+	'application/x-sveltekit-formdata'
+]);
+
+function formPostWithoutOrigin(request: Request, url: URL): boolean {
+	if (SAFE_METHODS.has(request.method) || TOKEN_ONLY_PATHS.has(url.pathname)) return false;
+	if (request.headers.get('origin') !== null) return false;
+	const type = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() ?? '';
+	return FORM_TYPES.has(type);
 }
 
 // The session cookie is SameSite=Strict, so the browser leaves it off a
@@ -264,6 +293,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 			expected: event.url.origin
 		});
 		return new Response('Cross-site request refused', { status: 403 });
+	}
+	if (formPostWithoutOrigin(event.request, event.url)) {
+		return new Response(`Cross-site ${event.request.method} form submissions are forbidden`, { status: 403 });
 	}
 
 	// First-run gate: until the master user exists, everything funnels to
