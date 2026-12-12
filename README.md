@@ -35,6 +35,7 @@ It's built to feel quick and calm:
   - [Mail](#mail)
   - [The composer](#the-composer)
   - [Zajel, the AI agent](#zajel-the-ai-agent)
+  - [Connect Claude](#connect-claude)
   - [Jev: an Inbox that sorts itself](#jev-an-inbox-that-sorts-itself)
   - [Calendar](#calendar)
   - [Contacts](#contacts)
@@ -74,6 +75,7 @@ Three principles shape it:
 - 🗂️ **Inbox tabs** (Important, Updates, Newsletters, Promotions). Sort by hand, by dragging, by pinning a sender to a tab, or with Jev.
 - 🪶 **Zajel, the AI agent.** It searches your whole mailbox and calendar, summarises your day and drafts replies. On **Claude** it also files, archives, labels and snoozes mail for you, while anything that leaves your account waits for your click. It runs on **Claude**, **OpenAI GPT-5.6** or any **Ollama** model, chosen in Settings.
 - 🔎 **Search that understands what you mean.** Keyword search plus semantic search, from a small model on your own Ollama, in Arabic and English.
+- 🔌 **A connector for Claude.** Your mailbox as a remote MCP server: Claude searches and reads your mail and calendars, organises mail and saves drafts, and never sends. Off until you switch it on.
 - 💬 **Zajel on Telegram.** Urgent mail and reminders reach your phone, and scheduled jobs send digests or tidy the Inbox.
 - ⏰ **Send later and Undo send, handled by the server.** A scheduled message goes out on time even with every tab closed.
 - 🔑 **Sign-in codes detected**, with a one-click **Copy code** that can also send the email to Trash.
@@ -211,6 +213,24 @@ Without an Anthropic key, Zajel answers and proposes but doesn't act. It runs on
 
 Otherwise it runs on **any Ollama-compatible endpoint**: Ollama Cloud, or a model on your own hardware. Requests to OpenAI are sent with `store: false`, so they aren't stored for later retrieval. OpenAI still keeps API content in its abuse-monitoring logs for up to 30 days by default, unless your organisation has [Zero Data Retention](https://developers.openai.com/api/docs/guides/your-data). If mail must never leave your hardware, use a local Ollama model.
 
+### Connect Claude
+
+Zajel Mail can be a **connector** for Claude: a remote MCP server at `https://<your address>/mcp`, so Claude can work with your mail from its own apps, next to whatever else you have connected there.
+
+1. In **Settings → Connectors**, switch on **Let Claude connect to this mailbox** and copy the connector address.
+2. In Claude, add a **custom connector** and paste the address.
+3. Claude sends you back to Zajel Mail. Sign in, choose which mail accounts it may use and whether it may only read, and press **Allow**.
+
+What Claude can then do:
+
+- **Read:** search every folder (by keyword, and by meaning where semantic search is on), read a message, list the Inbox with its tabs, list folders and labels, and list calendars and their events.
+- **Organise and draft**, if you allowed it: mark read, star, archive, move to a folder or to Trash, add and remove labels, move between Inbox tabs, snooze, and save a draft or a reply to Drafts.
+- **Never:** send mail, delete anything for good, or add, change or delete events. A draft waits in Drafts for you to send, and calendar changes stay in the app, where you see exactly what will happen first.
+
+The tools are Zajel's own, under the same rules. Mail content reaches Claude marked as untrusted data. A connected app can change only so much in any ten minutes without you (30 messages to Trash, 100 archived or moved, 10 drafts), and everything it changes is listed under **Activity** in Settings → Assistant. **Settings → Connectors** lists the connected apps; **Disconnect** ends one's access at once, and switching the connector off stops them all.
+
+The connector needs the app at a public **https** address, with `ORIGIN` set to it (see [Docker](#docker-production)). It needs no AI key of its own: Claude is the model, and no other provider is involved. Any other MCP client that signs in with OAuth can connect the same way.
+
 ### Jev: an Inbox that sorts itself
 
 [Jev](https://docs.typesafe.ai) is TypeSafe's decision model. It doesn't write text; it answers typed questions about each email, with probabilities. Zajel Mail uses those answers in two places.
@@ -334,8 +354,14 @@ Zajel Mail holds the keys to your mail, so security comes first.
 - **Fresh re-checks** before risky changes, such as linking Telegram, choosing the AI provider or the search endpoint.
 - **Active sessions** are listed in Settings → Security, where you can sign them out.
 - **Brute-force protection.** After 10 failed sign-ins in 15 minutes, sign-in locks for 15 minutes.
-- **Session cookies** are `HttpOnly`, `Secure` and `SameSite=Strict`. SvelteKit's origin check (`ORIGIN`) guards every form post, and the server refuses any write whose `Origin` is another site.
+- **Session cookies** are `HttpOnly`, `Secure` and `SameSite=Strict`. A form may only be posted from the app's own address (`ORIGIN`), and the server refuses any write whose `Origin` is another site. The connector's token endpoints are the one exception: they are called by an app's servers and go by a code or a token, never by the cookie.
 - **Links from other sites open signed in.** A browser leaves a Strict cookie off a page load another site started, so such a page load gets one reload from this site, which carries it. That applies to the app's pages only, which also send `Cross-Origin-Opener-Policy: same-origin` so the other site keeps no handle on the window; the API keeps Strict.
+
+**Connected apps**
+- **The connector is off** until you switch it on, which takes a fresh re-check. While it is off, its endpoints answer as if they weren't there.
+- **An app is let in by OAuth 2.1** with PKCE. It can register itself, which gives it nothing; you approve it on a page in Zajel Mail, signed in and after a fresh re-check, so a stolen session cookie can't connect an app of its own. The page shows where your answer is sent, and the answer is only ever sent to an address the app registered (`https`, or this computer).
+- **Tokens are stored as hashes.** An access token lasts an hour. A refresh token is used once; one that turns up again later ends the connection.
+- **An app gets the accounts and the reach you chose,** read-only or organise-and-draft. No connected app can send, delete for good or change your calendar.
 
 **Your mail credentials**
 - **Linked mail-account passwords are encrypted at rest** with **AES-256-GCM**, using a key derived (HKDF) from `WEBMAIL_SECRET`.
@@ -357,6 +383,7 @@ Zajel Mail holds the keys to your mail, so security comes first.
 ### Where your data goes
 
 - **AI.** Email content goes only to the AI service you choose: Anthropic, OpenAI or your own Ollama endpoint. **Semantic search** sends mail text only to the Ollama you name for it: the endpoint is reached from the server, receives the text of every indexed message, and a redirect to another host is refused. OpenAI requests are sent with `store: false`, but OpenAI's abuse-monitoring logs keep API content for up to 30 days unless you have Zero Data Retention.
+- **The connector.** With the connector on and an app connected, the mail and events that app asks for go to it: for Claude, to Anthropic, under the terms of your Claude account. Only the accounts you ticked are reachable, and nothing is sent until the app asks.
 - **Jev.** Mail goes to TypeSafe only for accounts where you switch Jev on.
   - Each new email is sent **once**: the sender, To and Cc addresses, subject, the first 2,000 characters of the body as text with quoted replies removed, and the facts the app works out about it. With spam checks on, new mail also carries its authentication results, whether its Reply-To or display name points at another domain, up to five domains its body links to (read from its first 16 KB), and Stalwart's spam score and rule names. If the mail server refuses Jev's change, the email can be sent again on a later pass, up to five times.
   - Jev returns probabilities. The app keeps those and the facts; it **never stores the email text**.
@@ -608,11 +635,12 @@ npm run build     # production build
 | Path | What's there |
 | --- | --- |
 | `src/lib/jmap/` | The typed JMAP client: mail, mailboxes, labels, contacts and identities. |
-| `src/lib/server/` | Server-only code: auth and crypto, calendar (CalDAV, ICS, iMIP), Zajel (`ai/`), Jev (`jev/`), rules, scheduled send, reminders, avatars, SQLite (`db/`). |
+| `src/lib/server/` | Server-only code: auth and crypto, calendar (CalDAV, ICS, iMIP), Zajel (`ai/`, `agent/`), the connector for Claude (`connector/`), Jev (`jev/`), rules, scheduled send, reminders, avatars, SQLite (`db/`). |
 | `src/lib/components/` | Svelte 5 components: the mail list and reader, composer, calendar, contacts, Zajel's panel and settings. |
 | `src/lib/icons.ts` | The icon registry. Every icon is named by the job it does. |
 | `src/routes/(app)/` | The app's pages: inbox, folders, search, calendar, contacts and settings. |
 | `src/routes/api/` | JSON endpoints the pages call. |
+| `src/routes/mcp/`, `src/routes/oauth/` | The connector: the MCP endpoint, and the sign-in an app goes through to use it. |
 | `src/lib/server/db/migrations/` | Numbered SQL migrations. They run automatically at startup. |
 
 ### How we work

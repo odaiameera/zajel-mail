@@ -177,7 +177,7 @@
 		return t.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 	}
 
-	const SOURCE: Record<string, string> = { chat: 'Chat', telegram: 'Telegram', job: 'Job' };
+	const SOURCE: Record<string, string> = { chat: 'Chat', telegram: 'Telegram', job: 'Job', connector: 'Connector' };
 	const PROVIDER: Record<string, string> = { anthropic: 'Claude', openai: 'OpenAI', ollama: 'Ollama' };
 
 	/** claude-opus-5-5 → Claude Opus 5.5; other ids as they are. */
@@ -291,7 +291,7 @@
 	{/if}
 	{#each activity as entry, i (i)}
 		<div class="flex items-baseline gap-3 px-5 max-md:px-4 py-2.5 text-[0.8125rem]">
-			<span class="text-text-tertiary w-16 shrink-0">{SOURCE[entry.source] ?? entry.source}</span>
+			<span class="text-text-tertiary w-20 shrink-0">{SOURCE[entry.source] ?? entry.source}</span>
 			<p class="flex-1 min-w-0 {entry.outcome === 'failed' ? 'text-danger' : 'text-text'}">{entry.summary}</p>
 			<span class="text-text-tertiary shrink-0">{when(entry.createdAt)}</span>
 		</div>

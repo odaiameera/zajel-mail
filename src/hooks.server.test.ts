@@ -418,3 +418,33 @@ describe('the page a signed-out visitor asked for', () => {
 		expect(await ask('/email/abc', '/(app)/email/[id]', true)).toEqual([]);
 	});
 });
+
+describe('writes from elsewhere', () => {
+	const form = { 'content-type': 'application/x-www-form-urlencoded' };
+
+	it('refuses a write that names another site, and a form post that names none', async () => {
+		expect(await post('/api/send', 10, true, { origin: 'https://evil.test' })).toEqual({ status: 403, resolved: false });
+		// What SvelteKit's own check did, now made here (svelte.config.js).
+		expect(await post('/login', 10, false, form)).toEqual({ status: 403, resolved: false });
+		expect(await post('/login', 10, false, { ...form, origin: 'https://evil.test' })).toEqual({ status: 403, resolved: false });
+		expect(await post('/login', 10, false, { 'content-type': 'multipart/form-data; boundary=x' })).toEqual({ status: 403, resolved: false });
+		expect(await post('/login', 10, false, { 'content-type': 'Text/Plain' })).toEqual({ status: 403, resolved: false });
+	});
+
+	it('lets this site post its own forms', async () => {
+		expect(await post('/login', 10, false, { ...form, origin: 'http://localhost' })).toEqual({ status: 200, resolved: true });
+	});
+
+	it('lets an app reach the connector’s token endpoints, which go by no cookie', async () => {
+		expect(await post('/oauth/token', 10, false, form)).toEqual({ status: 200, resolved: true });
+		expect(await post('/oauth/revoke', 10, false, form)).toEqual({ status: 200, resolved: true });
+		expect(await post('/oauth/register', 10, false, { 'content-type': 'application/json', origin: 'https://claude.ai' })).toEqual({ status: 200, resolved: true });
+		expect(await post('/mcp', 10, false, { 'content-type': 'application/json', origin: 'https://claude.ai' })).toEqual({ status: 200, resolved: true });
+	});
+
+	it('makes no such exception for the consent answer or anything like the token paths', async () => {
+		expect(await post('/api/connector/consent', 10, true, { origin: 'https://evil.test' })).toEqual({ status: 403, resolved: false });
+		expect(await post('/oauth/token/', 10, false, form)).toEqual({ status: 403, resolved: false });
+		expect(await post('/oauth/consent', 10, false, form)).toEqual({ status: 403, resolved: false });
+	});
+});

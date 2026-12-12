@@ -38,11 +38,15 @@ export function newTurnBudget(): TurnBudget {
 	return { trashed: 0, moved: 0, reminders: 0, drafts: 0, proposals: 0 };
 }
 
-/** Use `n` of the turn's allowance for `kind`, or say why it can't. */
-export function spend(budget: TurnBudget, kind: keyof TurnBudget, n: number): string | null {
+/**
+ * Use `n` of the turn's allowance for `kind`, or say why it can't. `who` is
+ * what the allowance belongs to, where that isn't one turn (the connector
+ * counts over a stretch of time, having no turns).
+ */
+export function spend(budget: TurnBudget, kind: keyof TurnBudget, n: number, who = 'one turn'): string | null {
 	const limit = TURN_LIMITS[kind];
 	if (budget[kind] + n > limit) {
-		return `Not done: one turn may ${WHAT[kind]} at most ${limit} ${UNIT[kind]} on its own, and this one has ${budget[kind]} so far. Tell the user what is left and let them ask for the rest.`;
+		return `Not done: ${who} may ${WHAT[kind]} at most ${limit} ${UNIT[kind]} on its own, and this one has ${budget[kind]} so far. Tell the user what is left and let them ask for the rest.`;
 	}
 	budget[kind] += n;
 	return null;

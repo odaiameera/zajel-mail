@@ -97,6 +97,12 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
 			...topics('search', 'Semantic search', 'Ollama')
 		]
 	},
+	{
+		slug: 'connectors',
+		cluster: 2,
+		label: 'Connectors',
+		topics: [...topics('claude', 'Claude', 'Connector address', 'MCP'), ...topics('connected-apps', 'Connected apps')]
+	},
 
 	{
 		slug: 'security',

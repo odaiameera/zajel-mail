@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { SETTINGS_NAV, clusteredSettingsNav, searchSettings, settingsPageFor } from './settings-nav';
 
 describe('the settings menu', () => {
-	it('has ten pages in four clusters, with no headings', () => {
+	it('has eleven pages in four clusters, with no headings', () => {
 		expect(clusteredSettingsNav().map((cluster) => cluster.map((item) => item.label))).toEqual([
 			['Accounts'],
 			['Appearance', 'Messages & composer', 'Notifications', 'Calendar'],
-			['Folders & labels', 'Inbox tabs', 'Assistant'],
+			['Folders & labels', 'Inbox tabs', 'Assistant', 'Connectors'],
 			['Security', 'Backup & reset']
 		]);
 	});
