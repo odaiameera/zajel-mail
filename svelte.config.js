@@ -8,6 +8,12 @@ const config = {
 	},
 	kit: {
 		adapter: adapter(),
+		// The check that a form is only posted from this site is made in
+		// hooks.server.ts (formPostWithoutOrigin), not here: SvelteKit's has
+		// no exceptions, and the connector's OAuth token endpoint has to take
+		// a form from a server that sends no Origin. Leave this off only
+		// while that check is there.
+		csrf: { checkOrigin: false },
 		// Content-Security-Policy for every page. Mail and attachments are
 		// attacker-written, so even if some sender HTML slips past a viewer's
 		// sanitiser it must not run script or reach the network:
