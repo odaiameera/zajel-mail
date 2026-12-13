@@ -120,6 +120,33 @@ describe('a message typed in the chat', () => {
 		expect(mocks.runAgentTurn).toHaveBeenCalledTimes(1);
 	});
 
+	it('waits for a turn running in the web panel in the same conversation, and leaves its journal alone', async () => {
+		await chatInTelegram(link(), 'First');
+		const conversation = link().conversationId!;
+		const { trackTurn } = await import('$lib/server/agent/turns');
+		let finish!: () => void;
+		const web = trackTurn(conversation, new Promise<void>((resolve) => (finish = resolve)));
+		await chatInTelegram(link(), 'Second');
+		expect(texts()).toContain('I’m still answering you in Zajel. Send this again once I’ve answered there.');
+		expect(mocks.runAgentTurn).toHaveBeenCalledTimes(1);
+		finish();
+		await web;
+	});
+
+	it('marks its turn as running for the web panel while it runs', async () => {
+		await chatInTelegram(link(), 'First');
+		const conversation = link().conversationId!;
+		const { turnRunning } = await import('$lib/server/agent/turns');
+		let finish!: (v: unknown) => void;
+		mocks.runAgentTurn.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+		const second = chatInTelegram(link(), 'Second');
+		await vi.waitFor(() => expect(mocks.runAgentTurn).toHaveBeenCalledTimes(2));
+		expect(turnRunning(conversation)).toBe(true);
+		finish(turnResult());
+		await second;
+		expect(turnRunning(conversation)).toBe(false);
+	});
+
 	it('says so when the agent isn’t on Claude', async () => {
 		mocks.claude = false;
 		await chatInTelegram(link(), 'Hi');
@@ -245,6 +272,23 @@ describe('Zajel’s buttons in the chat', () => {
 		expect(turn.message).toContain('Draft a reply to the email id=e7');
 		// Its own conversation: the chat's stays the default account's.
 		expect(link().conversationId).toBeNull();
+	});
+
+	it('keeps Draft reply usable when it was pressed while Zajel was busy', async () => {
+		let finish!: (v: unknown) => void;
+		mocks.runAgentTurn.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+		const typed = chatInTelegram(link(), 'Summarise today');
+		await vi.waitFor(() => expect(mocks.runAgentTurn).toHaveBeenCalledTimes(1));
+		const id = button('draft_reply', 'e7');
+		await pressAgentButton(link(), 'q1', id, 11);
+		expect(texts()).toContain('I’m still working on your last message. Send this again once I’ve answered.');
+		finish(turnResult());
+		await typed;
+		// Pressed again once Zajel is free: it drafts, rather than "expired".
+		await pressAgentButton(link(), 'q2', id, 11);
+		expect(mocks.answerCallback).not.toHaveBeenCalledWith('q2', 'This button has expired');
+		expect(mocks.runAgentTurn).toHaveBeenCalledTimes(2);
+		expect(mocks.runAgentTurn.mock.calls[1][0].message).toContain('Draft a reply to the email id=e7');
 	});
 
 	it('ignores another login’s button', async () => {

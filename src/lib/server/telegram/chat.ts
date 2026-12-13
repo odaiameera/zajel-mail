@@ -16,6 +16,7 @@ import {
 	takeInterruptedTurns,
 	type PendingAction
 } from '$lib/server/agent/store';
+import { trackTurn, turnRunning } from '$lib/server/agent/turns';
 import type { SavedDraft } from '$lib/server/agent/tools';
 import { parseUndoSendSeconds } from '$lib/server/compose-input';
 import { appendMessage, conversationExists, createConversation, listMessages } from '$lib/server/db/queries/ai-conversations';
@@ -167,25 +168,25 @@ export function startNewConversation(link: TelegramLink): void {
  * answered as an agent turn. Never throws: whatever goes wrong is said in
  * the chat.
  */
-export async function chatInTelegram(link: TelegramLink, text: string, opts: { replyTo?: number; accountId?: string } = {}): Promise<void> {
+export async function chatInTelegram(link: TelegramLink, text: string, opts: { replyTo?: number; accountId?: string } = {}): Promise<boolean> {
 	const { chatId, userId } = link;
 	try {
 		if (!claudeConfigured()) {
 			await say(chatId, 'Chatting with Zajel here needs Claude as the AI provider (Settings → Assistant).', opts.replyTo);
-			return;
+			return false;
 		}
 		if (running.has(userId)) {
 			await say(chatId, 'I’m still working on your last message. Send this again once I’ve answered.', opts.replyTo);
-			return;
+			return false;
 		}
 		if (!allowTurn(userId)) {
 			await say(chatId, 'That’s a lot of messages for one hour. Try again a little later.', opts.replyTo);
-			return;
+			return false;
 		}
 		const account = accountFor(userId, opts.accountId);
 		if (!account) {
 			await say(chatId, 'There’s no mail account linked in Zajel to work in.', opts.replyTo);
-			return;
+			return false;
 		}
 		let auth: AuthState | null = null;
 		try {
@@ -195,22 +196,33 @@ export async function chatInTelegram(link: TelegramLink, text: string, opts: { r
 		}
 		if (!auth) {
 			await say(chatId, `Sign in to ${account.email} in Zajel again first.`, opts.replyTo);
-			return;
+			return false;
+		}
+
+		const isDefault = !opts.accountId || listAccounts(userId)[0]?.id === account.id;
+		const conversationId = conversationFor(link, account, isDefault);
+		// The same conversation is open in the web panel, with a turn running
+		// there: two at once each took the other's journal for a lost turn.
+		if (turnRunning(conversationId)) {
+			await say(chatId, 'I’m still answering you in Zajel. Send this again once I’ve answered there.', opts.replyTo);
+			return false;
 		}
 
 		running.add(userId);
 		void sendTyping(chatId).catch(() => {});
 		const typing = setInterval(() => void sendTyping(chatId).catch(() => {}), TYPING_EVERY_MS);
 		try {
-			const isDefault = !opts.accountId || listAccounts(userId)[0]?.id === account.id;
-			await runTurn(link, account, auth, text.trim().slice(0, MAX_MESSAGE), conversationFor(link, account, isDefault), opts.replyTo);
+			// Marked as running for the web panel too, which then waits for it.
+			await trackTurn(conversationId, runTurn(link, account, auth, text.trim().slice(0, MAX_MESSAGE), conversationId, opts.replyTo));
 		} finally {
 			clearInterval(typing);
 			running.delete(userId);
 		}
+		return true;
 	} catch (err) {
 		logEvent('error', 'telegram', 'chat_failed', errorFields(err));
 		await say(chatId, 'Something went wrong there. Try again in a moment.', opts.replyTo).catch(() => {});
+		return true;
 	}
 }
 
@@ -378,11 +390,14 @@ export async function pressAgentButton(link: TelegramLink, queryId: string, butt
 				await answerCallback(queryId, 'Drafting a reply…');
 				// Asked as if typed, so the reply is in the conversation; in the
 				// account the alert came from.
-				await chatInTelegram(
+				const ran = await chatInTelegram(
 					link,
 					`Draft a reply to the email id=${button.ref} and save it to Drafts. If answering it needs a decision only I can make, ask me instead of guessing.`,
 					{ replyTo: messageId, accountId: button.accountId }
 				);
+				// Turned away before it started (busy, the hourly cap, no sign-in):
+				// the button still works for the "try again" the chat asks for.
+				if (!ran) releaseAgentButton(buttonId);
 				return;
 			}
 		}

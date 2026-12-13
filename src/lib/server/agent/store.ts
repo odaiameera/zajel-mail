@@ -58,10 +58,13 @@ function prepareStmts() {
 			 WHERE user_id = ? AND conversation_id = ? AND status = 'pending' AND expires_at > datetime('now')
 			 ORDER BY created_at, rowid`
 		),
-		// Only a pending, unexpired action can be claimed, and only once.
+		// Only a pending, unexpired action can be claimed, and only by one
+		// click: the claim moves it on. A failed one can be claimed again, for
+		// the card's Try again and Cancel; before, both could only answer
+		// "already decided".
 		claim: db.prepare(
 			`UPDATE agent_actions SET status = @status, decided_at = datetime('now')
-			 WHERE id = @id AND user_id = @userId AND status = 'pending' AND expires_at > datetime('now')`
+			 WHERE id = @id AND user_id = @userId AND status IN ('pending', 'failed') AND expires_at > datetime('now')`
 		),
 		finish: db.prepare(`UPDATE agent_actions SET status = ?, result = ? WHERE id = ?`),
 		expire: db.prepare(

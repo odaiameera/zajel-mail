@@ -17,7 +17,12 @@ export interface ScheduledSend {
 	sendAt: string;
 	/** Held only for the Undo send window, rather than scheduled for a time. */
 	undo: boolean;
+	/** How long until it goes, by the server's clock when it answered. */
+	inMs?: number;
 }
+
+/** Shortest a "Sending…" toast stays up, so one that is already going still shows and then goes. */
+const MIN_SENDING_TOAST_MS = 1500;
 
 // Sends taken back here, so their outcome check doesn't report them as sent.
 const undone = new Set<string>();
@@ -28,8 +33,11 @@ export function afterScheduling(send: ScheduledSend, restore: ComposeData): void
 	const at = new Date(send.sendAt);
 	const action = { label: 'Undo', onClick: () => void undo(send, restore) };
 	if (send.undo) {
-		const wait = Math.max(0, at.getTime() - Date.now());
-		showToast({ message: 'Sending…', duration: wait, action });
+		// From the server's count, not `sendAt` against this device's clock:
+		// a clock running ahead made the wait 0, and a toast with no duration
+		// never goes, its Undo long past use.
+		const wait = Math.max(0, send.inMs ?? at.getTime() - Date.now());
+		showToast({ message: 'Sending…', duration: Math.max(wait, MIN_SENDING_TOAST_MS), action });
 		setTimeout(() => void reportOutcome(send.emailId), wait + 1500);
 	} else {
 		showToast({ message: `Scheduled for ${formatSendTime(at)}`, duration: 8000, action });
@@ -59,7 +67,11 @@ export async function cancelScheduled(
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ action: 'cancel' })
 		});
-		return await res.json();
+		const result = await res.json();
+		// Cancelled from Scheduled while its Undo toast was still counting
+		// down: its outcome check found it gone and said "Message sent".
+		if (result.success) undone.add(emailId);
+		return result;
 	} catch {
 		return { success: false, error: 'Network error' };
 	}

@@ -544,9 +544,25 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ action: 'moveTo', targetMailboxId })
 			});
-			goto(destAfterAction(sourceMailboxId));
+			await leaveRemoved(sourceMailboxId);
 		} finally {
 			actionLoading = '';
+		}
+	}
+
+	/**
+	 * The message has left the view it was read in. In the reading pane, the
+	 * pane closes and the list (a folder, a search, an Inbox tab) refreshes
+	 * where it is: going to /inbox threw the reader out of it, and on the
+	 * Inbox itself, with the address unchanged, left the message open and its
+	 * row listed. On its own page, back to where it was filed.
+	 */
+	async function leaveRemoved(source: string) {
+		if (onRemoved) {
+			onRemoved();
+			await invalidateAll();
+		} else {
+			await goto(destAfterAction(source));
 		}
 	}
 
@@ -1020,7 +1036,7 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 				await invalidateAll();
 				onChanged?.(action);
 			} else if (action === 'trash' || action === 'archive' || action === 'spam') {
-				goto('/inbox');
+				await leaveRemoved(sourceMailboxId);
 			} else {
 				await invalidateAll();
 			}
@@ -1105,14 +1121,7 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 					? { label: 'Undo', onClick: () => void restoreFromTrash(id, from) }
 					: undefined
 			});
-			if (onRemoved) {
-				// Reading pane: stay in the list (a folder, or search results)
-				// and just clear the pane.
-				onRemoved();
-				await invalidateAll();
-			} else {
-				await goto(destAfterAction(from));
-			}
+			await leaveRemoved(from);
 		} finally {
 			otpBusy = false;
 		}

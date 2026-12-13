@@ -720,3 +720,28 @@ describe('EmailDetail filing', () => {
 		expect(labelCalls()).toHaveLength(1);
 	});
 });
+
+describe('the toolbar in the reading pane', () => {
+	it('closes the pane and refreshes the list in place after Trash or Archive, instead of going to the Inbox', async () => {
+		const nav = await import('$app/navigation');
+		for (const title of ['Trash', 'Archive']) {
+			vi.mocked(nav.goto).mockClear();
+			vi.mocked(nav.invalidateAll).mockClear();
+			const onRemoved = vi.fn();
+			render(EmailDetail, { props: { email: email(), compact: true, onRemoved } });
+			await fireEvent.click(screen.getByTitle(title));
+			await waitFor(() => expect(onRemoved).toHaveBeenCalledOnce());
+			expect(nav.invalidateAll).toHaveBeenCalled();
+			expect(nav.goto).not.toHaveBeenCalled();
+			cleanup();
+		}
+	});
+
+	it('goes back to where the message was filed on its own page', async () => {
+		const nav = await import('$app/navigation');
+		vi.mocked(nav.goto).mockClear();
+		render(EmailDetail, { props: { email: email() } });
+		await fireEvent.click(screen.getByTitle('Archive'));
+		await waitFor(() => expect(nav.goto).toHaveBeenCalled());
+	});
+});

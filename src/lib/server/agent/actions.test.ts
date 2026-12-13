@@ -113,6 +113,24 @@ describe('deciding a pending action', () => {
 		expect(mocks.sendComposed).not.toHaveBeenCalled();
 	});
 
+	it('can be tried again, once at a time, after the send failed, or cancelled then', async () => {
+		mocks.sendComposed.mockResolvedValueOnce({ success: false, error: 'The mail server did not answer' });
+		const action = propose();
+		expect((await decidePendingAction(USER, action.id, 'confirm')).status).toBe(502);
+		expect(getPendingAction(USER, action.id)?.status).toBe('failed');
+		// Try again works and sends once.
+		expect((await decidePendingAction(USER, action.id, 'confirm')).status).toBe(200);
+		expect(mocks.sendComposed).toHaveBeenCalledTimes(2);
+		// Done now: a third click is refused.
+		expect((await decidePendingAction(USER, action.id, 'confirm')).status).toBe(409);
+
+		mocks.sendComposed.mockResolvedValueOnce({ success: false, error: 'The mail server did not answer' });
+		const other = propose();
+		await decidePendingAction(USER, other.id, 'confirm');
+		expect(await decidePendingAction(USER, other.id, 'cancel')).toMatchObject({ status: 200, message: 'Cancelled' });
+		expect(getPendingAction(USER, other.id)?.status).toBe('cancelled');
+	});
+
 	it('is invisible to another login', async () => {
 		const action = propose();
 		expect((await decidePendingAction('intruder', action.id, 'confirm')).status).toBe(404);
