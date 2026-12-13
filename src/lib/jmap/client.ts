@@ -1,4 +1,5 @@
 import type { JMAPResponse, MethodCall } from './types';
+import { accountFetch, accountKey } from './limiter';
 
 const DEFAULT_USING = [
 	'urn:ietf:params:jmap:core',
@@ -22,17 +23,20 @@ export class JMAPClient {
 	) {}
 
 	async request(methodCalls: MethodCall[], using: string[] = DEFAULT_USING): Promise<JMAPResponse> {
-		const response = await fetch(this.apiUrl, {
+		const body = JSON.stringify({ using, methodCalls });
+		// One of the account's few slots at the server, waited for and tried
+		// again while the server is over its limit (see limiter.ts).
+		const response = await accountFetch(accountKey(this.apiUrl, this.authHeader), this.apiUrl, () => ({
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
 				Authorization: this.authHeader
 			},
-			body: JSON.stringify({ using, methodCalls }),
+			body,
 			// A timed-out request rejects like any other failure to reach the
 			// server, so callers' network-error handling (and retries) apply.
 			signal: AbortSignal.timeout(this.timeoutMs)
-		});
+		}));
 
 		if (response.status === 401) {
 			throw new JMAPAuthError('Authentication failed');

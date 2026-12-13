@@ -1,5 +1,6 @@
 import type { AuthState, JMAPSession } from './types';
 import { JMAPAuthError, JMAPClient, JMAPError } from './client';
+import { accountFetch, accountKey } from './limiter';
 
 /**
  * HTTP Basic credentials: base64 of the UTF-8 bytes. `btoa` alone takes
@@ -51,9 +52,10 @@ export async function authenticate(baseUrl: string, email: string, password: str
 }
 
 export async function fetchSession(auth: AuthState): Promise<JMAPSession> {
-	const response = await fetch(new URL('session', auth.apiUrl).toString(), {
+	// It takes one of the account's slots at the server like any request.
+	const response = await accountFetch(accountKey(auth.apiUrl, auth.authHeader), new URL('session', auth.apiUrl).toString(), () => ({
 		headers: { Authorization: auth.authHeader }
-	});
+	}));
 	if (response.status === 401 || response.status === 403) {
 		throw new JMAPAuthError('Authentication failed');
 	}

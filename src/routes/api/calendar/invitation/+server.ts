@@ -4,6 +4,7 @@ import { userEmailFromAuth } from '$lib/server/user';
 import { importInvitation } from '$lib/server/calendar/imip';
 import { sendItipReply, type ReplyOutcome } from '$lib/server/calendar/itip-reply';
 import { CalDAVError } from '$lib/server/calendar/caldav';
+import { accountFetch, accountKey } from '$lib/jmap/limiter';
 
 const PARTSTATS = new Set(['ACCEPTED', 'TENTATIVE', 'DECLINED']);
 
@@ -32,9 +33,10 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	const downloadUrl = `${locals.auth.apiUrl}download/${locals.auth.accountId}/${encodeURIComponent(body.blobId)}/invite.ics`;
 	let ics: string;
 	try {
-		const res = await fetch(downloadUrl, {
-			headers: { Authorization: locals.auth.authHeader }
-		});
+		const authHeader = locals.auth.authHeader;
+		const res = await accountFetch(accountKey(locals.auth.apiUrl, authHeader), downloadUrl, () => ({
+			headers: { Authorization: authHeader }
+		}));
 		if (!res.ok) return json({ error: `Download failed (${res.status})` }, { status: 502 });
 		ics = await res.text();
 	} catch {

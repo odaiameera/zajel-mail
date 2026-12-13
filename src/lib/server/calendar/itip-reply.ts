@@ -4,6 +4,7 @@ import { getMailboxes } from '$lib/jmap/mailbox';
 import type { AuthState } from '$lib/jmap/types';
 import { resolveIdentity } from '$lib/server/identity-resolve';
 import { buildReply } from './imip';
+import { accountFetch, accountKey } from '$lib/jmap/limiter';
 
 /**
  * Tell the organizer about an RSVP: an iTIP REPLY (RFC 6047) mailed from
@@ -47,11 +48,11 @@ export async function sendItipReply(
 	if (!drafts || !sent) return 'failed';
 
 	// Same upload endpoint the composer's attachments use.
-	const upload = await fetch(`${auth.apiUrl}upload/${auth.accountId}/`, {
+	const upload = await accountFetch(accountKey(auth.apiUrl, auth.authHeader), `${auth.apiUrl}upload/${auth.accountId}/`, () => ({
 		method: 'POST',
 		headers: { Authorization: auth.authHeader, 'Content-Type': CALENDAR_PART_TYPE },
 		body: reply.ics
-	});
+	}));
 	if (!upload.ok) return 'failed';
 	const blob = (await upload.json()) as { blobId?: string; size?: number };
 	if (!blob.blobId) return 'failed';

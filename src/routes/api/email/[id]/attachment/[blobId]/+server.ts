@@ -1,6 +1,7 @@
 import type { RequestHandler } from './$types';
 import type { AuthState } from '$lib/jmap/types';
 import { createClient } from '$lib/jmap/auth';
+import { accountFetch, accountKey } from '$lib/jmap/limiter';
 
 /**
  * Stalwart sometimes returns `application/octet-stream` for blobs even when
@@ -147,8 +148,9 @@ export const GET: RequestHandler = async ({ params, locals, url }) => {
 		`${locals.auth.apiUrl}download/${locals.auth.accountId}/${params.blobId}/${encodeURIComponent(filename)}`;
 
 	// The blob and the message's part types, side by side.
+	const authHeader = locals.auth.authHeader;
 	const [res, types] = await Promise.all([
-		fetch(downloadUrl, { headers: { Authorization: locals.auth.authHeader } }),
+		accountFetch(accountKey(locals.auth.apiUrl, authHeader), downloadUrl, () => ({ headers: { Authorization: authHeader } })),
 		partTypes(locals.auth, params.id)
 	]);
 
