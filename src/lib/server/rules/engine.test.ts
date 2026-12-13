@@ -165,3 +165,43 @@ describe('rules that may not run', () => {
 		expect(run([stopper, later]).firedRuleIds).toEqual(['later']);
 	});
 });
+
+describe('address conditions', () => {
+	const cond = (op: RuleCondition['op'], value: string, field: 'from' | 'to' = 'from', negate = false): RuleCondition =>
+		({ id: 'c', field, op, value, negate }) as RuleCondition;
+	const fires = (c: RuleCondition, e = email()) => run([rule('r', { conditions: [c] })], e).firedRuleIds.length === 1;
+	const noName = email({ from: [{ name: null, email: 'bob@x.test' }] });
+	const named = email({ from: [{ name: 'Bob Jones', email: 'bob@x.test' }] });
+
+	it('matches "starts with" on the address, with or without a display name', () => {
+		expect(fires(cond('starts_with', 'bob@'), noName)).toBe(true);
+		expect(fires(cond('starts_with', 'bob@'), named)).toBe(true);
+		expect(fires(cond('starts_with', 'x.test'), named)).toBe(false);
+	});
+
+	it('matches "is" on the exact address of a sender who has a display name', () => {
+		expect(fires(cond('is', 'bob@x.test'), named)).toBe(true);
+		expect(fires(cond('is', 'BOB@X.TEST '), noName)).toBe(true);
+		expect(fires(cond('is', 'bob@x.tes'), named)).toBe(false);
+	});
+
+	it('matches "is" or "starts with" on the display name too', () => {
+		expect(fires(cond('is', 'bob jones'), named)).toBe(true);
+		expect(fires(cond('starts_with', 'Bob'), named)).toBe(true);
+	});
+
+	it('matches "ends with" on the domain', () => {
+		expect(fires(cond('ends_with', '@x.test'), named)).toBe(true);
+	});
+
+	it('takes any one recipient for To', () => {
+		const many = email({ to: [{ name: 'Me', email: 'me@example.test' }, { name: null, email: 'team@example.test' }] });
+		expect(fires(cond('is', 'team@example.test', 'to'), many)).toBe(true);
+		expect(fires(cond('starts_with', 'team@', 'to'), many)).toBe(true);
+	});
+
+	it('applies NOT to the per-address match', () => {
+		expect(fires(cond('is', 'bob@x.test', 'from', true), named)).toBe(false);
+		expect(fires(cond('is', 'alice@x.test', 'from', true), named)).toBe(true);
+	});
+});

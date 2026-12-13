@@ -127,6 +127,44 @@ describe('pictures', () => {
 	});
 });
 
+describe('pictures a sender points at this app', () => {
+	const quoted = (inner: string) => `<p>My answer</p><blockquote id="zajel-quote">${inner}</blockquote>`;
+	const tracker = '/api/image-proxy?url=https%3A%2F%2Ftracker.example%2Fopen%3Fid%3D42';
+
+	it('does not load a planted image-proxy link with remote pictures off', () => {
+		const shown = incomingBody(quoted(`<img src="${tracker}">`), { images: { remote: false } });
+		expect(shown).not.toContain('/api/image-proxy');
+		expect(shown).toContain('src="https://tracker.example/open?id=42"');
+	});
+
+	it('loads it as the remote picture it stands for when remote pictures are on', () => {
+		const shown = incomingBody(quoted(`<img src="${tracker}">`), { images: { remote: true } });
+		expect(shown).toContain('src="/api/image-proxy?url=https%3A%2F%2Ftracker.example%2Fopen%3Fid%3D42"');
+	});
+
+	it('takes off any other address that would load from this app, and a proxy link dressed as an inline part', () => {
+		const shown = incomingBody(
+			quoted(`<img src="/api/unsubscribe?id=1" alt="a"><img src="//tracker.example/x.png" alt="b"><img src="/api/image-proxy?url=https%3A%2F%2Ft.example%2Fp#cid=x" alt="c">`),
+			{ images: { remote: false } }
+		);
+		expect(shown).not.toContain('/api/unsubscribe');
+		expect(shown).not.toContain('//tracker.example');
+		expect(shown).not.toContain('/api/image-proxy');
+	});
+
+	it('drops quoted styles that load from this app', () => {
+		const shown = incomingBody(quoted(`<div style="color: red; background-image: url(${tracker})">x</div>`), { images: { remote: false } });
+		expect(shown).not.toContain('image-proxy');
+		expect(shown).toContain('color: red');
+	});
+
+	it('keeps an inline part the composer showed before, coming back to the editor', () => {
+		const cid = { 'logo@x': '/api/email/e1/attachment/b9?name=logo.png&inline=1' };
+		const shown = incomingBody(quoted('<img src="cid:logo@x">'), { images: { cid } });
+		expect(incomingBody(shown)).toBe(shown);
+	});
+});
+
 describe('outgoingBody', () => {
 	it('wraps the message in the font, size and line height the editor showed', () => {
 		expect(outgoingBody('<div>Hi</div>', 'Calibri, sans-serif', '12pt')).toBe(

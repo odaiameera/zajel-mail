@@ -81,9 +81,48 @@ const CID_MARK = '#cid=';
  * memory of its own: a body can leave the editor, sit in the Undo toast, and
  * come back.
  */
-function displayImages(root: HTMLElement, sources: ImageSources): void {
+/**
+ * The remote picture a link to this app's image proxy stands for, or null
+ * for any other address. Relative, so it can only have been written by
+ * whoever wrote the message.
+ */
+function proxyTarget(src: string): string | null {
+	let url: URL;
+	try {
+		url = new URL(src, 'https://this-app.invalid');
+	} catch {
+		return null;
+	}
+	if (url.host !== 'this-app.invalid' || url.pathname !== IMAGE_PROXY_PATH) return null;
+	const target = url.searchParams.get('url') ?? '';
+	return /^https?:\/\//i.test(target) ? target : null;
+}
+
+/** An address that loads from this app itself: no scheme of its own, or `//`. */
+const OWN_ADDRESS = /^(?![a-z][a-z0-9+.-]*:)/i;
+
+function displayImages(root: HTMLElement, sources: ImageSources, quote: Element | null = null): void {
 	for (const img of Array.from(root.querySelectorAll('img'))) {
-		const src = img.getAttribute('src')?.trim() ?? '';
+		let src = img.getAttribute('src')?.trim() ?? '';
+		// An inline part this composer showed before (an undone send, a
+		// reopened editor) stays as it is: an attachment of a message here.
+		const shownPart = src.includes(CID_MARK) && /^\/api\/email\/[^/?#]+\/attachment\/[^/?#]+(?:\?[^#]*)?#cid=/.test(src);
+		if (src && !shownPart && OWN_ADDRESS.test(src) && quote?.contains(img)) {
+			// A sender can write `/api/image-proxy?url=…` (or any `/api/…`
+			// address) into a message: quoted in a reply or forward, the
+			// composer loaded it from this app, with the reader's cookies,
+			// remote pictures off or not, so the sender learnt when it was
+			// answered. A proxy link counts as the picture it stands for;
+			// anything else from the quoted message that would load from here
+			// is taken off.
+			const target = proxyTarget(src);
+			if (!target) {
+				img.removeAttribute('src');
+				continue;
+			}
+			src = target;
+			img.setAttribute('src', target);
+		}
 		if (/^cid:/i.test(src)) {
 			const written = src.slice(4);
 			let id = written.replace(/^<|>$/g, '');
@@ -163,6 +202,22 @@ export interface IncomingOptions {
 
 // CSS that could take a quoted message out of the box it is quoted in, and
 // over the app around it.
+/**
+ * Take off a quoted element's style properties that would load from this
+ * app (`background: url(/api/image-proxy?url=…)`), for the same reason as
+ * {@link displayImages}.
+ */
+function dropOwnUrls(element: HTMLElement): void {
+	const style = element.style;
+	for (const name of Array.from(style)) {
+		const value = style.getPropertyValue(name);
+		if (!/url\(/i.test(value)) continue;
+		const urls = Array.from(value.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/gi), (m) => m[2].trim());
+		if (urls.some((u) => OWN_ADDRESS.test(u))) style.removeProperty(name);
+	}
+	if (!element.getAttribute('style')?.trim()) element.removeAttribute('style');
+}
+
 function tameStyle(element: HTMLElement): void {
 	const style = element.style;
 	if (!style) return;
@@ -250,7 +305,8 @@ export function incomingBody(html: string, options: IncomingOptions = {}): strin
 		if (!p.firstChild) p.appendChild(root.ownerDocument.createElement('br'));
 	}
 
-	displayImages(root, options.images ?? {});
+	if (quote) for (const element of Array.from(quote.querySelectorAll<HTMLElement>('[style]'))) dropOwnUrls(element);
+	displayImages(root, options.images ?? {}, quote);
 	return root.innerHTML;
 }
 
