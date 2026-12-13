@@ -3,7 +3,7 @@ import type { Mailbox } from './types';
 import { emailMailboxMembership, sendEmailUpdates } from './email';
 import { LABELS_PARENT_NAME, findLabelsParentId } from '$lib/types/labels';
 import { nextMailboxIds, sameMailboxIds } from '$lib/mailboxes';
-import { deleteFolder, renameFolder, type MutateFolderResult } from './folders';
+import { MAX_FOLDER_NAME_LENGTH, deleteFolder, renameFolder, type MutateFolderResult } from './folders';
 
 type CreateLabelResult = { id: string } | { error: string };
 type MutateLabelResult = MutateFolderResult;
@@ -67,6 +67,17 @@ export async function listLabelMailboxes(
 }
 
 /**
+ * Why a label name can't be used, or null. A "/" would read as a further
+ * level under Labels/ over IMAP, and the length limit is the one folders have.
+ */
+export function labelNameProblem(name: string): string | null {
+	if (!name) return 'Label name is required';
+	if (name.length > MAX_FOLDER_NAME_LENGTH) return `Name must be ${MAX_FOLDER_NAME_LENGTH} characters or fewer`;
+	if (name.includes('/')) return 'Label names cannot contain "/"';
+	return null;
+}
+
+/**
  * Create a label as a child mailbox of "Labels", named with the real display
  * name (e.g. "Work Stuff"). The container is created on demand. Over IMAP this
  * surfaces as `Labels/Work Stuff` — clean and grouped, no slug.
@@ -77,7 +88,8 @@ export async function createLabelMailbox(
 	displayName: string
 ): Promise<CreateLabelResult> {
 	const name = displayName.trim();
-	if (!name) return { error: 'Label name is required' };
+	const problem = labelNameProblem(name);
+	if (problem) return { error: problem };
 
 	let parentId: string;
 	try {
@@ -120,7 +132,8 @@ export async function renameLabelMailbox(
 	newDisplayName: string
 ): Promise<MutateLabelResult> {
 	const name = newDisplayName.trim();
-	if (!name) return { success: false, error: 'Label name is required' };
+	const problem = labelNameProblem(name);
+	if (problem) return { success: false, error: problem };
 	return renameFolder(client, accountId, id, name);
 }
 

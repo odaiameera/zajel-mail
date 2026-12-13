@@ -146,4 +146,14 @@ describe('POST /api/email/[id]/unsubscribe', () => {
 		expect(get?.[1].properties).toContain('header:list-unsubscribe');
 		expect(get?.[1].properties).not.toContain('header:list-unsubscribe:asText');
 	});
+
+	it('reads Subject= and Body= in any case, keeps a + as written, and keeps the body’s lines', async () => {
+		const mailto = 'mailto:leave@news.test?Subject=Stop%20please&BODY=unsubscribe+me%0D%0Alist%3Dnews%20%3Cweekly%3E';
+		mailServer({ 'header:list-unsubscribe': ` <${mailto}>` });
+		mocks.sendEmail.mockResolvedValue({ success: true });
+		expect((await call({ mode: 'mailto', mailto })).status).toBe(200);
+		const sent = mocks.sendEmail.mock.calls[0][2] as { subject: string; body: string };
+		expect(sent.subject).toBe('Stop please');
+		expect(sent.body).toBe('unsubscribe+me<br>list=news &lt;weekly&gt;');
+	});
 });

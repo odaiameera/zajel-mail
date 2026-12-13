@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { JMAPClient } from './client';
-import { deleteLabelMailbox } from './labels';
+import { createLabelMailbox, deleteLabelMailbox, labelNameProblem, renameLabelMailbox } from './labels';
 
 // An in-memory account: which mailboxes each message is in, and what was destroyed.
 const state = {
@@ -67,5 +67,27 @@ describe('deleteLabelMailbox', () => {
 		delete state.boxes.onlyLabel;
 		expect(await deleteLabelMailbox(client, 'acct', 'WORK', archive)).toEqual({ success: true, id: 'WORK' });
 		expect(state.fallbackCalls).toBe(0);
+	});
+});
+
+describe('label names', () => {
+	it('refuses a slash, an over-long name and an empty one', () => {
+		expect(labelNameProblem('Work/Clients')).toMatch(/"\/"/);
+		expect(labelNameProblem('x'.repeat(101))).toMatch(/100 characters/);
+		expect(labelNameProblem('')).toBe('Label name is required');
+		expect(labelNameProblem('Work Stuff')).toBeNull();
+	});
+
+	it('asks the server for nothing when the name is refused', async () => {
+		const client = {
+			request: () => {
+				throw new Error('should not be called');
+			}
+		} as unknown as JMAPClient;
+		expect(await createLabelMailbox(client, 'a', ' Work/Clients ')).toEqual({ error: 'Label names cannot contain "/"' });
+		expect(await renameLabelMailbox(client, 'a', 'L1', 'y'.repeat(150))).toEqual({
+			success: false,
+			error: 'Name must be 100 characters or fewer'
+		});
 	});
 });

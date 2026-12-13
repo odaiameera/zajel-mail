@@ -113,7 +113,7 @@ export const POST: RequestHandler = async ({ params, locals, request }) => {
 					to: [{ name: null, email: parsed.to }],
 					cc: [],
 					subject: parsed.subject ?? 'unsubscribe',
-					body: parsed.body ?? ''
+					body: textAsHtml(parsed.body ?? '')
 				},
 				{ drafts: drafts.id, sent: sent.id },
 				{ id: identity.id, email: identity.email }
@@ -183,6 +183,10 @@ function mailtoEntries(header: string | null): string[] {
 /**
  * Parse a `mailto:` URI, honoring `?subject=` and `?body=` parameters.
  * Returns null on malformed input.
+ *
+ * As RFC 6068 reads it: header names in any case (`Subject=`, `BODY=`),
+ * and values percent-decoded only, so a `+` stays a plus. URLSearchParams
+ * matched only lowercase names and turned every `+` into a space.
  */
 function parseMailto(mailto: string): { to: string; subject?: string; body?: string } | null {
 	const m = mailto.match(/^mailto:([^?]+)(?:\?(.*))?$/i);
@@ -194,10 +198,29 @@ function parseMailto(mailto: string): { to: string; subject?: string; body?: str
 		return null;
 	}
 	if (!to.includes('@')) return null;
-	const params = new URLSearchParams(m[2] ?? '');
-	return {
-		to,
-		subject: params.get('subject') ?? undefined,
-		body: params.get('body') ?? undefined
-	};
+	const fields = new Map<string, string>();
+	for (const pair of (m[2] ?? '').split('&')) {
+		const eq = pair.indexOf('=');
+		if (eq <= 0) continue;
+		const name = pair.slice(0, eq).toLowerCase();
+		if (fields.has(name)) continue;
+		try {
+			fields.set(name, decodeURIComponent(pair.slice(eq + 1)));
+		} catch {
+			// A stray percent sign: that field is left out.
+		}
+	}
+	return { to, subject: fields.get('subject'), body: fields.get('body') };
+}
+
+/**
+ * The mailto body is plain text, and the message is sent from HTML: its
+ * lines kept as lines, and `<` or `&` in it as written.
+ */
+function textAsHtml(text: string): string {
+	return text
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/\r\n|\r|\n/g, '<br>');
 }
