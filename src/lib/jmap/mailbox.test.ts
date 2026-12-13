@@ -24,22 +24,22 @@ function server(list: ReturnType<typeof box>[], updated: (ids: string[]) => Reco
 }
 
 describe('getMailboxes', () => {
-	it('gives the app’s folders under their old names their Zajel names', async () => {
+	it('renames the app’s folders under their old names to Tasks and Send Later', async () => {
 		const { client, request } = server([box('IN', 'Inbox', { role: 'inbox' }), box('SCH', 'Scheduled'), box('RML', 'Remind Me Later')]);
 		const list = await getMailboxes(client, 'acct');
 		expect(request.mock.calls[1][0]).toEqual([
-			['Mailbox/set', { accountId: 'acct', update: { RML: { name: 'Zajel Remind Me Later' }, SCH: { name: 'Zajel Scheduled' } } }, 'r']
+			['Mailbox/set', { accountId: 'acct', update: { RML: { name: 'Tasks' }, SCH: { name: 'Send Later' } } }, 'r']
 		]);
-		expect(list.map((m) => m.name).sort()).toEqual(['Inbox', 'Zajel Remind Me Later', 'Zajel Scheduled']);
+		expect(list.map((m) => m.name).sort()).toEqual(['Inbox', 'Send Later', 'Tasks']);
 	});
 
-	it('leaves a nested folder, one with a role, and one whose Zajel name is taken', async () => {
+	it('leaves a nested folder, one with a role, and one whose new name is taken', async () => {
 		const { client, request } = server([
 			box('PRJ', 'Projects'),
 			box('PSCH', 'Scheduled', { parentId: 'PRJ' }),
 			box('SR', 'Scheduled', { role: 'scheduled' }),
 			box('RML', 'Remind Me Later'),
-			box('ZRML', 'Zajel Remind Me Later')
+			box('ZRML', 'Tasks')
 		]);
 		const list = await getMailboxes(client, 'acct');
 		expect(request).toHaveBeenCalledTimes(1);

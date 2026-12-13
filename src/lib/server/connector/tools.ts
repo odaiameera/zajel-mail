@@ -380,7 +380,7 @@ export const CONNECTOR_TOOLS: ConnectorTool[] = [
 		name: 'zajel_snooze',
 		agent: 'snooze',
 		title: 'Snooze',
-		description: 'Hide a message in Remind Me Later until a time in the user’s time zone; it then returns to where it was, unread.',
+		description: 'Hide a message in the Tasks folder until a time in the user’s time zone; it then returns to where it was, unread.',
 		scope: SCOPE_WRITE,
 		annotations: CHANGE,
 		fields: { email_id: emailId, until: z.string().max(20).describe('Local time, YYYY-MM-DDTHH:mm, in the future (see zajel_list_accounts for the time now).') }

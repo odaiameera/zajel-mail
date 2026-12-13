@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
 const MAILBOXES = [
 	{ id: 'IN', name: 'Inbox', role: 'inbox', parentId: null },
 	{ id: 'PRJ', name: 'Projects', role: null, parentId: null },
-	{ id: 'RML', name: 'Zajel Remind Me Later', role: null, parentId: null }
+	{ id: 'RML', name: 'Tasks', role: null, parentId: null }
 ];
 
 vi.mock('$lib/jmap/auth', () => ({

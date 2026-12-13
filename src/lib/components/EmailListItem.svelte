@@ -271,7 +271,7 @@
 		</div>
 		<div class="email-subject truncate text-sm {isRead ? 'text-text-secondary' : 'text-text font-medium'} mt-0.5 flex items-center gap-1.5">
 			{#if wasReminded}
-				<span class="inline-flex items-center text-accent-fg shrink-0" title="Returned from Remind Me Later">
+				<span class="inline-flex items-center text-accent-fg shrink-0" title="Returned from Tasks">
 					<Icon name="remind-later" size={14} />
 				</span>
 			{/if}

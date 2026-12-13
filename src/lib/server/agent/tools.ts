@@ -2,7 +2,7 @@ import type { JMAPClient } from '$lib/jmap/client';
 import type { AuthState, Email, Mailbox } from '$lib/jmap/types';
 import { getEmailDetail, searchEmails, updateEmailMailboxes } from '$lib/jmap/email';
 import { getMailboxes } from '$lib/jmap/mailbox';
-import { canMoveInto, mailboxKind, shownName } from '$lib/mailboxes';
+import { canMoveInto, mailboxKind } from '$lib/mailboxes';
 import { categoryOf, INBOX_CATEGORIES, isInboxCategory } from '$lib/types/categories';
 import * as filing from '$lib/server/filing';
 import { wallClockToUtc } from '$lib/server/calendar/tz';
@@ -228,7 +228,7 @@ const listFolders: AgentTool = {
 		const kindOf = (m: Mailbox) =>
 			canMoveInto(m, boxes) ? 'folder' : mailboxKind(m, boxes) === 'label' ? 'label' : 'not for filing';
 		return {
-			content: boxes.map((m) => `id=${m.id} | ${kindOf(m)} | ${shownName(m)}${m.role ? ` (${m.role})` : ''}`).join('\n')
+			content: boxes.map((m) => `id=${m.id} | ${kindOf(m)} | ${m.name}${m.role ? ` (${m.role})` : ''}`).join('\n')
 		};
 	}
 };
@@ -403,7 +403,7 @@ const setTab: AgentTool = {
 const snooze: AgentTool = {
 	name: 'snooze',
 	tier: 'self',
-	description: 'Hide a message in Remind Me Later until a local time ("YYYY-MM-DDTHH:mm" in the user’s time zone); it then returns unread.',
+	description: 'Hide a message in the Tasks folder until a local time ("YYYY-MM-DDTHH:mm" in the user’s time zone); it then returns unread.',
 	input_schema: schema({ email_id: { type: 'string' }, until: { type: 'string' } }),
 	async run(ctx, input) {
 		const [id] = ids([input.email_id]);

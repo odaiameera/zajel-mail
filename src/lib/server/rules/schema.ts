@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Mailbox } from '$lib/jmap/types';
-import { mailboxKind, shownName } from '$lib/mailboxes';
+import { mailboxKind } from '$lib/mailboxes';
 import {
 	isUsableCondition,
 	RULE_ROLES,
@@ -100,7 +100,7 @@ function parseTarget(input: unknown, mailboxes: MailboxLike[], problems: RulePro
 	}
 	if (boxKind === 'labels-root') return bad('“Labels” holds your labels: pick a folder or a label.');
 	if (boxKind === 'label') return bad(`“${box.name}” is a label, not a folder.`);
-	if (boxKind === 'special') return bad(`Rules can’t file mail into “${shownName(box)}”.`);
+	if (boxKind === 'special') return bad(`Rules can’t file mail into “${box.name}”.`);
 	// Trash, Archive and Junk are named by their role; no other folder with a
 	// role (the Inbox, Sent, Drafts) is somewhere a rule files mail.
 	if (RULE_ROLES.includes(box.role as RuleRole)) return { kind: box.role as RuleRole };

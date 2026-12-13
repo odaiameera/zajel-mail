@@ -8,8 +8,8 @@ const mailboxes = [
 	{ id: 'RCPT', name: 'Receipts', role: null, parentId: null },
 	{ id: 'LBLS', name: 'Labels', role: null, parentId: null },
 	{ id: 'WORK', name: 'Work', role: null, parentId: 'LBLS' },
-	{ id: 'RML', name: 'Zajel Remind Me Later', role: null, parentId: null },
-	{ id: 'SCH', name: 'Zajel Scheduled', role: null, parentId: null }
+	{ id: 'RML', name: 'Tasks', role: null, parentId: null },
+	{ id: 'SCH', name: 'Send Later', role: null, parentId: null }
 ];
 
 const from = (value = 'shop.example', over: Record<string, unknown> = {}) => ({
@@ -110,10 +110,10 @@ describe('parseRule', () => {
 			{ field: 'target', message: '“Labels” is a folder, not a label.' }
 		]);
 		expect(problems({ target: { kind: 'folder', mailboxId: 'RML' } })).toEqual([
-			{ field: 'target', message: 'Rules can’t file mail into “Remind Me Later”.' }
+			{ field: 'target', message: 'Rules can’t file mail into “Tasks”.' }
 		]);
 		expect(problems({ target: { kind: 'folder', mailboxId: 'SCH' } })).toEqual([
-			{ field: 'target', message: 'Rules can’t file mail into “Scheduled”.' }
+			{ field: 'target', message: 'Rules can’t file mail into “Send Later”.' }
 		]);
 		expect(problems({ target: { kind: 'folder', mailboxId: 'IN' } })).toEqual([
 			{ field: 'target', message: 'Rules can’t file mail into “Inbox”.' }

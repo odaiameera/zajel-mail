@@ -9,7 +9,7 @@ vi.mock('$lib/server/log', () => ({ logEvent: vi.fn(), errorFields: (e: unknown)
 // The active account's mailboxes. Another account's ids are simply not here.
 const MAILBOXES = [
 	{ id: 'IN', name: 'Inbox', role: 'inbox', parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 },
-	{ id: 'RML', name: 'Zajel Remind Me Later', role: null, parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 },
+	{ id: 'RML', name: 'Tasks', role: null, parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 },
 	{ id: 'PRJ', name: 'Projects', role: null, parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 },
 	{ id: 'LBLS', name: 'Labels', role: null, parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 },
 	{ id: 'WORK', name: 'Work', role: null, parentId: 'LBLS', sortOrder: 0, totalEmails: 0, unreadEmails: 0 }

@@ -12,7 +12,6 @@ import {
 	mailboxKind,
 	nextMailboxIds,
 	sameMailboxIds,
-	shownName,
 	type FilingOp
 } from '$lib/mailboxes';
 import { scheduleReminder } from '$lib/server/db/queries/reminders';
@@ -123,7 +122,7 @@ function refusal(target: Mailbox | undefined, mailboxes: Mailbox[]): string | nu
 		case 'label':
 			return `“${target.name}” is a label, not a folder.`;
 		default:
-			return `Mail can’t be moved into “${shownName(target)}”.`;
+			return `Mail can’t be moved into “${target.name}”.`;
 	}
 }
 
@@ -322,13 +321,13 @@ export async function snoozeEmail(
 	let rmlId = mailboxes.find(isRemindMeLaterMailbox)?.id;
 	if (!rmlId) {
 		rmlId = (await ensureRemindMeLaterMailbox(client, accountId)) || undefined;
-		if (!rmlId) throw new FilingError('Could not create Remind Me Later mailbox', 500);
+		if (!rmlId) throw new FilingError('Could not create the Tasks folder', 500);
 		mailboxes = await getMailboxes(client, accountId);
 	}
 
 	const current = (await emailMailboxMembership(client, accountId, [emailId])).get(emailId);
 	if (!current) throw new FilingError('Email not found', 404);
-	if (current[rmlId]) throw new FilingError('Email is already in Remind Me Later');
+	if (current[rmlId]) throw new FilingError('Email is already in Tasks');
 
 	// Somewhere to come back to: a folder or system folder, never a label,
 	// the labels root, Scheduled, or Remind Me Later itself.

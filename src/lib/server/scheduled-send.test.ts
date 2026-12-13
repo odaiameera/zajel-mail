@@ -73,7 +73,7 @@ const FOLDERS = [
 	{ id: 'IN', name: 'Inbox', role: 'inbox', parentId: null },
 	{ id: 'SENT', name: 'Sent', role: 'sent', parentId: null },
 	{ id: 'DRAFTS', name: 'Drafts', role: 'drafts', parentId: null },
-	{ id: 'SCHED', name: 'Zajel Scheduled', role: null, parentId: null }
+	{ id: 'SCHED', name: 'Send Later', role: null, parentId: null }
 ];
 
 const row = (attempts = 1): Row => ({
@@ -113,11 +113,11 @@ describe('delivering a scheduled send', () => {
 		expect(state.failed).toEqual([]);
 	});
 
-	it('records a missing Scheduled folder on the row instead of forgetting the message', async () => {
+	it('records a missing Send Later folder on the row instead of forgetting the message', async () => {
 		state.mailboxes = FOLDERS.filter((m) => m.id !== 'SCHED');
 		await deliverScheduledSend(row());
 		expect(state.removed).toEqual([]);
-		expect(state.failed).toEqual([['row-1', expect.stringContaining('Scheduled folder')]]);
+		expect(state.failed).toEqual([['row-1', expect.stringContaining('Send Later folder')]]);
 	});
 
 	it('tries again later when the server refuses for now, and gives up once the ladder is used up', async () => {

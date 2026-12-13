@@ -379,7 +379,7 @@ export async function pressAgentButton(link: TelegramLink, queryId: string, butt
 				const text = result.success
 					? 'Not sent. It’s back in your Drafts.'
 					: result.code === 'move-failed'
-						? 'Not sent, but it’s still in Scheduled.'
+						? 'Not sent, but it’s still in Send Later.'
 						: 'Too late: it has already gone.';
 				if (result.success || result.code === 'move-failed') audit('undo_send', text, 'done');
 				await sendMessage(chatId, escapeHtml(text), url ? [[{ text: 'Edit in Zajel', url }]] : [], messageId);

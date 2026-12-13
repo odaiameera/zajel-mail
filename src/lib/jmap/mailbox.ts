@@ -32,7 +32,7 @@ export async function getMailboxes(client: JMAPClient, accountId: string): Promi
 
 /**
  * The app's Scheduled and Remind Me Later still under their old names are
- * given their Zajel names (RENAMED_SPECIAL), in `list` too. Only a top-level
+ * given their current names (RENAMED_SPECIAL), in `list` too. Only a top-level
  * folder with no role, and only when nothing has the new name yet. A refused
  * rename leaves the folder as it was, to be tried on the next read.
  */
@@ -49,7 +49,7 @@ async function renameSpecialMailboxes(client: JMAPClient, accountId: string, lis
 		const updated = (response.methodResponses[0][1] as { updated?: Record<string, unknown> | null }).updated ?? {};
 		for (const m of list) if (m.id in updated && update[m.id]) m.name = update[m.id].name;
 	} catch (err) {
-		console.warn('[mailbox] could not give the app’s folders their Zajel names', err);
+		console.warn('[mailbox] could not rename the app’s folders', err);
 	}
 }
 

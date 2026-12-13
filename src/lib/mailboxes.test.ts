@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Mailbox } from '$lib/jmap/types';
-import { canDropOn, canMoveInto, folderOptions, mailboxKind, nextMailboxIds, shownName } from './mailboxes';
+import { canDropOn, canMoveInto, folderOptions, mailboxKind, nextMailboxIds } from './mailboxes';
 
 function box(id: string, name: string, extra: Partial<Mailbox> = {}): Mailbox {
 	return { id, name, role: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0, parentId: null, ...extra };
@@ -13,8 +13,8 @@ const MAILBOXES: Mailbox[] = [
 	box('TR', 'Trash', { role: 'trash' }),
 	box('DR', 'Drafts', { role: 'drafts' }),
 	box('SN', 'Sent', { role: 'sent' }),
-	box('RML', 'Zajel Remind Me Later'),
-	box('SCH', 'Zajel Scheduled'),
+	box('RML', 'Tasks'),
+	box('SCH', 'Send Later'),
 	box('LBLS', 'Labels'),
 	box('WORK', 'Work', { parentId: 'LBLS' }),
 	box('HOME', 'Home', { parentId: 'LBLS' }),
@@ -43,7 +43,7 @@ describe('mailboxKind', () => {
 		expect(kind('WSUB')).toBe('folder');
 	});
 
-	it('takes a top-level folder called Zajel Scheduled for the app’s own, but not one nested in a folder', () => {
+	it('takes a top-level folder called Send Later for the app’s own, but not one nested in a folder', () => {
 		expect(kind('SCH')).toBe('special');
 		expect(kind('PSCH')).toBe('folder');
 		// A server that marks it with the role.
@@ -53,14 +53,6 @@ describe('mailboxKind', () => {
 	it('leaves a folder of yours called Scheduled or Remind Me Later yours', () => {
 		expect(mailboxKind(box('MINE', 'Scheduled'), MAILBOXES)).toBe('folder');
 		expect(mailboxKind(box('MINE2', 'Remind Me Later'), MAILBOXES)).toBe('folder');
-	});
-
-	it('shows the app’s own folders without “Zajel”, and the rest as named', () => {
-		expect(shownName(box('SCH', 'Zajel Scheduled'))).toBe('Scheduled');
-		expect(shownName(box('RML', 'Zajel Remind Me Later'))).toBe('Remind Me Later');
-		expect(shownName(box('S2', 'Outbox', { role: 'scheduled' }))).toBe('Outbox');
-		expect(shownName(box('MINE', 'Scheduled', { parentId: 'PRJ' }))).toBe('Scheduled');
-		expect(shownName(box('PRJ', 'Projects'))).toBe('Projects');
 	});
 
 	it('has no labels on an account with no Labels mailbox', () => {

@@ -22,19 +22,14 @@ type MailboxLike = Pick<Mailbox, 'id' | 'name' | 'role' | 'parentId'>;
 export type MailboxKind = 'system' | 'special' | 'labels-root' | 'label' | 'folder';
 
 /**
- * The app's own folders carry Zajel in their names on the server, so in
- * Apple Mail or Outlook they read as Zajel's and not as those apps' own
- * Scheduled or Remind Me, and a folder of yours called "Scheduled" stays
- * yours. In Zajel they show without it ({@link shownName}).
+ * The app's own folders: Tasks holds what Remind me later set aside, and
+ * Send Later what waits for Send later or Undo send. Found by name at the
+ * top level, with no role.
  */
-export const REMIND_ME_LATER_NAME = 'Zajel Remind Me Later';
+export const REMIND_ME_LATER_NAME = 'Tasks';
 
-/**
- * Messages waiting for Send later or Undo send. A server may mark such a
- * folder with the 'scheduled' role; otherwise it's ours, found by name at
- * the top level like Remind Me Later.
- */
-export const SCHEDULED_NAME = 'Zajel Scheduled';
+/** A server may mark its own folder for this with the 'scheduled' role instead. */
+export const SCHEDULED_NAME = 'Send Later';
 
 /**
  * What the app's folders were called before, and what they become. One
@@ -50,17 +45,9 @@ export function isScheduledMailbox(m: Pick<Mailbox, 'name' | 'role' | 'parentId'
 	return m.role === 'scheduled' || (m.role === null && m.parentId === null && m.name === SCHEDULED_NAME);
 }
 
-/** Remind Me Later: the app's own, found by name at the top level. */
+/** Tasks, where Remind me later puts mail: the app's own, found by name at the top level. */
 export function isRemindMeLaterMailbox(m: Pick<Mailbox, 'name' | 'role' | 'parentId'>): boolean {
 	return !m.role && m.parentId === null && m.name === REMIND_ME_LATER_NAME;
-}
-
-/** A mailbox's name as Zajel shows it: the app's own folders without "Zajel". */
-export function shownName(m: Pick<Mailbox, 'name' | 'role' | 'parentId'>): string {
-	// A server's own scheduled-role folder keeps the name it has.
-	if (isScheduledMailbox(m) && !m.role) return 'Scheduled';
-	if (isRemindMeLaterMailbox(m)) return 'Remind Me Later';
-	return m.name;
 }
 
 export function mailboxKind(mailbox: MailboxLike, mailboxes: MailboxLike[]): MailboxKind {
