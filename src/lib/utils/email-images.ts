@@ -321,7 +321,36 @@ interface StartTag {
 	raw: string;
 }
 
-const STYLE_END = /<\/style\s*>/gi;
+// Where a browser ends a <style>: `</style` and then a space, `/` or `>`,
+// whatever follows (`</style x>` ends it too, the rest of the tag ignored).
+const STYLE_END = /<\/style[\s/>]/gi;
+
+/**
+ * Where a comment whose text starts at `from` ends (the index after it), as
+ * a browser reads it: `<!-->` and `<!--->` are whole, empty comments, and
+ * `--!>` closes one as `-->` does. Read as running on to a later `-->`,
+ * markup between the two was rendered but never seen here.
+ */
+function commentEnd(html: string, from: number): number {
+	if (html.startsWith('>', from)) return from + 1;
+	if (html.startsWith('->', from)) return from + 2;
+	// One pass over the comment (two indexOf calls would rescan the rest of
+	// the body for `--!>` from every comment that hasn't one).
+	for (let k = html.indexOf('--', from); k !== -1; k = html.indexOf('--', k + 1)) {
+		if (html.startsWith('>', k + 2)) return k + 3;
+		if (html.startsWith('!>', k + 2)) return k + 4;
+	}
+	return -1;
+}
+
+/**
+ * A <link> or <base> left in the stripped body is one the walk above did
+ * not see as a tag (a parser difference it hasn't caught up with): it is
+ * written out as text, which is what it is wherever the walk was right
+ * (CSS, a comment, an attribute value). A preconnect or dns-prefetch reaches
+ * the sender's host with no CSP directive to stop it.
+ */
+const STRAY_LOADER = /<(?=(?:link|base)[\s/>])/gi;
 
 function isNameStart(code: number): boolean {
 	return (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a);
@@ -355,9 +384,9 @@ function transformTags(
 		const code = html.charCodeAt(lt + 1);
 		if (code === 0x21 /* ! */) {
 			if (html.startsWith('<!--', lt)) {
-				const end = html.indexOf('-->', lt + 4);
+				const end = commentEnd(html, lt + 4);
 				if (end === -1) break;
-				i = end + 3;
+				i = end;
 			} else {
 				const end = html.indexOf('>', lt + 2);
 				if (end === -1) break;
@@ -542,7 +571,7 @@ function rewrite(
 			return strip ? lightOnlyMedia(rewritten) : rewritten;
 		}
 	);
-	return { html: out, blocked: ctx.blocked, inline };
+	return { html: strip ? out.replace(STRAY_LOADER, '&lt;') : out, blocked: ctx.blocked, inline };
 }
 
 /**

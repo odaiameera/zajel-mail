@@ -21,6 +21,18 @@
 	const MAX_ROWS_PER_SHEET = 1000;
 	const MAX_COLS = 50;
 
+	/**
+	 * Columns to draw: the widest row, up to MAX_COLS (the rows are cut to
+	 * that). A loop, not Math.max(...rows): spreading a sheet of a few
+	 * hundred thousand rows into one call overflows the stack, and columns
+	 * past the cut were drawn as empty cells by the thousand.
+	 */
+	function widestRow(rows: unknown[]): number {
+		let widest = 0;
+		for (const r of rows) if (Array.isArray(r) && r.length > widest) widest = Math.min(r.length, MAX_COLS);
+		return widest;
+	}
+
 	$effect(() => {
 		loading = true;
 		sheets = [];
@@ -48,7 +60,7 @@
 						name,
 						rows: truncatedRows,
 						rowCount: allRows.length,
-						colCount: Math.max(...allRows.map((r) => Array.isArray(r) ? r.length : 0), 0)
+						colCount: widestRow(allRows)
 					};
 				});
 

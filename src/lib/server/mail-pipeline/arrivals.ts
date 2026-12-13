@@ -18,6 +18,11 @@ import { jevMode } from '$lib/server/jev/client';
 
 /** Messages read per mailbox per pass. */
 export const DISCOVERY_PAGE = 100;
+/**
+ * Pages a pass reads on in one mailbox when a full page all falls within a
+ * second of the cursor (a burst, or an import stamped alike).
+ */
+export const SAME_SECOND_PAGES = 20;
 /** How far each pass looks back past its own start; see nextCursor. */
 export const LOOKBACK_MS = 60_000;
 /**
@@ -136,52 +141,78 @@ export async function discover(
 	cursor: string,
 	now: Date
 ): Promise<{ found: Discovered[]; nextCursor: string }> {
-	const response = await client.request(
-		watched.flatMap(({ id }, i): MethodCall[] => [
-			[
-				'Email/query',
-				{
-					accountId,
-					filter: { operator: 'AND', conditions: [{ inMailbox: id }, { after: cursor }] },
-					sort: [{ property: 'receivedAt', isAscending: true }],
-					limit: DISCOVERY_PAGE
-				},
-				`q${i}`
-			],
-			[
-				'Email/get',
-				{
-					accountId,
-					'#ids': { resultOf: `q${i}`, name: 'Email/query', path: '/ids' },
-					properties: ['id', 'receivedAt']
-				},
-				`g${i}`
-			]
-		])
-	);
 	const found: Discovered[] = [];
 	// A full page may have more behind it: resume from the earliest last-seen.
 	const resumeAt: string[] = [];
-	for (const [name, result, tag] of response.methodResponses) {
-		if (name !== 'Email/get') continue;
-		const mailbox = watched[Number(tag.slice(1))]?.mailbox ?? 'inbox';
-		const list = (result as { list?: { id: string; receivedAt: string }[] }).list ?? [];
-		for (const e of list) found.push({ emailId: e.id, mailbox, receivedAt: e.receivedAt });
-		if (list.length >= DISCOVERY_PAGE) resumeAt.push(list[list.length - 1].receivedAt);
+	// Mailboxes still to read this pass, and from where in their results.
+	let pending = watched.map((w, index) => ({ ...w, index, position: 0, pages: 0 }));
+	while (pending.length > 0) {
+		const response = await client.request(
+			pending.flatMap(({ id, position, index }): MethodCall[] => [
+				[
+					'Email/query',
+					{
+						accountId,
+						filter: { operator: 'AND', conditions: [{ inMailbox: id }, { after: cursor }] },
+						sort: [{ property: 'receivedAt', isAscending: true }],
+						...(position > 0 ? { position } : {}),
+						limit: DISCOVERY_PAGE
+					},
+					`q${index}`
+				],
+				[
+					'Email/get',
+					{
+						accountId,
+						'#ids': { resultOf: `q${index}`, name: 'Email/query', path: '/ids' },
+						properties: ['id', 'receivedAt']
+					},
+					`g${index}`
+				]
+			])
+		);
+		const lists = new Map<number, { id: string; receivedAt: string }[]>();
+		for (const [name, result, tag] of response.methodResponses) {
+			if (name !== 'Email/get') continue;
+			lists.set(Number(tag.slice(1)), (result as { list?: { id: string; receivedAt: string }[] }).list ?? []);
+		}
+		const more: typeof pending = [];
+		for (const box of pending) {
+			const list = lists.get(box.index) ?? [];
+			for (const e of list) found.push({ emailId: e.id, mailbox: box.mailbox, receivedAt: e.receivedAt });
+			if (list.length < DISCOVERY_PAGE) continue;
+			const lastSeen = list[list.length - 1].receivedAt;
+			if (Date.parse(lastSeen) - 1000 > Date.parse(cursor)) {
+				resumeAt.push(lastSeen);
+			} else if (box.pages + 1 < SAME_SECOND_PAGES) {
+				// The whole page is within a second of the cursor: the next pass,
+				// resuming from there, would read this same page again, for ever.
+				// Read on past it now instead.
+				more.push({ ...box, position: box.position + DISCOVERY_PAGE, pages: box.pages + 1 });
+			} else {
+				// More mail in one second than a pass reads: go on from the next
+				// second, rather than stop reading the mailbox at all.
+				console.warn(`[arrivals] over ${SAME_SECOND_PAGES * DISCOVERY_PAGE} messages at ${lastSeen}; the rest of that second is skipped`);
+				resumeAt.push(new Date(Date.parse(lastSeen) + 1000).toISOString());
+			}
+		}
+		pending = more;
 	}
 	return { found, nextCursor: nextCursor(cursor, resumeAt.sort()[0], now) };
 }
 
 /**
- * Stalwart stamps receivedAt to the second and `after` is strict, so a
- * cursor at this pass's own instant would never again match mail landing
- * later in the same second. The cursor is set a minute back instead: what
- * the next pass reads again is already recorded and is not handled twice,
- * and the cursor never goes back past where it was.
+ * Stalwart stamps receivedAt to the second. Its `after` was strict before
+ * 1.0 and takes the second itself (inclusive) since, so neither a cursor at
+ * this pass's own instant (strict: mail later in the same second is never
+ * matched) nor one that stays put (inclusive: the same mail every time)
+ * works. The cursor is set a minute back instead: what the next pass reads
+ * again is already recorded and is not handled twice, and the cursor never
+ * goes back past where it was.
  *
  * After a full page it steps back a second from the page's last message,
- * for ties, unless the whole page is that one second: then stepping back
- * would never move it on.
+ * for ties, unless that would not move it on: discover reads such a page's
+ * second through before it gets here.
  */
 export function nextCursor(cursor: string, lastSeen: string | undefined, now: Date): string {
 	// Never into the future (see startingCursor): a full page that ends on a

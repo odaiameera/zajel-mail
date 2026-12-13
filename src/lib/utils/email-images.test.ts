@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import type { EmailAttachment } from '$lib/jmap/types';
 import {
@@ -149,6 +150,9 @@ describe('prepareEmailForReading on hostile input', () => {
 		'<meta ': fill('<meta '),
 		'<img src="': fill('<img src="'),
 		'<!--': fill('<!--'),
+		'<!--x-->': fill('<!--x-->'),
+		'<!-- --': fill('<!-- --'),
+		'<style></style x>': fill('<style></style x>'),
 		'@import': `<style>${fill('@import')}</style>`,
 		'@font-face': `<style>${fill('@font-face')}</style>`,
 		'@font-face{': `<style>${fill('@font-face{')}</style>`,
@@ -206,6 +210,35 @@ describe('prepareEmailForReading on hostile input', () => {
 		expect(html).not.toContain('/api/image-proxy');
 		expect(blockedRemote).toBe(0);
 		expect(inlineBlobIds.size).toBe(0);
+	});
+});
+
+describe('prepareEmailForReading against parser differences', () => {
+	/** What a browser builds from the prepared body. */
+	function parsed(body: string) {
+		const html = prepareEmailForReading(body, { ...ctx(), remote: 'block' }).html;
+		return new DOMParser().parseFromString(html, 'text/html');
+	}
+	const TRICKS: Record<string, string> = {
+		'an empty comment <!-->': '<!--><link rel="preconnect" href="https://t.test/a"><!-- -->',
+		'an empty comment <!--->': '<!---><link rel="dns-prefetch" href="https://t.test/b">-->',
+		'a comment closed by --!>': '<!-- x --!><link rel="preconnect" href="https://t.test/c">-->',
+		'a style closed by </style x>': '<style>p{}</style x><link rel="preconnect" href="https://t.test/d"></style>',
+		'a style closed by </style/>': '<style>p{}</style/><link rel="preconnect" href="https://t.test/e"></style>',
+		'a title holding a comment start': '<title><!--</title><link rel="preconnect" href="https://t.test/f">-->',
+		'a textarea holding a comment start': '<textarea><!--</textarea><base href="https://t.test/g/">-->'
+	};
+	for (const [name, body] of Object.entries(TRICKS)) {
+		it(`leaves no <link> or <base> after ${name}`, () => {
+			const doc = parsed(body);
+			expect(doc.querySelectorAll('link, base')).toHaveLength(0);
+		});
+	}
+
+	it('still keeps the CSS of a style closed by </style x>', () => {
+		const doc = parsed('<style>p { color: red }</style x><p>Hi</p>');
+		expect(doc.querySelector('style')?.textContent).toContain('color: red');
+		expect(doc.querySelector('p')?.textContent).toBe('Hi');
 	});
 });
 

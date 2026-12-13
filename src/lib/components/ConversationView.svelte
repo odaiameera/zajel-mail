@@ -121,13 +121,13 @@
 
 	// A long run of read messages folds its middle into one line.
 	const folds = $derived(unfolded ? [] : foldedRuns(messages, expanded));
-	type Item = { kind: 'message'; message: Email } | { kind: 'fold'; count: number };
+	type Item = { kind: 'message'; message: Email } | { kind: 'fold'; count: number; start: number };
 	const items = $derived.by<Item[]>(() => {
 		const out: Item[] = [];
 		messages.forEach((message, i) => {
 			const fold = folds.find(([start, end]) => i >= start && i < end);
 			if (!fold) out.push({ kind: 'message', message });
-			else if (i === fold[0]) out.push({ kind: 'fold', count: fold[1] - fold[0] });
+			else if (i === fold[0]) out.push({ kind: 'fold', count: fold[1] - fold[0], start: fold[0] });
 		});
 		return out;
 	});
@@ -415,7 +415,7 @@
 		</header>
 
 		<ol class="{compact ? 'px-2 pb-3' : 'px-4 pb-4 max-md:px-1'} flex flex-col gap-2" aria-label="Messages in this conversation">
-			{#each items as item (item.kind === 'message' ? item.message.id : 'fold')}
+			{#each items as item (item.kind === 'message' ? item.message.id : `fold:${item.start}`)}
 				{#if item.kind === 'fold'}
 					<li>
 						<button
