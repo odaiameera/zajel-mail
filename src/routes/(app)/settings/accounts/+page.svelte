@@ -10,6 +10,7 @@
 	import RowMenu from '$lib/components/settings/RowMenu.svelte';
 	import ProfilePhotoEditor from '$lib/components/ProfilePhotoEditor.svelte';
 	import { useDraft } from '$lib/settings/draft.svelte';
+	import { canLeaveComposer } from '$lib/stores/compose';
 	import { sendJson } from '$lib/settings/send';
 	import { reordered, sortable, type SortMove } from '$lib/actions/sortable';
 	import { fetchWithStepUp } from '$lib/auth/step-up';
@@ -254,6 +255,8 @@
 	}
 
 	async function makeActive(id: string) {
+		// A message being written is saved in the account it belongs to first.
+		if (!(await canLeaveComposer())) return;
 		const res = await fetch('/api/accounts/switch', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },

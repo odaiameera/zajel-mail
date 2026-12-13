@@ -63,7 +63,7 @@ export const AUTO_REPLY_PROPERTIES = [
 	'header:x-auto-response-suppress:asText',
 	'header:x-spam-status:asText',
 	'header:authentication-results:asText:all',
-	'header:return-path:asText',
+	'header:return-path',
 	'header:content-type:asText',
 	'header:from:asGroupedAddresses'
 ];
@@ -199,7 +199,9 @@ function isRobot(address: string): boolean {
 
 /** A delivery report or read receipt: a null Return-Path, or a `multipart/report` body. */
 function isDeliveryReport(email: Email): boolean {
-	const returnPath = email['header:return-path:asText'];
+	// Raw form: RFC 8621 allows no parsed form for Return-Path (an RFC 5322
+	// header), and Stalwart 1.0 refuses the whole Email/get if one is asked for.
+	const returnPath = email['header:return-path'];
 	if (returnPath != null && /^\s*(?:<\s*>)?\s*$/.test(returnPath)) return true;
 	return /^\s*multipart\/report\b/i.test(email['header:content-type:asText'] ?? '');
 }

@@ -17,6 +17,19 @@ vi.mock('$lib/server/log', () => ({
 	errorFields: (err: unknown) => ({ error: err instanceof Error ? err.message : String(err) })
 }));
 
+// A message the document builder can't take, by id.
+const brokenDocs = vi.hoisted(() => new Set<string>());
+vi.mock('./document', async (importOriginal) => {
+	const real = await importOriginal<typeof import('./document')>();
+	return {
+		...real,
+		emailDocument: (email: { id: string }) => {
+			if (brokenDocs.has(email.id)) throw new RangeError('Invalid code point 99999999');
+			return real.emailDocument(email as never);
+		}
+	};
+});
+
 import { getDb } from '$lib/server/db/index';
 import { runMigrations } from '$lib/server/db/migrate';
 import type { AuthState } from '$lib/jmap/types';
@@ -110,6 +123,20 @@ describe('the search indexer', () => {
 		expect(getIndexState(ACCT)).toMatchObject({ ready: true, dimensions: FAKE_DIMS, lastError: null });
 		expect(events('index_ready')).toHaveLength(1);
 		expect(accountVectors(ACCT, FAKE_DIMS)!.size).toBe(1203);
+	});
+
+	it('skips a message whose text can’t be made, and indexes the rest of its batch', async () => {
+		box.add({ id: 'ok-1', receivedAt: minute(1), body: 'flight' }, { id: 'bad', receivedAt: minute(2) }, { id: 'ok-2', receivedAt: minute(3), body: 'school' });
+		brokenDocs.add('bad');
+		try {
+			await syncAccount(ACCT, auth);
+			await drain();
+		} finally {
+			brokenDocs.clear();
+		}
+		expect(accountVectors(ACCT, FAKE_DIMS)!.size).toBe(2);
+		expect(events('document_failed').length).toBeGreaterThan(0);
+		expect(getIndexState(ACCT)).toMatchObject({ lastError: null });
 	});
 
 	it('picks up new mail, moves and deletions from Email/changes', async () => {

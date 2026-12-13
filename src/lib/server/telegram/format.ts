@@ -27,6 +27,12 @@ export const MESSAGE_LIMIT = 4000;
 /** A report longer than this many messages is cut: past that it is a flood, not a report. */
 export const MAX_MESSAGES = 5;
 const CUT_NOTE = '\n\n<i>…cut here: the rest is too long for Telegram.</i>';
+/**
+ * The most a title may take, in visible characters. A title is often what a
+ * sender wrote (a subject, an event's name), so it can be any length; past
+ * this it is shortened, to leave the message room for what follows it.
+ */
+export const HEAD_LIMIT = 300;
 
 const wrap = (tag: string, html: string) => (html ? `<${tag}>${html}</${tag}>` : '');
 
@@ -158,6 +164,8 @@ function unescapeHtml(text: string): string {
  * thousands of characters loses its bold, not its words.
  */
 function splitPiece(piece: Piece, room: number): Piece[] {
+	// Never less than one character a part, or the loop below would not move.
+	room = Math.max(1, Math.floor(room));
 	if (visibleLength(piece.html) <= room) return [piece];
 	const text = unescapeHtml(piece.html.replace(/<[^>]*>/g, ''));
 	const parts: Piece[] = [];
@@ -165,11 +173,19 @@ function splitPiece(piece: Piece, room: number): Piece[] {
 	while (rest.length > room) {
 		const at = rest.lastIndexOf('\n', room);
 		const cut = at > room / 2 ? at : room;
+		// cut is at least 1 (room is), so rest is shorter every time round.
 		parts.push(plainPiece(rest.slice(0, cut), parts.length > 0 || piece.tight));
 		rest = rest.slice(cut).replace(/^\n/, '');
 	}
 	if (rest) parts.push(plainPiece(rest, true));
 	return parts;
+}
+
+/** A title no longer than `max` visible characters: past that, its text in bold, cut with an ellipsis. */
+function shortHead(head: string, max: number): string {
+	if (visibleLength(head) <= max) return head;
+	const text = unescapeHtml(head.replace(/<[^>]*>/g, ''));
+	return `<b>${escapeHtml(`${[...text].slice(0, max - 1).join('')}…`)}</b>`;
 }
 
 /**
@@ -178,6 +194,7 @@ function splitPiece(piece: Piece, room: number): Piece[] {
  * more than MAX_MESSAGES is cut, and says so.
  */
 export function packMessages(head: string, pieces: Piece[], limit = MESSAGE_LIMIT, max = MAX_MESSAGES): string[] {
+	head = shortHead(head, Math.min(HEAD_LIMIT, Math.floor(limit / 2)));
 	const messages: string[] = [];
 	let current = head;
 	// Only the title so far: the first piece sits right under it.

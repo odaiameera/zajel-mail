@@ -31,6 +31,7 @@ const INITIAL: RealtimeState = {
 };
 
 const INVALIDATE_DEBOUNCE_MS = 300;
+const INVALIDATE_JITTER_MS = 300;
 const MAX_RECONNECT_DELAY_MS = 30_000;
 const DISCONNECT_GRACE_MS = 2_000;
 // Shown again after this long hidden, the app refreshes: a phone can keep
@@ -62,10 +63,14 @@ function createRealtimeStore() {
 
 	function scheduleInvalidation() {
 		if (changeDebounceTimer) clearTimeout(changeDebounceTimer);
+		// A little jitter: every open tab and device hears the same event at
+		// the same moment, and refreshing all at once queued up together at
+		// the mail server. (Hidden tabs still refresh: the title's unread
+		// count and the new-mail notification come from that.)
 		changeDebounceTimer = setTimeout(() => {
 			changeDebounceTimer = null;
 			invalidateAll();
-		}, INVALIDATE_DEBOUNCE_MS);
+		}, INVALIDATE_DEBOUNCE_MS + Math.floor(Math.random() * INVALIDATE_JITTER_MS));
 	}
 
 	function handleStateChange(payload: unknown): void {

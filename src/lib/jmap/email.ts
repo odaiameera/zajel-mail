@@ -398,26 +398,70 @@ export async function saveDraft(
  */
 async function destroyReplacedDraft(client: JMAPClient, accountId: string, id: string): Promise<void> {
 	try {
+		// Only a draft is replaced. The id comes from the browser, and a stale
+		// one can name a message that is no longer a draft: one another mail
+		// app sent in place (it keeps its id and moves to Sent), or one in
+		// another account opened under the same id. Deleting that would take
+		// it for good, past Trash.
+		const response = await client.request([
+			['Email/get', { accountId, ids: [id], properties: ['id', 'keywords'] }, '0']
+		]);
+		const found = (response.methodResponses[0][1] as { list?: { id: string; keywords?: Record<string, boolean> }[] }).list?.[0];
+		if (!found) return;
+		if (!found.keywords?.$draft) {
+			console.warn(`[draft] not removing ${id}: it is no longer a draft`);
+			return;
+		}
 		await destroyEmail(client, accountId, id);
 	} catch (err) {
 		console.warn(`[draft] could not remove the replaced draft ${id}:`, err instanceof Error ? err.message : err);
 	}
 }
 
+/**
+ * Mark messages read or unread, {@link EMAIL_SET_BATCH} to a request.
+ * Throws {@link EmailUpdateError} naming the ones the server refused (one that
+ * is gone among them); the rest are written either way.
+ */
+export async function markEmails(client: JMAPClient, accountId: string, ids: string[], read: boolean): Promise<void> {
+	const update = Object.fromEntries([...new Set(ids)].map((id) => [id, { 'keywords/$seen': read ? true : false }]));
+	await sendEmailUpdates(client, accountId, update);
+}
+
+/**
+ * Delete messages for good, {@link EMAIL_SET_BATCH} to a request. One already
+ * gone counts as deleted; any other refusal is thrown as
+ * {@link EmailUpdateError} naming those messages, after every batch was sent.
+ */
+export async function destroyEmails(client: JMAPClient, accountId: string, ids: string[]): Promise<void> {
+	const unique = [...new Set(ids)];
+	const failures: EmailUpdateFailure[] = [];
+	for (let i = 0; i < unique.length; i += EMAIL_SET_BATCH) {
+		const chunk = unique.slice(i, i + EMAIL_SET_BATCH);
+		const response = await client.request([['Email/set', { accountId, destroy: chunk }, '0']]);
+		const result = response.methodResponses[0][1] as {
+			notDestroyed?: Record<string, { type?: string; description?: string }> | null;
+		};
+		for (const [id, err] of Object.entries(result.notDestroyed ?? {})) {
+			if (err.type === 'notFound') continue;
+			failures.push({ id, type: err.type ?? 'serverFail', description: err.description ?? 'rejected by server' });
+		}
+	}
+	if (failures.length > 0) throw new EmailUpdateError(`delete rejected: ${failures[0].description}`, failures);
+}
+
 /** Which of `ids` are in `mailboxId` right now. */
+/** Ids per Email/get: well under the 500 most servers allow (maxObjectsInGet). */
+export const EMAIL_GET_BATCH = 200;
+
 export async function emailsInMailbox(
 	client: JMAPClient,
 	accountId: string,
 	ids: string[],
 	mailboxId: string
 ): Promise<Set<string>> {
-	const response = await client.request([
-		['Email/get', { accountId, ids, properties: ['id', 'mailboxIds'] }, '0']
-	]);
-	const list =
-		(response.methodResponses[0][1] as { list?: { id: string; mailboxIds?: Record<string, boolean> }[] })
-			.list ?? [];
-	return new Set(list.filter((e) => e.mailboxIds?.[mailboxId]).map((e) => e.id));
+	const membership = await emailMailboxMembership(client, accountId, ids);
+	return new Set([...membership].filter(([, boxes]) => boxes[mailboxId]).map(([id]) => id));
 }
 
 /** Delete for good. A message that is already gone counts as deleted; any other refusal throws. */
@@ -675,21 +719,28 @@ export async function sendEmailUpdates(
 
 /**
  * Which mailboxes each of these emails is in right now. An email the server
- * no longer has is absent from the result. One Email/get, however many ids.
+ * no longer has is absent from the result.
  */
 export async function emailMailboxMembership(
 	client: JMAPClient,
 	accountId: string,
 	ids: string[]
 ): Promise<Map<string, Record<string, boolean>>> {
-	if (ids.length === 0) return new Map();
-	const response = await client.request([
-		['Email/get', { accountId, ids, properties: ['id', 'mailboxIds'] }, '0']
-	]);
-	const list =
-		(response.methodResponses[0][1] as { list?: { id: string; mailboxIds?: Record<string, boolean> }[] })
-			.list ?? [];
-	return new Map(list.map((e) => [e.id, e.mailboxIds ?? {}]));
+	const unique = [...new Set(ids)];
+	const found = new Map<string, Record<string, boolean>>();
+	// In pieces: a server answers at most so many ids in one Email/get
+	// (maxObjectsInGet; 500 on Stalwart) and refuses the whole request past
+	// that. A bulk move over a page of long conversations reached it.
+	for (let i = 0; i < unique.length; i += EMAIL_GET_BATCH) {
+		const response = await client.request([
+			['Email/get', { accountId, ids: unique.slice(i, i + EMAIL_GET_BATCH), properties: ['id', 'mailboxIds'] }, '0']
+		]);
+		const list =
+			(response.methodResponses[0][1] as { list?: { id: string; mailboxIds?: Record<string, boolean> }[] })
+				.list ?? [];
+		for (const e of list) found.set(e.id, e.mailboxIds ?? {});
+	}
+	return found;
 }
 
 // Moves, Trash, Archive, Spam and labels are in $lib/server/filing, which

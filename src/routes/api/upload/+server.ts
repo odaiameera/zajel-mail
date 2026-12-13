@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { accountFetch, accountKey } from '$lib/jmap/limiter';
 
 /** Hard ceiling per attachment. Mirrors the composer-side guard. */
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -27,16 +28,19 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const uploadUrl = `${locals.auth.apiUrl}upload/${locals.auth.accountId}/`;
 	const type = file.type || 'application/octet-stream';
 
-	const res = await fetch(uploadUrl, {
+	// Buffer the body so we don't depend on streaming/duplex semantics (and
+	// can send it again if the server is over its limit). Capped at 25MB
+	// above, so memory cost is bounded.
+	const bytes = await file.arrayBuffer();
+	const { authHeader } = locals.auth;
+	const res = await accountFetch(accountKey(locals.auth.apiUrl, authHeader), uploadUrl, () => ({
 		method: 'POST',
 		headers: {
-			Authorization: locals.auth.authHeader,
+			Authorization: authHeader,
 			'Content-Type': type
 		},
-		// Buffer the body so we don't depend on streaming/duplex semantics.
-		// Capped at 25MB above, so memory cost is bounded.
-		body: await file.arrayBuffer()
-	});
+		body: bytes
+	}));
 
 	if (!res.ok) {
 		return json({ error: `Upload failed (${res.status})` }, { status: 502 });

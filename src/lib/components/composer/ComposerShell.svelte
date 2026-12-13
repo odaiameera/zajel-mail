@@ -20,7 +20,8 @@
 		setSignature,
 		setFromIdentity,
 		closeCompose,
-		closeRequests
+		closeRequests,
+		setComposerLeaveGuard
 	} from '$lib/stores/compose';
 	import { userState } from '$lib/stores/userState';
 	import { resolveSignatureForIdentity, getSignatureById } from '$lib/utils/signatures';
@@ -74,6 +75,17 @@
 	let inlineParts = $state<ComposeAttachment[]>([]);
 	let pendingUploads = $state<{ id: number; name: string; size: number }[]>([]);
 	let nextUploadId = 0;
+	/**
+	 * Which message the composer holds: bumped each time another one is put in
+	 * it (Reply while writing, a draft reopened). Uploads and saves take a
+	 * while, and one that finishes after the switch belongs to the message
+	 * that started it: an upload used to land on the next message (a reply to
+	 * someone else), and a save gave it the first message's draft id, so its
+	 * own next save deleted that draft.
+	 */
+	let messageGen = 0;
+	/** The draft each message's last finished save made, for the save that follows it. */
+	const savedDraftIds = new Map<number, string>();
 	let fileInputEl = $state<HTMLInputElement | undefined>();
 	/** The composer window itself; keyboard shortcuts act only while focus is inside it. */
 	let shellEl = $state<HTMLDivElement | undefined>();
@@ -306,13 +318,17 @@
 			// inside a Svelte $state array may be exposed through a proxy, so the
 			// original object is not a reliable removal key in the finally block.
 			const marker = { id: nextUploadId++, name: file.name, size: file.size };
+			const gen = messageGen;
 			pendingUploads = [...pendingUploads, marker];
 			try {
 				const fd = new FormData();
 				fd.append('file', file);
 				const res = await fetch('/api/upload', { method: 'POST', body: fd });
 				const data = await res.json();
-				if (res.ok && data.blobId) {
+				if (gen !== messageGen) {
+					// Another message is open now; this file was for the one before.
+					if (res.ok && data.blobId) showToast({ message: `"${file.name}" finished uploading after you left that message, so it wasn't attached` });
+				} else if (res.ok && data.blobId) {
 					attachments = [...attachments, data as ComposeAttachment];
 				} else {
 					showToast({ message: data.error ?? `Could not upload "${file.name}"` });
@@ -424,11 +440,20 @@
 	async function saveDraftNow(): Promise<boolean> {
 		if (saveInFlight) return saveInFlight;
 		if (pendingUploads.length > 0) return false;
+		// The editor's latest first: the snapshot is what this save writes, so
+		// a keystroke from just now isn't counted as saved without being sent.
+		syncBody();
 		const snap = snapshot();
+		const payload = buildPayload();
+		const gen = messageGen;
 		saveStatus = 'saving';
 		saveInFlight = (async () => {
 			try {
-				const result = await postApi('/api/draft');
+				const result = await postApi('/api/draft', payload);
+				if (result.ok && result.draftId) savedDraftIds.set(gen, result.draftId);
+				// Saved for a message that is no longer the one open: its draft is
+				// on the server, and none of this applies to the new one.
+				if (gen !== messageGen) return result.ok;
 				if (!result.ok) {
 					saveStatus = 'error';
 					return false;
@@ -439,7 +464,7 @@
 				savedAt = new Date();
 				return true;
 			} catch {
-				saveStatus = 'error';
+				if (gen === messageGen) saveStatus = 'error';
 				return false;
 			} finally {
 				saveInFlight = null;
@@ -484,6 +509,10 @@
 		}
 		sending = true;
 		error = '';
+		// An auto-save may be on its way. Sent alongside it, both started from
+		// the same old draft: the message went out and a copy of it stayed in
+		// Drafts. Send once it is done, replacing the draft it made.
+		if (saveInFlight) await saveInFlight;
 		const restore = {
 			to,
 			cc,
@@ -555,22 +584,37 @@
 		untrack(() => void closeComposer());
 	});
 
-	async function closeComposer() {
-		if (sending || discarding) return;
+	/** Save (when there is anything to keep) and close. True once closed. */
+	async function closeComposer(): Promise<boolean> {
+		if ($composer.mode === 'closed') return true;
+		if (sending || discarding) return false;
 		confirmingDiscard = false;
+		// An auto-save under way may have started before the last keystrokes.
+		if (saveInFlight) await saveInFlight;
 		if (isDirty && hasContent()) {
 			if (pendingUploads.length > 0) {
 				error = 'Wait for attachments to finish uploading';
-				return;
+				return false;
 			}
 			if (!(await saveDraftNow())) {
 				error = 'Could not save the draft. Try again, or use Discard to throw it away.';
-				return;
+				return false;
 			}
 			showToast({ message: 'Draft saved' });
 		}
 		closeCompose();
+		return true;
 	}
+
+	// Switching account saves and closes the message first (see
+	// canLeaveComposer). If it can't, it comes out of the corner to say why.
+	$effect(() =>
+		setComposerLeaveGuard(async () => {
+			const closed = await closeComposer();
+			if (!closed && $composer.mode === 'minimized') setMode('popup');
+			return closed;
+		})
+	);
 
 	function requestDiscard() {
 		// Nothing to lose: discard straight away.
@@ -644,6 +688,7 @@
 	// avoid clobbering local edits on subsequent mode toggles.
 	function loadFromStore() {
 		const s = $composer;
+		messageGen++;
 		to = s.to;
 		cc = s.cc;
 		bcc = s.bcc;
@@ -688,10 +733,29 @@
 			// Reply (or New message) while already writing one: this used to be
 			// ignored, leaving the old message in place. Keep the old one as a
 			// draft, then switch to the new one.
-			if (isDirty && hasContent() && pendingUploads.length === 0) {
-				void postApi('/api/draft', buildPayload()).then((r) => {
-					if (r.ok) showToast({ message: 'Your other message was saved as a draft' });
-				});
+			if (isDirty && hasContent()) {
+				// Saved even with a file still uploading (it can't come along):
+				// skipping the save lost what was written, and left the draft
+				// to be deleted by the next message's save.
+				const payload = buildPayload();
+				const gen = messageGen;
+				const inFlight = saveInFlight;
+				const leftBehind = pendingUploads.map((p) => p.name);
+				void (async () => {
+					// After a save of it already under way, replacing the draft that made.
+					if (inFlight) await inFlight;
+					const r = await postApi('/api/draft', { ...payload, draftId: savedDraftIds.get(gen) ?? payload.draftId });
+					savedDraftIds.delete(gen);
+					if (r.ok) {
+						showToast({
+							message: leftBehind.length
+								? `Your other message was saved as a draft, without ${leftBehind.join(', ')} (still uploading)`
+								: 'Your other message was saved as a draft'
+						});
+					} else {
+						showToast({ message: 'Your other message could not be saved as a draft' });
+					}
+				})();
 			}
 			loadFromStore();
 			editor?.setHTML(body);

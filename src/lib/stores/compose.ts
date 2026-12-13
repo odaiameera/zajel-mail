@@ -82,6 +82,31 @@ export function requestCloseCompose() {
 	closeRequests.update((n) => n + 1);
 }
 
+/**
+ * Before the account in use changes. A message being written belongs to the
+ * account it was started in: its draft, its attachments and the message it
+ * replies to all live there, and after the switch every save would go to the
+ * new account instead, replacing (destroying) whatever has the old draft's id
+ * there. So the open composer saves its message as a draft, while that is
+ * still the account in use, and closes.
+ *
+ * True at once when no composer is open. False when it couldn't save (an
+ * upload still going, the server refusing): the composer says why and stays
+ * open, and the caller must not switch.
+ */
+let leaveGuard: (() => Promise<boolean>) | null = null;
+
+export function setComposerLeaveGuard(guard: () => Promise<boolean>): () => void {
+	leaveGuard = guard;
+	return () => {
+		if (leaveGuard === guard) leaveGuard = null;
+	};
+}
+
+export async function canLeaveComposer(): Promise<boolean> {
+	return leaveGuard ? leaveGuard() : true;
+}
+
 export function setMode(mode: ComposerMode) {
 	composer.update((s) => ({ ...s, mode }));
 }

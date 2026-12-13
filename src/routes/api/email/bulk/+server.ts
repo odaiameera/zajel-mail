@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { createClient } from '$lib/jmap/auth';
-import { markEmail, destroyEmail, emailsInMailbox, EmailUpdateError } from '$lib/jmap/email';
+import { markEmails, destroyEmails, emailsInMailbox, EmailUpdateError } from '$lib/jmap/email';
 import { getMailboxes } from '$lib/jmap/mailbox';
 import { isInboxCategory } from '$lib/types/categories';
 import { FilingError, fileInto, markNotSpam, markSpam, moveToArchive, moveToTrash } from '$lib/server/filing';
@@ -98,30 +98,23 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			// list), and only what is really in Trash. The rest (a selection
 			// carried over from another folder) is moved there instead.
 			const inTrash = permanent ? await emailsInMailbox(client, accountId, ids, trash.id) : new Set<string>();
-			const failed = (
-				await Promise.all(
-					ids.filter((id) => inTrash.has(id)).map((id) => refusedIds(() => destroyEmail(client, accountId, id)))
-				)
-			).flat();
+			// One request per fifty, not one per message: a request each for a
+			// whole selection went far past what the server takes at once, and
+			// any refused request failed the lot after some were already gone.
+			const doomed = ids.filter((id) => inTrash.has(id));
+			const failed = doomed.length ? await refusedIds(() => destroyEmails(client, accountId, doomed)) : [];
 			const rest = ids.filter((id) => !inTrash.has(id));
 			failed.push(...(await refusedIds(() => moveToTrash(client, accountId, rest, { mailboxes }))));
 			return report(ids, failed);
 		}
 
-		await Promise.all(
-			ids.map((id) => {
-				switch (action) {
-					case 'markRead':
-						return markEmail(client, accountId, id, true);
-					case 'markUnread':
-						return markEmail(client, accountId, id, false);
-					default:
-						throw new Error(`Unknown action: ${action}`);
-				}
-			})
-		);
+		if (action === 'markRead' || action === 'markUnread') {
+			// In batches, like the moves: the messages the server refused are
+			// named, and the rest are written whatever happens to those.
+			return report(ids, await refusedIds(() => markEmails(client, accountId, ids, action === 'markRead')));
+		}
 
-		return json({ success: true });
+		return json({ error: `Unknown action: ${action}` }, { status: 400 });
 	} catch (err) {
 		if (err instanceof FilingError) return json({ error: err.message }, { status: err.status });
 		return json({ error: err instanceof Error ? err.message : 'Bulk action failed' }, { status: 500 });

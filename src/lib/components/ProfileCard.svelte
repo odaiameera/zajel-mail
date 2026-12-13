@@ -4,6 +4,7 @@
 	import ProfilePhotoEditor from '$lib/components/ProfilePhotoEditor.svelte';
 	import type { LinkedAccount } from '$lib/types/accounts';
 	import { canLeaveSettings } from '$lib/settings/leave';
+	import { canLeaveComposer } from '$lib/stores/compose';
 
 	let { displayName, email, accounts = [], activeAccountId = null, accountUnread = {}, onClose }: {
 		displayName: string;
@@ -29,6 +30,8 @@
 			// Unsaved settings belong to the account in use: settle them before
 			// it changes, not after (Save would then store them for the new one).
 			if (!(await canLeaveSettings())) return;
+			// And a message being written is saved in the account it belongs to.
+			if (!(await canLeaveComposer())) return;
 			const res = await fetch('/api/accounts/switch', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },

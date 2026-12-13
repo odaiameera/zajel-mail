@@ -108,4 +108,23 @@ describe('packing a report into messages', () => {
 		expect(messages[MAX_MESSAGES - 1]).toMatch(/cut here: the rest is too long for Telegram\.<\/i>$/);
 		for (const message of messages) expect(visibleLength(message)).toBeLessThan(4096);
 	});
+
+	it('shortens a title a sender wrote, however long, instead of looping on it', () => {
+		const subject = 'Re: ' + 'A'.repeat(6000);
+		const messages = packMessages(`<b>Draft reply</b> · ${subject}`, [plainPiece('To x@example.com', true), plainPiece('Body text')]);
+		expect(messages).toHaveLength(1);
+		expect(visibleLength(messages[0])).toBeLessThan(MESSAGE_LIMIT);
+		expect(messages[0]).toMatch(/^<b>Draft reply · Re: A+…<\/b>\nTo x@example\.com\n\nBody text$/);
+	});
+
+	it('keeps a title just under the cap as it is', () => {
+		const head = `<b>Draft</b> · ${'b'.repeat(280)}`;
+		expect(packMessages(head, [plainPiece('x')])[0].startsWith(head)).toBe(true);
+	});
+
+	it('still packs a long piece when the title takes most of a small limit', () => {
+		const messages = packMessages('<b>' + 'T'.repeat(50) + '</b>', [plainPiece('y'.repeat(500))], 60);
+		expect(messages.length).toBeGreaterThan(1);
+		expect(messages.join('').replace(/<[^>]*>/g, '')).toContain('y'.repeat(20));
+	});
 });

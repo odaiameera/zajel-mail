@@ -62,3 +62,9 @@ describe('a message written in the composer', () => {
 		expect(htmlToText('<p style="margin: 0.5em 0">One</p><p style="margin-top:0">Two</p>')).toBe('One\n\nTwo');
 	});
 });
+
+describe('character references', () => {
+	it('keeps one past the end of Unicode as written, instead of failing the whole message', () => {
+		expect(htmlToText('<p>Win &#99999999; now &#x110000; &#0; &#169;</p>')).toBe('Win &#99999999; now &#x110000; &#0; ©');
+	});
+});

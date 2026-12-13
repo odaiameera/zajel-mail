@@ -175,6 +175,22 @@
 		`${page.data.activeAccountId ?? ''} ${mailboxId} ${page.url.pathname}${page.url.search}`
 	);
 	let selectionKey = '';
+	// The reading pane belongs to the account too. Its message, its cache and
+	// a fetch still on the way were all for the account in use before: kept,
+	// the old account's message stayed open beside the new account's list,
+	// and its buttons (Trash, Archive, Move) acted on whatever message has
+	// the same id in the new account. Ids are only unique within an account.
+	let paneAccount = untrack(() => page.data.activeAccountId ?? '');
+	$effect(() => {
+		const account = page.data.activeAccountId ?? '';
+		// Looked at again whenever the list changes, which a switch always does.
+		void emails;
+		untrack(() => {
+			if (account === paneAccount) return;
+			paneAccount = account;
+			closePane();
+		});
+	});
 	$effect(() => {
 		const key = listKey;
 		const visible = new Set(emails.map((e) => e.id));
@@ -375,6 +391,16 @@
 	let previewThread = $state<OpenThread | null>(null);
 	// From the layout's data (Settings → Messages → Conversation view).
 	const conversations = $derived(page.data.conversations === true);
+
+	/** Empty the reading pane and forget what it held, dropping any fetch still on the way. */
+	function closePane() {
+		previewReqId++;
+		previewCache.clear();
+		previewEmail = null;
+		previewThread = null;
+		previewSelectedId = null;
+		loadingPreview = false;
+	}
 
 	async function handlePaneClick(email: Email) {
 		const reqId = ++previewReqId;

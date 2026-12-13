@@ -15,9 +15,29 @@ const compose: ComposeEmail = {
 	importance: 'high'
 };
 
-function clientReturning(methodResponses: unknown[]) {
-	const request = vi.fn().mockResolvedValue({ methodResponses, sessionState: 's' });
+/**
+ * A server answering `methodResponses` to everything, except the look-up made
+ * before a replaced draft is removed: that finds it still a draft, unless
+ * `drafts` says otherwise.
+ */
+function clientReturning(methodResponses: unknown[], drafts: Record<string, Record<string, boolean> | null> = {}) {
+	const request = vi.fn();
+	request.mockImplementation(async (calls: [string, { ids?: string[] }, string][]) => {
+		const [name, args] = calls[0];
+		if (name === 'Email/get' && args.ids?.length === 1 && calls.length === 1 && (args as { properties?: string[] }).properties?.join() === 'id,keywords') {
+			const id = args.ids[0];
+			const keywords = id in drafts ? drafts[id] : { $draft: true };
+			return { methodResponses: [['Email/get', { list: keywords ? [{ id, keywords }] : [], notFound: keywords ? [] : [id] }, '0']], sessionState: 's' };
+		}
+		return { methodResponses, sessionState: 's' };
+	});
 	return { client: { request } as unknown as JMAPClient, request };
+}
+
+/** The destroys the client was asked for, in order. */
+function destroys(request: ReturnType<typeof clientReturning>['request']): unknown[] {
+	const all = request.mock.calls as [[string, { destroy?: unknown }, string][]][];
+	return all.flatMap(([calls]) => calls.filter(([name, args]) => name === 'Email/set' && args.destroy).map(([, args]) => args.destroy));
 }
 
 describe('sendEmail', () => {
@@ -40,7 +60,7 @@ describe('sendEmail', () => {
 		expect(created.keywords).toEqual({ $draft: true, $seen: true });
 		// The draft being sent goes in a request of its own, after the create.
 		expect(emailSet[1].destroy).toBeUndefined();
-		expect(request.mock.calls[1][0]).toEqual([['Email/set', { accountId: 'acct', destroy: ['OLD'] }, '0']]);
+		expect(destroys(request)).toEqual([['OLD']]);
 		// multipart/alternative: an HTML part and its plain-text rendering
 		expect(created.htmlBody).toEqual([{ partId: 'body', type: 'text/html' }]);
 		expect(created.textBody).toEqual([{ partId: 'text', type: 'text/plain' }]);
@@ -103,7 +123,7 @@ describe('sendEmail', () => {
 		]);
 		const result = await sendEmail(client, 'acct', compose, { drafts: 'D', sent: 'S' }, { id: 'I1', email: 'odai@example.test' }, { replaceDraftId: 'OLD' });
 		expect(result).toEqual({ success: false, error: 'Quota', draftId: 'M1' });
-		expect(request.mock.calls[1][0]).toEqual([['Email/set', { accountId: 'acct', destroy: ['OLD'] }, '0']]);
+		expect(destroys(request)).toEqual([['OLD']]);
 	});
 
 	it('sets no importance headers for normal importance', async () => {
@@ -126,7 +146,20 @@ describe('saveDraft', () => {
 		const args = request.mock.calls[0][0][0][1];
 		expect(args.destroy).toBeUndefined();
 		expect(args.create.draft1.mailboxIds).toEqual({ D: true });
-		expect(request.mock.calls[1][0]).toEqual([['Email/set', { accountId: 'acct', destroy: ['M1'] }, '0']]);
+		expect(destroys(request)).toEqual([['M1']]);
+	});
+
+	it('never deletes a message that is no longer a draft', async () => {
+		// A stale id: another mail app sent the draft in place (same id, now in
+		// Sent), or the id belongs to another account's message.
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const sent = clientReturning([['Email/set', { created: { draft1: { id: 'M2' } } }, '0']], { M1: { $seen: true } });
+		expect(await saveDraft(sent.client, 'acct', 'D', compose, 'M1')).toEqual({ success: true, id: 'M2' });
+		expect(destroys(sent.request)).toEqual([]);
+		const gone = clientReturning([['Email/set', { created: { draft1: { id: 'M2' } } }, '0']], { M1: null });
+		expect(await saveDraft(gone.client, 'acct', 'D', compose, 'M1')).toEqual({ success: true, id: 'M2' });
+		expect(destroys(gone.request)).toEqual([]);
+		warn.mockRestore();
 	});
 
 	it('keeps the previous version when the server refuses the new one', async () => {

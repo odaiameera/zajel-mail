@@ -55,6 +55,7 @@ import Harness from '../../routes/(app)/settings/SettingsHarness.svelte';
 import ProfileCard from '$lib/components/ProfileCard.svelte';
 import CornerActions from '$lib/components/CornerActions.svelte';
 import { newRequest } from '$lib/stores/create';
+import { setComposerLeaveGuard } from '$lib/stores/compose';
 import { barShown } from './save-bar.testing';
 
 const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
@@ -172,5 +173,32 @@ describe('the corner’s new event and contact', () => {
 		await waitFor(() => expect(mocks.goto).toHaveBeenCalledWith('/calendar'));
 		expect(get(newRequest)).toBe('event');
 		expect(confirm).not.toHaveBeenCalled();
+	});
+});
+
+describe('switching the account with a message being written', () => {
+	it('lets the composer save it first, and switches only once it has', async () => {
+		const order: string[] = [];
+		const release = setComposerLeaveGuard(async () => {
+			order.push('composer saved and closed');
+			return true;
+		});
+		fetchMock.mockImplementation(async (url: string) => {
+			order.push(url);
+			return Response.json({ success: true });
+		});
+		await fireEvent.click(profileCard());
+		await waitFor(() => expect(switches()).toHaveLength(1));
+		expect(order).toEqual(['composer saved and closed', '/api/accounts/switch']);
+		release();
+	});
+
+	it('does not switch when the composer could not save', async () => {
+		const release = setComposerLeaveGuard(async () => false);
+		await fireEvent.click(profileCard());
+		await new Promise((r) => setTimeout(r, 20));
+		expect(switches()).toEqual([]);
+		expect(mocks.goto).not.toHaveBeenCalled();
+		release();
 	});
 });

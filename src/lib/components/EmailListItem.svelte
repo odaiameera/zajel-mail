@@ -172,8 +172,14 @@
 
 </script>
 
+<!-- Not loaded on hover, as other links are: running the pointer down the
+     list loaded each message's whole conversation (up to eight messages at
+     once, a row at a time) against a server that takes four requests at
+     once. With the reading pane the click fetches it itself; without, it
+     starts loading as the button goes down. -->
 <a
 	href={openHref}
+	data-sveltekit-preload-data={onClick ? 'off' : 'tap'}
 	onclick={handleRowClick}
 	ondblclick={handleRowDblClick}
 	draggable="true"

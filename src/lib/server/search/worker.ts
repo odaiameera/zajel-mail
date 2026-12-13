@@ -296,12 +296,27 @@ export async function embedBatch(accountRowId: string, auth: AuthState): Promise
 		return true;
 	}
 
-	const { list, notFound } = await fetchForIndex(createClient(auth), auth.accountId, ids);
-	forget(accountRowId, notFound);
+	const fetched = await fetchForIndex(createClient(auth), auth.accountId, ids);
+	forget(accountRowId, fetched.notFound);
+
+	// One message whose text can't be made (something in it the converter
+	// can't take) used to throw out of the whole batch, every minute, and
+	// stall the account's index behind it. It counts as a try for that
+	// message alone, as a refusal by the endpoint does.
+	const list: typeof fetched.list = [];
+	const docs: ReturnType<typeof emailDocument>[] = [];
+	for (const email of fetched.list) {
+		try {
+			docs.push(emailDocument(email));
+			list.push(email);
+		} catch (err) {
+			recordAttempt(accountRowId, email.id);
+			logEvent('warn', 'search', 'document_failed', { ...errorFields(err), email: email.id });
+		}
+	}
 	if (list.length === 0) return true;
 
 	const style = promptStyle(settings.model);
-	const docs = list.map(emailDocument);
 	let embedded: Embedded[];
 	try {
 		embedded = await embedDocuments(docs.map((doc) => doc.chunks.map((chunk) => style.document(doc.title, chunk))));

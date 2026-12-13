@@ -90,11 +90,21 @@ describe('shouldAutoReply', () => {
 		expect(AUTO_REPLY_PROPERTIES).toEqual(
 			expect.arrayContaining([
 				'header:authentication-results:asText:all',
-				'header:return-path:asText',
+				'header:return-path',
 				'header:content-type:asText',
 				'header:from:asGroupedAddresses'
 			])
 		);
+	});
+
+	it('asks for no parsed form of a header RFC 8621 allows only raw (Stalwart 1.0 refuses the whole read)', () => {
+		// RFC 8621 §4.1.2: the Text form is for Subject, Comments, Keywords,
+		// List-Id and headers RFC 5322 and RFC 2369 don't define. Return-Path and
+		// Received are RFC 5322 trace fields with no parsed form at all.
+		for (const p of AUTO_REPLY_PROPERTIES) {
+			expect(p).not.toMatch(/^header:(return-path|received):/i);
+			expect(p).not.toMatch(/^header:(list-(help|unsubscribe|subscribe|post|owner|archive)|date|message-id|in-reply-to|references):asText/i);
+		}
 	});
 
 	describe('1. only while on, for mail since it was switched on, from the last day', () => {
@@ -146,10 +156,13 @@ describe('shouldAutoReply', () => {
 			expect(replies({ 'header:x-auto-response-suppress:asText': 'DR, RN' })).toBe(true);
 		});
 		it('delivery reports: an empty Return-Path', () => {
-			expect(replies({ 'header:return-path:asText': '<>' })).toBe(false);
-			expect(replies({ 'header:return-path:asText': ' < > ' })).toBe(false);
-			expect(replies({ 'header:return-path:asText': '' })).toBe(false);
-			expect(replies({ 'header:return-path:asText': '<bob@x.test>' })).toBe(true);
+			expect(replies({ 'header:return-path': '<>' })).toBe(false);
+			expect(replies({ 'header:return-path': ' < > ' })).toBe(false);
+			expect(replies({ 'header:return-path': '' })).toBe(false);
+			expect(replies({ 'header:return-path': '<bob@x.test>' })).toBe(true);
+			// As the server sends it in raw form: a leading space, maybe a line end.
+			expect(replies({ 'header:return-path': ' <>\r\n' })).toBe(false);
+			expect(replies({ 'header:return-path': ' <bob@x.test>\r\n' })).toBe(true);
 		});
 		it('delivery reports and read receipts: multipart/report', () => {
 			expect(replies({ 'header:content-type:asText': 'multipart/report; report-type=disposition-notification; boundary="b"' })).toBe(false);
