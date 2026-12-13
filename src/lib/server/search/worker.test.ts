@@ -303,8 +303,12 @@ describe('the search indexer', () => {
 		for (let i = 0; i < 40; i++) box.add({ id: `m${i}`, receivedAt: minute(i) });
 		box2.add({ id: 'x', receivedAt: minute(1) });
 		await runIndexer();
+		// As Settings does when search is switched on (kickIndexer): a pass that
+		// syncs the account and makes sure embedding runs. Syncing alone left it
+		// to luck whether the first account's embedding was still going and
+		// would pick the new one up.
 		setIndexEnabled(ACCT2, true);
-		await syncAccount(ACCT2, auth2);
+		await runIndexer();
 		await vi.waitFor(() => expect(pendingEmailIds(ACCT2, 1)).toEqual([]));
 		await vi.waitFor(() => expect(pendingEmailIds(ACCT, 1)).toEqual([]));
 		expect(getIndexState(ACCT2)?.ready).toBe(true);
