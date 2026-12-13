@@ -781,13 +781,23 @@ export async function searchEmails(
 		]
 	]);
 
-	const queryResult = response.methodResponses[0][1] as { total: number };
+	const queryResult = response.methodResponses[0][1] as { ids?: string[]; total: number };
 	const getResult = response.methodResponses[1][1] as { list: Email[] };
 
 	return {
-		emails: getResult.list,
+		emails: inQueryOrder(getResult.list, queryResult.ids ?? []),
 		total: queryResult.total
 	};
+}
+
+/**
+ * `list` in the order of `ids`. Email/get need not answer in the order it
+ * was asked (RFC 8620 §5.1), so a list from Email/query's ids is put back
+ * in the query's order; ids missing from `list` are left out.
+ */
+export function inQueryOrder<T extends { id: string }>(list: T[], ids: string[]): T[] {
+	const byId = new Map(list.map((item) => [item.id, item]));
+	return ids.map((id) => byId.get(id)).filter((item): item is T => !!item);
 }
 
 /** Just the matching ids, newest first, and how many match in all. */
@@ -820,7 +830,5 @@ export async function queryEmailIds(
 export async function getListEmails(client: JMAPClient, accountId: string, ids: string[]): Promise<Email[]> {
 	if (ids.length === 0) return [];
 	const response = await client.request([['Email/get', { accountId, ids, properties: LIST_PROPERTIES }, 'g']]);
-	const list = (response.methodResponses[0][1] as { list?: Email[] }).list ?? [];
-	const byId = new Map(list.map((email) => [email.id, email]));
-	return ids.map((id) => byId.get(id)).filter((email): email is Email => !!email);
+	return inQueryOrder((response.methodResponses[0][1] as { list?: Email[] }).list ?? [], ids);
 }

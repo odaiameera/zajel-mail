@@ -146,8 +146,10 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 				// Each change is journalled as it happens; the journal goes once
 				// the reply is saved. A turn that never gets there leaves it for
 				// the next turn to put into the transcript (takeInterruptedTurns).
-				const journal = startTurnJournal({ userId, accountId: accountRowId, conversationId, message });
 				try {
+					// Inside the try: a database that refuses the journal (busy,
+					// locked) fails the turn with a message, not a hung reply.
+					const journal = startTurnJournal({ userId, accountId: accountRowId, conversationId, message });
 					const result = await runAgentTurn({
 						auth,
 						userId,

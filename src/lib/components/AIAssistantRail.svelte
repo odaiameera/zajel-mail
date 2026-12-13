@@ -522,7 +522,9 @@
 					id: id(),
 					role: 'assistant',
 					content: data?.message ?? 'Task created.',
-					link: data?.url
+					// Only a web address becomes a link: the task app's answer is
+					// not ours to trust with a javascript: one.
+					link: data?.url && /^https?:\/\//i.test(data.url) ? data.url : undefined
 				}
 			];
 		} catch (err) {

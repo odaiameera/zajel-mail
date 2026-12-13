@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { EmailUpdateError, buildEnvelope, destroyEmail, saveDraft, sendEmail, submitStoredEmail } from './email';
+import { EmailUpdateError, buildEnvelope, destroyEmail, saveDraft, searchEmails, sendEmail, submitStoredEmail } from './email';
 import type { JMAPClient } from './client';
 import type { ComposeEmail } from './types';
 
@@ -308,5 +308,16 @@ describe('pictures a message draws', () => {
 			{ blobId: 'B1', type: 'application/pdf', name: 'report.pdf', size: 10, disposition: 'attachment' },
 			{ blobId: 'B2', type: 'image/png', name: 'logo.png', size: 5, cid: 'logo@x', disposition: 'inline' }
 		]);
+	});
+});
+
+describe('searchEmails', () => {
+	it('returns messages in the query’s order, whatever order the server listed them in', async () => {
+		const { client } = clientReturning([
+			['Email/query', { ids: ['new', 'mid', 'old'], total: 3 }, 'q'],
+			['Email/get', { list: [{ id: 'old' }, { id: 'new' }, { id: 'mid' }] }, 'g']
+		]);
+		const { emails } = await searchEmails(client, 'acct', {});
+		expect(emails.map((e) => e.id)).toEqual(['new', 'mid', 'old']);
 	});
 });
