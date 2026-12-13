@@ -251,14 +251,23 @@ const loading = new Map<string, Load>();
 /** Read an account's vectors into memory, at once when they fit in one step. */
 function load(accountId: string, dims: number): Load {
 	const index = new AccountVectors(dims);
-	let meta: EmailMeta | null = null;
-	let vectors: StoredVector[] = [];
 	let after = 0;
-	// Rows arrive grouped by message; a group may run on into the next step.
+	// Rows arrive grouped by message. A group that runs on past the end of a
+	// step is read again, whole, by the next one rather than held over: in
+	// between, the indexer may delete that message or move it to another
+	// folder, and a held-over copy would put it back as it was.
 	const step = (): boolean => {
 		const rows = readVectors(accountId, after, LOAD_STEP);
-		for (const row of rows) {
-			after = row.id;
+		let end = rows.length;
+		if (rows.length === LOAD_STEP) {
+			const last = rows[end - 1].emailId;
+			while (end > 0 && rows[end - 1].emailId === last) end--;
+			// One message filling a whole step can't be split this way; take it.
+			if (end === 0) end = rows.length;
+		}
+		let meta = null as EmailMeta | null;
+		let vectors: StoredVector[] = [];
+		for (const row of rows.slice(0, end)) {
 			if (row.vector.data.length !== dims) continue;
 			if (meta?.id !== row.emailId) {
 				if (meta) index.add(meta, vectors);
@@ -267,9 +276,9 @@ function load(accountId: string, dims: number): Load {
 			}
 			vectors.push(row.vector);
 		}
-		if (rows.length === LOAD_STEP) return false;
 		if (meta) index.add(meta, vectors);
-		return true;
+		if (end > 0) after = rows[end - 1].id;
+		return rows.length < LOAD_STEP;
 	};
 	if (step()) {
 		loaded.set(accountId, index);

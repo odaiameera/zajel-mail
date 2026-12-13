@@ -403,7 +403,7 @@ const setTab: AgentTool = {
 const snooze: AgentTool = {
 	name: 'snooze',
 	tier: 'self',
-	description: 'Hide a message in Remind Me Later until a local time ("YYYY-MM-DDTHH:mm" in the user’s time zone); it then returns unread.',
+	description: 'Hide a message in the Tasks folder until a local time ("YYYY-MM-DDTHH:mm" in the user’s time zone); it then returns unread.',
 	input_schema: schema({ email_id: { type: 'string' }, until: { type: 'string' } }),
 	async run(ctx, input) {
 		const [id] = ids([input.email_id]);
@@ -513,8 +513,6 @@ const remindMe: AgentTool = {
 	async run(ctx, input) {
 		if (!telegramConfigured()) return { content: 'Telegram isn’t set up on this server', isError: true };
 		if (!getLink(ctx.userId)) return { content: 'The user hasn’t linked Telegram yet (Settings → Notifications)', isError: true };
-		const refused = spend(ctx.budget, 'reminders', 1, ctx.budgetOwner);
-		if (refused) return { content: refused, isError: true };
 		const text = str(input.text, 500);
 		const [emailId] = ids([input.email_id]);
 		if (!text) return { content: 'text is required', isError: true };
@@ -522,6 +520,10 @@ const remindMe: AgentTool = {
 		if (!wall) return { content: `at “${str(input.at, 20)}” is not a real local time; use YYYY-MM-DDTHH:mm`, isError: true };
 		const at = wallClockToUtc(wall, ctx.timeZone);
 		if (at <= Date.now()) return { content: 'at must be in the future', isError: true };
+		// Charged only once the reminder is sure to be set: a malformed call
+		// shouldn't use up one of the turn's few reminders.
+		const refused = spend(ctx.budget, 'reminders', 1, ctx.budgetOwner);
+		if (refused) return { content: refused, isError: true };
 		addReminder({
 			userId: ctx.userId,
 			accountId: emailId ? ctx.accountRowId : null,

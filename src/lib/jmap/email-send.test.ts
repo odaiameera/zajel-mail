@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { EmailUpdateError, buildEnvelope, destroyEmail, saveDraft, sendEmail, submitStoredEmail } from './email';
+import { EmailUpdateError, buildEnvelope, destroyEmail, saveDraft, searchEmails, sendEmail, submitStoredEmail } from './email';
 import type { JMAPClient } from './client';
 import type { ComposeEmail } from './types';
 
@@ -135,6 +135,18 @@ describe('sendEmail', () => {
 		const created = request.mock.calls[0][0][0][1].create.draft1;
 		expect(created['header:Importance:asText']).toBeUndefined();
 		expect(request.mock.calls[0][0][0][1].destroy).toBeUndefined();
+	});
+
+	it('sends a Bcc-only message with no To header, to the Bcc address', async () => {
+		const { client, request } = clientReturning([
+			['Email/set', { created: { draft1: { id: 'M1' } } }, '0'],
+			['EmailSubmission/set', { created: { sub1: { id: 'S1' } } }, '1']
+		]);
+		await sendEmail(client, 'acct', { ...compose, to: [] }, { drafts: 'D', sent: 'S' }, { id: 'I1', email: 'odai@example.test' });
+		const [emailSet, submissionSet] = request.mock.calls[0][0];
+		expect(emailSet[1].create.draft1).not.toHaveProperty('to');
+		expect(emailSet[1].create.draft1.bcc).toEqual([{ name: null, email: 'secret@example.test' }]);
+		expect(submissionSet[1].create.sub1.envelope.rcptTo).toEqual([{ email: 'secret@example.test' }]);
 	});
 });
 
@@ -296,5 +308,16 @@ describe('pictures a message draws', () => {
 			{ blobId: 'B1', type: 'application/pdf', name: 'report.pdf', size: 10, disposition: 'attachment' },
 			{ blobId: 'B2', type: 'image/png', name: 'logo.png', size: 5, cid: 'logo@x', disposition: 'inline' }
 		]);
+	});
+});
+
+describe('searchEmails', () => {
+	it('returns messages in the query’s order, whatever order the server listed them in', async () => {
+		const { client } = clientReturning([
+			['Email/query', { ids: ['new', 'mid', 'old'], total: 3 }, 'q'],
+			['Email/get', { list: [{ id: 'old' }, { id: 'new' }, { id: 'mid' }] }, 'g']
+		]);
+		const { emails } = await searchEmails(client, 'acct', {});
+		expect(emails.map((e) => e.id)).toEqual(['new', 'mid', 'old']);
 	});
 });

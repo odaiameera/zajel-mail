@@ -25,8 +25,8 @@ function box(
 const MAILBOXES: Mailbox[] = [
 	box('IN', 'Inbox', { role: 'inbox' }),
 	box('TR', 'Trash', { role: 'trash' }),
-	box('RML', 'Remind Me Later'),
-	box('SCH', 'Scheduled'),
+	box('RML', 'Tasks'),
+	box('SCH', 'Send Later'),
 	box('LBLS', 'Labels'),
 	box('WORK', 'Work', { parentId: 'LBLS' }),
 	box('HOME', 'Home', { parentId: 'LBLS' }),

@@ -23,15 +23,22 @@ export function heldOpen(work: Promise<Record<string, unknown>>, heartbeatMs = 1
 			};
 			send(' ');
 			timer = setInterval(() => send(' '), heartbeatMs);
-			void work.then((payload) => {
-				clearInterval(timer);
-				send(JSON.stringify(payload));
-				try {
-					controller.close();
-				} catch {
-					// Already cancelled.
-				}
-			});
+			// A rejection is answered too: left alone it would stop the server
+			// (unhandled rejection) and leave the heartbeat running.
+			void work
+				.catch((err: unknown) => {
+					console.error('[held-open] work failed', err);
+					return { error: 'Something went wrong. Try again.' };
+				})
+				.then((payload) => {
+					clearInterval(timer);
+					send(JSON.stringify(payload));
+					try {
+						controller.close();
+					} catch {
+						// Already cancelled.
+					}
+				});
 		},
 		cancel() {
 			clearInterval(timer);

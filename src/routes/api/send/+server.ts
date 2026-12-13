@@ -38,7 +38,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const [inReplyTo] = parseMessageIds(body.inReplyTo);
 	const references = parseMessageIds(body.references).join(' ');
 
-	if (to.length === 0) {
+	// To may be empty when the message goes only to Cc or Bcc.
+	if (to.length + cc.length + bcc.length === 0) {
 		return json({ error: 'At least one recipient is required' }, { status: 400 });
 	}
 

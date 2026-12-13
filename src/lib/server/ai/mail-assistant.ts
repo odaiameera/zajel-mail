@@ -62,7 +62,10 @@ export function mailAssistantConfigured(): boolean {
 
 /** Endpoint base URL, trailing slashes trimmed. */
 export function aiEndpoint(): string {
-	if (aiProvider() === 'openai') return OPENAI_URL;
+	return aiProvider() === 'openai' ? OPENAI_URL : ollamaEndpoint();
+}
+
+function ollamaEndpoint(): string {
 	return (env.OLLAMA_URL || DEFAULT_AI_URL).replace(/\/+$/, '');
 }
 
@@ -77,8 +80,8 @@ function chatPath(): string {
 	return aiProvider() === 'openai' ? '/responses' : '/api/chat';
 }
 
-function authHeader(): Record<string, string> {
-	const key = aiProvider() === 'openai' ? env.OPENAI_API_KEY : env.OLLAMA_API_KEY;
+function authHeader(provider = aiProvider()): Record<string, string> {
+	const key = provider === 'openai' ? env.OPENAI_API_KEY : env.OLLAMA_API_KEY;
 	return key ? { Authorization: `Bearer ${key}` } : {};
 }
 
@@ -99,15 +102,17 @@ export function upstreamErrorMessage(status: number): string {
 }
 
 /**
- * Model tags the endpoint currently serves, from Ollama's `/api/tags`.
+ * Model tags the Ollama endpoint serves, from its `/api/tags`. Always Ollama's,
+ * with Ollama's key, even while OpenAI is the provider in use: Settings lists
+ * both providers' models.
  *
  * Best-effort by design: it answers with an empty list rather than throwing,
  * so it can enrich a failure without ever masking the failure it describes.
  */
 export async function listAvailableModels(): Promise<string[]> {
 	try {
-		const response = await fetch(`${aiEndpoint()}/api/tags`, {
-			headers: authHeader(),
+		const response = await fetch(`${ollamaEndpoint()}/api/tags`, {
+			headers: authHeader('ollama'),
 			signal: AbortSignal.timeout(10_000)
 		});
 		if (!response.ok) return [];

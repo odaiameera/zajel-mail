@@ -153,7 +153,10 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 		}
 	}
 	const isRead = $derived('$seen' in email.keywords);
-	const isUnsubscribed = $derived('$unsubscribed' in email.keywords);
+	// `email` may be plain load data, which a write to its keywords doesn't
+	// redraw: a successful request also sets this.
+	let unsubscribedNow = $state(false);
+	const isUnsubscribed = $derived(unsubscribedNow || '$unsubscribed' in email.keywords);
 
 	// Flagged state is driven by local $state, not a $derived off email.keywords.
 	// `email` comes from SvelteKit load data, which is NOT a $state proxy, so a
@@ -1352,6 +1355,7 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 			if (res.ok && data?.success) {
 				// Optimistic local flag — server also persisted the keyword.
 				email.keywords['$unsubscribed'] = true;
+				unsubscribedNow = true;
 				showUnsubToast('success', 'Unsubscribe request sent.');
 			} else {
 				showUnsubToast('error', data?.error ?? `Failed (HTTP ${res.status})`);

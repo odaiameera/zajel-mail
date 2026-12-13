@@ -52,7 +52,7 @@ export async function scheduleSend(opts: {
 	const client = createClient(opts.auth);
 	const { accountId } = opts.auth;
 	const scheduledId = await ensureScheduledMailbox(client, accountId);
-	if (!scheduledId) return { success: false, error: 'Could not create the Scheduled folder' };
+	if (!scheduledId) return { success: false, error: 'Could not create the Send Later folder' };
 
 	const sendAt = toJmapDate(opts.sendAt);
 	const saved = await saveDraft(
@@ -191,7 +191,7 @@ async function sweep(): Promise<void> {
  */
 const TRANSIENT_ERRORS = new Set(['serverUnavailable', 'serverPartialFail', 'rateLimit']);
 const UNREACHABLE_ERROR = 'The mail server couldn’t be reached';
-const NO_SCHEDULED_FOLDER_ERROR = 'The Scheduled folder couldn’t be found. Restore it, then try again.';
+const NO_SCHEDULED_FOLDER_ERROR = 'The Send Later folder couldn’t be found. Restore it, then try again.';
 
 /** Try again later along the ladder; once it is used up, fail with `finalError`. */
 function retryOrFail(row: ScheduledSendRow, error: string, finalError = error): void {

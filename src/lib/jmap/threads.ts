@@ -1,6 +1,6 @@
 import type { JMAPClient } from './client';
 import type { Email, MethodCall } from './types';
-import { getEmailDetail } from './email';
+import { getEmailDetail, inQueryOrder } from './email';
 import { jmapSort, type MailSort } from '$lib/mail-prefs';
 import {
 	countedMembers,
@@ -96,8 +96,7 @@ export async function queryThreads(
 	const threadList = ((response.methodResponses[2]?.[1] as { list?: { id: string; emailIds: string[] }[] } | undefined)?.list ?? []);
 
 	// In the query's order, whatever order the server listed them in.
-	const byId = new Map(rows.map((e) => [e.id, e]));
-	const emails = (query.ids ?? []).map((id) => byId.get(id)).filter((e): e is Email => !!e);
+	const emails = inQueryOrder(rows, query.ids ?? []);
 
 	const memberIds = [...new Set(threadList.flatMap((t) => t.emailIds))];
 	const known = new Map<string, ThreadMember>(emails.map((e) => [e.id, e]));

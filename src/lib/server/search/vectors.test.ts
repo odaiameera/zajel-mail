@@ -13,6 +13,7 @@ import {
 	indexProgress,
 	pendingEmailIds,
 	recordAttempt,
+	removeEmails,
 	removeUnseen,
 	restartWithModel,
 	setIndexEnabled,
@@ -179,6 +180,28 @@ describe('the store', () => {
 		setIndexEnabled(BIG, false);
 	});
 
+	it('doesn’t bring back a message deleted while a step-by-step read was under way', async () => {
+		setIndexEnabled(BIG, true);
+		const many = Array.from({ length: LOAD_STEP + 5 }, (_, i) => ({ id: `m${i}`, receivedAt: '2026-01-01T00:00:00Z', mailboxIds: ['IN'] }));
+		upsertEmails(BIG, many, 0);
+		// Split across the first two steps, then deleted between them.
+		const straddles = `m${LOAD_STEP - 1}`;
+		getDb().transaction(() => {
+			for (const e of many) {
+				storeVectors(BIG, e.id, e.id === straddles ? [quantize(unit(0, 1)), quantize(unit(1, 0))] : [quantize(unit(1, 0))]);
+			}
+		})();
+		const done = loadVectors(BIG, 2);
+		// What the indexer does when the server reports the message gone.
+		removeEmails(BIG, [straddles]);
+		loadedVectors(BIG)!.remove(straddles);
+		const index = await done;
+		expect(index.has(straddles)).toBe(false);
+		expect(index.size).toBe(LOAD_STEP + 4);
+		forgetVectors(BIG);
+		setIndexEnabled(BIG, false);
+	});
+
 	it('gives up on a message after three failed attempts', () => {
 		recordAttempt(ACCT, 'old');
 		recordAttempt(ACCT, 'old');
@@ -207,5 +230,10 @@ describe('the store', () => {
 		expect(getIndexState(ACCT)?.enabled).toBe(false);
 		expect(indexProgress(ACCT).total).toBe(0);
 		expect(getDb().prepare('SELECT COUNT(*) AS n FROM search_vectors').get()).toEqual({ n: 0 });
+	});
+
+	it('queues nothing for an index switched off while a pass was still listing', () => {
+		upsertEmails(ACCT, [{ id: 'late', receivedAt: '2026-01-01T00:00:00Z', mailboxIds: ['IN'] }], 0);
+		expect(indexProgress(ACCT).total).toBe(0);
 	});
 });

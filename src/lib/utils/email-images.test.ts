@@ -300,6 +300,17 @@ describe('prepareEmailForReading', () => {
 		expect(html).toContain('<meta charset="utf-8">');
 		expect(html).toContain('<p>Hello</p>');
 	});
+
+	it('removes a meta refresh spelled with character references or after a slash', () => {
+		const { html } = prepareEmailForReading(
+			'<meta http-equiv="&#114;efresh" content="0;url=https://t.test/a">' +
+				'<meta/http-equiv="refresh" content="0;url=https://t.test/b">' +
+				'<META HTTP-EQUIV=&#x52;EFRESH CONTENT="0;url=https://t.test/c"><meta name="color-scheme" content="light"><p>Hi</p>',
+			ctx()
+		);
+		expect(html).not.toMatch(/http-equiv|t\.test/i);
+		expect(html).toBe('<meta name="color-scheme" content="light"><p>Hi</p>');
+	});
 });
 
 describe('dark-mode CSS in the reading view', () => {

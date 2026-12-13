@@ -80,8 +80,8 @@ beforeEach(() => {
 		box('TR', 'Trash', { role: 'trash' }),
 		box('DR', 'Drafts', { role: 'drafts' }),
 		box('SN', 'Sent', { role: 'sent' }),
-		box('RML', 'Remind Me Later'),
-		box('SCH', 'Scheduled'),
+		box('RML', 'Tasks'),
+		box('SCH', 'Send Later'),
 		box('PRJ', 'Projects'),
 		box('B', 'Bills'),
 		box('LBLS', 'Labels'),
@@ -106,8 +106,8 @@ describe('moveToFolder', () => {
 		const reasons: Record<string, string> = {
 			LBLS: '“Labels” holds your labels; it isn’t a folder.',
 			WORK: '“Work” is a label, not a folder.',
-			RML: 'Mail can’t be moved into “Remind Me Later”.',
-			SCH: 'Mail can’t be moved into “Scheduled”.',
+			RML: 'Mail can’t be moved into “Tasks”.',
+			SCH: 'Mail can’t be moved into “Send Later”.',
 			DR: 'Mail can’t be moved into “Drafts”.',
 			SN: 'Mail can’t be moved into “Sent”.',
 			GONE: 'That folder no longer exists.'

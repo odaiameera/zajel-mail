@@ -21,20 +21,31 @@ type MailboxLike = Pick<Mailbox, 'id' | 'name' | 'role' | 'parentId'>;
  */
 export type MailboxKind = 'system' | 'special' | 'labels-root' | 'label' | 'folder';
 
-export const REMIND_ME_LATER_NAME = 'Remind Me Later';
+/**
+ * The app's own folders: Tasks holds what Remind me later set aside, and
+ * Send Later what waits for Send later or Undo send. Found by name at the
+ * top level, with no role.
+ */
+export const REMIND_ME_LATER_NAME = 'Tasks';
+
+/** A server may mark its own folder for this with the 'scheduled' role instead. */
+export const SCHEDULED_NAME = 'Send Later';
 
 /**
- * Messages waiting for Send later or Undo send. A server may mark such a
- * folder with the 'scheduled' role; otherwise it's ours, found by name at
- * the top level like Remind Me Later.
+ * What the app's folders were called before, and what they become. One
+ * still under its old name is renamed the first time the folder list is
+ * read (getMailboxes in $lib/jmap/mailbox).
  */
-export const SCHEDULED_NAME = 'Scheduled';
+export const RENAMED_SPECIAL: Readonly<Record<string, string>> = {
+	'Remind Me Later': REMIND_ME_LATER_NAME,
+	Scheduled: SCHEDULED_NAME
+};
 
 export function isScheduledMailbox(m: Pick<Mailbox, 'name' | 'role' | 'parentId'>): boolean {
 	return m.role === 'scheduled' || (m.role === null && m.parentId === null && m.name === SCHEDULED_NAME);
 }
 
-/** Remind Me Later: the app's own, found by name at the top level. */
+/** Tasks, where Remind me later puts mail: the app's own, found by name at the top level. */
 export function isRemindMeLaterMailbox(m: Pick<Mailbox, 'name' | 'role' | 'parentId'>): boolean {
 	return !m.role && m.parentId === null && m.name === REMIND_ME_LATER_NAME;
 }

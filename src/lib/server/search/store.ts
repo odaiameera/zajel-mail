@@ -189,10 +189,15 @@ export function setIndexEnabled(accountId: string, enabled: boolean, now = Date.
 	})();
 }
 
-/** Queue messages, or refresh the date and mailboxes of ones already known. */
+/**
+ * Queue messages, or refresh the date and mailboxes of ones already known.
+ * Nothing is written once the index is switched off: a pass still listing
+ * mail when search was turned off would otherwise leave rows behind.
+ */
 export function upsertEmails(accountId: string, emails: IndexedEmail[], gen: number): void {
 	const stmt = stmts().upsertEmail;
 	getDb().transaction(() => {
+		if (!getIndexState(accountId)?.enabled) return;
 		for (const e of emails) stmt.run(accountId, e.id, e.receivedAt, e.mailboxIds.join(' '), gen);
 	})();
 }

@@ -2,6 +2,7 @@ import cron from 'node-cron';
 import { listSchedulableAuths, markNeedsReauth } from '$lib/server/auth/accounts';
 import { createClient } from '$lib/jmap/auth';
 import { JMAPAuthError, JMAPMethodError, type JMAPClient } from '$lib/jmap/client';
+import { inQueryOrder } from '$lib/jmap/email';
 import type { AuthState, Email } from '$lib/jmap/types';
 import { errorFields, logEvent } from '$lib/server/log';
 import { emailDocument, INDEX_PROPERTIES, MAX_BODY_BYTES } from './document';
@@ -94,7 +95,9 @@ async function listPage(
 			'g'
 		]
 	]);
-	return (res.methodResponses[1][1] as { list?: ListedEmail[] }).list ?? [];
+	// Newest first, as asked: the next page starts from the last one's date.
+	const ids = (res.methodResponses[0][1] as { ids?: string[] }).ids ?? [];
+	return inQueryOrder((res.methodResponses[1][1] as { list?: ListedEmail[] }).list ?? [], ids);
 }
 
 async function getListed(client: JMAPClient, accountId: string, ids: string[]): Promise<ListedEmail[]> {

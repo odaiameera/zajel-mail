@@ -5,6 +5,7 @@ import {
 	QUOTE_ID,
 	SIGNATURE_ID,
 	applySignature,
+	drawnInlineParts,
 	hasWrittenContent,
 	incomingBody,
 	inlineImageIds,
@@ -124,6 +125,17 @@ describe('pictures', () => {
 	it('names the inline parts a body draws', () => {
 		const shown = incomingBody('<img src="cid:logo@x"><img src="cid:gone@x">', { images: { cid } });
 		expect([...inlineImageIds(shown)].sort()).toEqual(['gone@x', 'logo@x']);
+	});
+
+	it('keeps a part the body draws under another case or with angle brackets', () => {
+		const parts = [
+			{ blobId: 'B1', cid: '<Image001.PNG@01D>' },
+			{ blobId: 'B2', cid: 'logo@x' },
+			{ blobId: 'B3', cid: 'unused@x' },
+			{ blobId: 'B4', cid: null }
+		];
+		const html = '<img src="cid:image001.png@01d"><img src="cid:LOGO@X">';
+		expect(drawnInlineParts(html, parts).map((p) => p.blobId)).toEqual(['B1', 'B2']);
 	});
 });
 

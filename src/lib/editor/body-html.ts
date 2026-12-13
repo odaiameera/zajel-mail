@@ -186,6 +186,18 @@ export function inlineImageIds(html: string): Set<string> {
 	return ids;
 }
 
+/**
+ * The parts among `parts` that the body draws. A Content-ID is matched
+ * without its angle brackets and ignoring case, as mail clients do: a part
+ * stored as `<Image001.png@01D>` is drawn by `cid:image001.png@01d`.
+ */
+export function drawnInlineParts<T extends { cid?: string | null }>(html: string, parts: T[]): T[] {
+	if (parts.length === 0) return [];
+	const key = (id: string) => id.replace(/^<|>$/g, '').toLowerCase();
+	const drawn = new Set([...inlineImageIds(html)].map(key));
+	return parts.filter((p) => p.cid && drawn.has(key(p.cid)));
+}
+
 // ---------------------------------------------------------------------------
 // In: cleaning what the editor is given
 // ---------------------------------------------------------------------------

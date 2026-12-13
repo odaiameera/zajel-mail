@@ -443,23 +443,39 @@
 	$effect(() => {
 		const open = previewThread;
 		const summary = open && threads ? threads[open.threadId] : null;
-		const state = summary ? [summary.ids, summary.unreadIds, summary.flaggedIds].map((l) => l.join(',')).join('|') : '';
+		// Keyed by thread: moving straight to another conversation is a first
+		// look at that one, not a change to read it again for.
+		const state = summary
+			? `${open!.threadId}|${[summary.ids, summary.unreadIds, summary.flaggedIds].map((l) => l.join(',')).join('|')}`
+			: '';
 		untrack(() => {
 			if (!open) {
 				threadShown = '';
 				return;
 			}
 			if (!summary || state === threadShown) return;
-			const first = threadShown === '';
+			const first = !threadShown.startsWith(`${open.threadId}|`);
 			threadShown = state;
 			// The first summary is the one it was opened with.
 			if (first) return;
-			const asked = previewSelectedId ?? open.messages[open.messages.length - 1]?.id;
+			// The message asked for may be the one that was just deleted.
+			const selected = previewSelectedId && summary.ids.includes(previewSelectedId) ? previewSelectedId : null;
+			const asked = selected ?? summary.ids[summary.ids.length - 1];
 			if (!asked) return;
 			void fetch(`/api/email/${asked}/thread`)
 				.then((res) => (res.ok ? (res.json() as Promise<OpenThread>) : null))
 				.then((fresh) => {
-					if (fresh && previewThread?.threadId === fresh.threadId && fresh.messages.length > 1) previewThread = fresh;
+					if (!fresh || previewThread?.threadId !== fresh.threadId) return;
+					if (fresh.messages.length > 1) {
+						previewThread = fresh;
+						return;
+					}
+					// Down to one message: show it on its own, as a click on it would.
+					const only = fresh.messages[0];
+					previewThread = null;
+					previewEmail = only ? (fresh.details[only.id] ?? previewCache.get(only.id) ?? null) : null;
+					previewSelectedId = previewEmail ? only.id : null;
+					if (only && !previewEmail) void handlePaneClick(only);
 				})
 				.catch(() => {});
 		});

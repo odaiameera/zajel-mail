@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { heldOpen } from './held-open';
 
 describe('heldOpen', () => {
@@ -29,5 +29,11 @@ describe('heldOpen', () => {
 	it('parses with Response.json(), as the panel reads it', async () => {
 		const response = heldOpen(Promise.resolve({ error: 'The assistant took too long to respond' }));
 		expect(await response.json()).toEqual({ error: 'The assistant took too long to respond' });
+	});
+
+	it('answers a failed piece of work with an error instead of hanging', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const response = heldOpen(Promise.reject(new Error('SQLITE_BUSY')));
+		expect(await response.json()).toEqual({ error: 'Something went wrong. Try again.' });
 	});
 });

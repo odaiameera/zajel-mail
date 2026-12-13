@@ -500,7 +500,11 @@ function rewriteTag(tag: StartTag, ctx: RewriteCtx): string | null {
 
 const BASE_HREF = /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
 // A meta refresh navigates the frame itself — to a tracker, or a phishing page.
-const REFRESH = /\shttp-equiv\s*=\s*(?:"\s*refresh\s*"|'\s*refresh\s*'|refresh\b)/i;
+// Any <meta http-equiv> goes, whatever its value: a value can be spelled with
+// character references (`&#114;efresh`) and the attribute can follow a `/`
+// instead of a space (`<meta/http-equiv=refresh>`), and none of them is
+// needed in the reading view. <meta charset> and <meta name> stay.
+const HTTP_EQUIV = /http-equiv/i;
 
 export function rewriteEmailImages(html: string, context: EmailImageContext): string {
 	return rewrite(html, context, false).html;
@@ -562,7 +566,7 @@ function rewrite(
 			if (tag.lowerName === 'base') return '';
 			if (strip) {
 				if (tag.lowerName === 'link') return '';
-				if (tag.lowerName === 'meta') return REFRESH.test(tag.attrs) ? '' : null;
+				if (tag.lowerName === 'meta') return HTTP_EQUIV.test(tag.attrs) ? '' : null;
 			}
 			return rewriteTag(tag, ctx);
 		},

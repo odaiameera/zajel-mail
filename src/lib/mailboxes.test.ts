@@ -13,8 +13,8 @@ const MAILBOXES: Mailbox[] = [
 	box('TR', 'Trash', { role: 'trash' }),
 	box('DR', 'Drafts', { role: 'drafts' }),
 	box('SN', 'Sent', { role: 'sent' }),
-	box('RML', 'Remind Me Later'),
-	box('SCH', 'Scheduled'),
+	box('RML', 'Tasks'),
+	box('SCH', 'Send Later'),
 	box('LBLS', 'Labels'),
 	box('WORK', 'Work', { parentId: 'LBLS' }),
 	box('HOME', 'Home', { parentId: 'LBLS' }),
@@ -43,11 +43,16 @@ describe('mailboxKind', () => {
 		expect(kind('WSUB')).toBe('folder');
 	});
 
-	it('takes a top-level folder called Scheduled for the app’s own, but not one nested in a folder', () => {
+	it('takes a top-level folder called Send Later for the app’s own, but not one nested in a folder', () => {
 		expect(kind('SCH')).toBe('special');
 		expect(kind('PSCH')).toBe('folder');
 		// A server that marks it with the role.
 		expect(mailboxKind(box('S2', 'Outbox', { role: 'scheduled' }), MAILBOXES)).toBe('special');
+	});
+
+	it('leaves a folder of yours called Scheduled or Remind Me Later yours', () => {
+		expect(mailboxKind(box('MINE', 'Scheduled'), MAILBOXES)).toBe('folder');
+		expect(mailboxKind(box('MINE2', 'Remind Me Later'), MAILBOXES)).toBe('folder');
 	});
 
 	it('has no labels on an account with no Labels mailbox', () => {
