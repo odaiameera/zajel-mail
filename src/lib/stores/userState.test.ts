@@ -113,4 +113,21 @@ describe('reloadUserState', () => {
 		expect(get(userState).loaded).toBe(true);
 		expect(get(userState).signatures.map((sig) => sig.name)).toEqual(['New']);
 	});
+
+	it('keeps the newest account’s values when an earlier load answers last', async () => {
+		let releaseFirst!: () => void;
+		const firstHeld = new Promise<void>((resolve) => (releaseFirst = resolve));
+		let call = 0;
+		fetchMock.mockImplementation(async (url) => {
+			const first = call++ < 5;
+			if (first) await firstHeld;
+			if (String(url).endsWith('/user-state/signatures')) return Response.json([{ id: 1, name: first ? 'Old account' : 'New account', html: '', isDefault: true }]);
+			return Response.json(/settings|avatar/.test(String(url)) ? null : []);
+		});
+		const older = reloadUserState();
+		await reloadUserState();
+		releaseFirst();
+		await older;
+		expect(get(userState).signatures.map((sig) => sig.name)).toEqual(['New account']);
+	});
 });

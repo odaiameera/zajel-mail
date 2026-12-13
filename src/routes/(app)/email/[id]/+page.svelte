@@ -18,5 +18,9 @@
 		<ConversationView thread={data.thread} focusId={data.email.id} />
 	{/key}
 {:else}
-	<EmailDetail email={data.email} />
+	<!-- Keyed so moving to another message starts fresh: a mark-as-read or an
+	     assistant request still on its way lands on the message it was for. -->
+	{#key data.email.id}
+		<EmailDetail email={data.email} />
+	{/key}
 {/if}

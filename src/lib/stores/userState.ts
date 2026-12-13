@@ -58,7 +58,12 @@ async function getJson<T>(url: string, fallback: T): Promise<T> {
 	}
 }
 
+// Only the newest load is kept: after two quick account switches, the first
+// account's answers can arrive last and must not overwrite the second's.
+let loadGen = 0;
+
 export async function loadUserState(): Promise<void> {
+	const gen = ++loadGen;
 	const [settings, avatar, signatures, identities, identitySignatures] =
 		await Promise.all([
 			getJson<{ displayName: string | null; settings: Record<string, unknown> } | null>(
@@ -73,6 +78,7 @@ export async function loadUserState(): Promise<void> {
 				[]
 			)
 		]);
+	if (gen !== loadGen) return;
 
 	userState.set({
 		loaded: true,
