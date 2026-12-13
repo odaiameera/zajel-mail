@@ -430,6 +430,20 @@ export async function saveDraft(
  */
 async function destroyReplacedDraft(client: JMAPClient, accountId: string, id: string): Promise<void> {
 	try {
+		// Only a draft is replaced. The id comes from the browser, and a stale
+		// one can name a message that is no longer a draft: one another mail
+		// app sent in place (it keeps its id and moves to Sent), or one in
+		// another account opened under the same id. Deleting that would take
+		// it for good, past Trash.
+		const response = await client.request([
+			['Email/get', { accountId, ids: [id], properties: ['id', 'keywords'] }, '0']
+		]);
+		const found = (response.methodResponses[0][1] as { list?: { id: string; keywords?: Record<string, boolean> }[] }).list?.[0];
+		if (!found) return;
+		if (!found.keywords?.$draft) {
+			console.warn(`[draft] not removing ${id}: it is no longer a draft`);
+			return;
+		}
 		await destroyEmail(client, accountId, id);
 	} catch (err) {
 		console.warn(`[draft] could not remove the replaced draft ${id}:`, err instanceof Error ? err.message : err);

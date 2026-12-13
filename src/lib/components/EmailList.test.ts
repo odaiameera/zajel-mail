@@ -348,6 +348,20 @@ describe('EmailList reading pane', () => {
 		await waitFor(() => expect(screen.queryByTitle(/^In the .* tab$/)).toBeNull());
 		expect(detailFetches()).toBe(before + 1);
 	});
+
+	it('closes when the account changes, so its buttons can’t act on the new account’s message with the same id', async () => {
+		const { rerender } = await openInPane({}, 'important');
+		const before = detailFetches();
+		data.activeAccountId = 'acct-2';
+		// The new account's Inbox, where another message happens to be m1 too.
+		const theirs = { ...message({}), subject: 'Someone else’s m1' } as Email;
+		await rerender({ emails: [theirs], total: 1, title: 'Inbox', mailboxId: 'I', inboxTabs: tabs('important') });
+		await waitFor(() => expect(screen.queryByRole('heading', { level: 1, name: 'Your order shipped' })).toBeNull());
+		expect(screen.queryByRole('button', { name: /trash/i })).toBeNull();
+		// Nor is the old message read again, under the new account.
+		expect(detailFetches()).toBe(before);
+		data.activeAccountId = 'acct-1';
+	});
 });
 
 describe('EmailList divider beside the reading pane', () => {

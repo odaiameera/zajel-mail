@@ -69,10 +69,28 @@
 		)
 	);
 
+	// Whether the person picked a suggestion with the arrow keys since the list
+	// last changed. Until then the top one is only a guess.
+	let navigated = false;
 	$effect(() => {
 		void suggestions;
 		highlight = 0;
+		navigated = false;
 	});
+
+	/**
+	 * The suggestion Enter or Tab takes, if any. A complete address typed out
+	 * is taken as typed: suggestions match anywhere in a name or address, so
+	 * "ann@corp.test" offered "joann@corp.test" first, and Enter used to put
+	 * that in its place. A suggestion chosen with the arrows still wins.
+	 */
+	function chosenSuggestion(): Suggestion | undefined {
+		const s = suggestions[highlight];
+		if (!s || navigated) return s;
+		const typed = draft.trim().replace(/,$/, '').trim().toLowerCase();
+		if (!isValidEmail(typed)) return s;
+		return s.kind === 'person' && s.email.toLowerCase() === typed ? s : undefined;
+	}
 
 	function pick(s: Suggestion) {
 		// A list adds everyone in it.
@@ -86,6 +104,7 @@
 			e.preventDefault();
 			const dir = e.key === 'ArrowDown' ? 1 : -1;
 			highlight = (highlight + dir + suggestions.length) % suggestions.length;
+			navigated = true;
 			return;
 		}
 		if (e.key === 'Escape' && suggestions.length > 0 && draft) {
@@ -93,11 +112,19 @@
 			draft = '';
 			return;
 		}
+		// Cmd/Ctrl+Enter is Send, which the composer handles once this event
+		// reaches it. Whatever is typed goes in as typed first, never swapped
+		// for a suggestion: that sent the message to someone else.
+		if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+			commitDraft();
+			return;
+		}
 		if (e.key === 'Enter' || e.key === ',' || e.key === 'Tab' || e.key === ';') {
 			if (e.key === 'Tab' && !draft.trim()) return; // let Tab move focus normally
-			if (e.key !== ',' && e.key !== ';' && suggestions[highlight]) {
+			const chosen = e.key !== ',' && e.key !== ';' ? chosenSuggestion() : undefined;
+			if (chosen) {
 				e.preventDefault();
-				pick(suggestions[highlight]);
+				pick(chosen);
 				return;
 			}
 			if (draft.trim()) {

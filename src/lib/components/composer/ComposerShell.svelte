@@ -20,7 +20,8 @@
 		setSignature,
 		setFromIdentity,
 		closeCompose,
-		closeRequests
+		closeRequests,
+		setComposerLeaveGuard
 	} from '$lib/stores/compose';
 	import { userState } from '$lib/stores/userState';
 	import { resolveSignatureForIdentity, getSignatureById } from '$lib/utils/signatures';
@@ -555,22 +556,37 @@
 		untrack(() => void closeComposer());
 	});
 
-	async function closeComposer() {
-		if (sending || discarding) return;
+	/** Save (when there is anything to keep) and close. True once closed. */
+	async function closeComposer(): Promise<boolean> {
+		if ($composer.mode === 'closed') return true;
+		if (sending || discarding) return false;
 		confirmingDiscard = false;
+		// An auto-save under way may have started before the last keystrokes.
+		if (saveInFlight) await saveInFlight;
 		if (isDirty && hasContent()) {
 			if (pendingUploads.length > 0) {
 				error = 'Wait for attachments to finish uploading';
-				return;
+				return false;
 			}
 			if (!(await saveDraftNow())) {
 				error = 'Could not save the draft. Try again, or use Discard to throw it away.';
-				return;
+				return false;
 			}
 			showToast({ message: 'Draft saved' });
 		}
 		closeCompose();
+		return true;
 	}
+
+	// Switching account saves and closes the message first (see
+	// canLeaveComposer). If it can't, it comes out of the corner to say why.
+	$effect(() =>
+		setComposerLeaveGuard(async () => {
+			const closed = await closeComposer();
+			if (!closed && $composer.mode === 'minimized') setMode('popup');
+			return closed;
+		})
+	);
 
 	function requestDiscard() {
 		// Nothing to lose: discard straight away.
