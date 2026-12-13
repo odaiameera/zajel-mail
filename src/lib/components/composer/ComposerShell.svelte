@@ -6,9 +6,9 @@
 	import { MailEditor, NO_FORMAT, type FormatFlags } from '$lib/editor/mail-editor';
 	import {
 		applySignature,
+		drawnInlineParts,
 		hasWrittenContent,
 		incomingBody,
-		inlineImageIds,
 		isLegacyDraft,
 		outgoingBody
 	} from '$lib/editor/body-html';
@@ -378,9 +378,7 @@
 	// forwards, sent along as inline parts so they show for the reader too.
 	// One that was deleted from the body isn't sent.
 	function inlineAttachments(html: string): ComposeAttachment[] {
-		if (inlineParts.length === 0) return [];
-		const drawn = inlineImageIds(html);
-		return inlineParts.filter((p) => p.cid && drawn.has(p.cid));
+		return drawnInlineParts(html, inlineParts);
 	}
 
 	function buildPayload() {

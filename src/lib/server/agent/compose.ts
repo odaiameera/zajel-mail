@@ -211,7 +211,9 @@ export async function sendSavedDraft(
 		bcc,
 		subject: draft.subject ?? '',
 		body: renderEmailBodyHtml(draft),
-		attachments: (draft.attachments ?? []).map((a) => ({ blobId: a.blobId, name: a.name ?? 'attachment', type: a.type, size: a.size })),
+		// A picture the body draws keeps its Content-ID, so it goes inline again
+		// rather than as a file the body no longer shows.
+		attachments: (draft.attachments ?? []).map((a) => ({ blobId: a.blobId, name: a.name ?? 'attachment', type: a.type, size: a.size, cid: a.cid ?? null })),
 		...(draft.inReplyTo?.[0] && { inReplyTo: draft.inReplyTo[0] }),
 		...(draft.references?.length && { references: draft.references.join(' ') })
 	};
