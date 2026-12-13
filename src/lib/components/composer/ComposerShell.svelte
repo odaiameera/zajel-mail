@@ -499,7 +499,7 @@
 	 */
 	async function handleSend(sendAt?: Date) {
 		openMenu = null;
-		if (!to.trim()) {
+		if (!to.trim() && !cc.trim() && !bcc.trim()) {
 			error = 'Recipient is required';
 			return;
 		}

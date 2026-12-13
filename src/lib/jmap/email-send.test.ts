@@ -136,6 +136,18 @@ describe('sendEmail', () => {
 		expect(created['header:Importance:asText']).toBeUndefined();
 		expect(request.mock.calls[0][0][0][1].destroy).toBeUndefined();
 	});
+
+	it('sends a Bcc-only message with no To header, to the Bcc address', async () => {
+		const { client, request } = clientReturning([
+			['Email/set', { created: { draft1: { id: 'M1' } } }, '0'],
+			['EmailSubmission/set', { created: { sub1: { id: 'S1' } } }, '1']
+		]);
+		await sendEmail(client, 'acct', { ...compose, to: [] }, { drafts: 'D', sent: 'S' }, { id: 'I1', email: 'odai@example.test' });
+		const [emailSet, submissionSet] = request.mock.calls[0][0];
+		expect(emailSet[1].create.draft1).not.toHaveProperty('to');
+		expect(emailSet[1].create.draft1.bcc).toEqual([{ name: null, email: 'secret@example.test' }]);
+		expect(submissionSet[1].create.sub1.envelope.rcptTo).toEqual([{ email: 'secret@example.test' }]);
+	});
 });
 
 describe('saveDraft', () => {

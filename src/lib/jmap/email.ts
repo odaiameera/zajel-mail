@@ -144,7 +144,6 @@ const IMPORTANCE_HEADERS = {
 function buildEmailCreate(compose: ComposeEmail): Record<string, unknown> {
 	const emailCreate: Record<string, unknown> = {
 		from: [compose.from],
-		to: compose.to,
 		subject: compose.subject,
 		// HTML plus a plain-text rendering of it, which the server turns into
 		// multipart/alternative. HTML-only mail scores worse with spam filters
@@ -158,6 +157,10 @@ function buildEmailCreate(compose: ComposeEmail): Record<string, unknown> {
 		keywords: { $draft: true, $seen: true }
 	};
 
+	// No To header at all when the message goes only to Cc or Bcc.
+	if (compose.to.length > 0) {
+		emailCreate.to = compose.to;
+	}
 	if (compose.cc.length > 0) {
 		emailCreate.cc = compose.cc;
 	}

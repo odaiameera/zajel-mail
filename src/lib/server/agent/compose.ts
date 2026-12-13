@@ -197,7 +197,9 @@ export async function sendSavedDraft(
 	const draft = await getEmailDetail(client, auth.accountId, draftId).catch(() => null);
 	if (!draft?.keywords?.$draft) return { success: false, error: 'That draft is gone: it was sent or deleted' };
 	const to = draft.to ?? [];
-	if (to.length === 0) return { success: false, error: 'The draft has no recipient' };
+	const cc = draft.cc ?? [];
+	const bcc = draft.bcc ?? [];
+	if (to.length + cc.length + bcc.length === 0) return { success: false, error: 'The draft has no recipient' };
 	const fromEmail = draft.from?.[0]?.email?.toLowerCase();
 	const chosen = listIdentities(userEmail).find((i) => i.email.toLowerCase() === fromEmail)?.jmapId;
 	const identity = resolveIdentity(userEmail, chosen, userEmail);
@@ -205,15 +207,16 @@ export async function sendSavedDraft(
 	const compose: ComposeEmail = {
 		from: { name: identity.name, email: identity.email },
 		to,
-		cc: draft.cc ?? [],
-		bcc: draft.bcc ?? [],
+		cc,
+		bcc,
 		subject: draft.subject ?? '',
 		body: renderEmailBodyHtml(draft),
 		attachments: (draft.attachments ?? []).map((a) => ({ blobId: a.blobId, name: a.name ?? 'attachment', type: a.type, size: a.size })),
 		...(draft.inReplyTo?.[0] && { inReplyTo: draft.inReplyTo[0] }),
 		...(draft.references?.length && { references: draft.references.join(' ') })
 	};
-	const addresses = to.map((a) => a.email);
+	// Who it goes to, for the confirmation: To, else Cc, else Bcc.
+	const addresses = (to.length ? to : cc.length ? cc : bcc).map((a) => a.email);
 	if (undoSeconds > 0) {
 		const held = await scheduleSend({
 			mailAccountId,
