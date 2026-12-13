@@ -265,7 +265,7 @@ function load(accountId: string, dims: number): Load {
 			// One message filling a whole step can't be split this way; take it.
 			if (end === 0) end = rows.length;
 		}
-		let meta: EmailMeta | null = null;
+		let meta = null as EmailMeta | null;
 		let vectors: StoredVector[] = [];
 		for (const row of rows.slice(0, end)) {
 			if (row.vector.data.length !== dims) continue;
