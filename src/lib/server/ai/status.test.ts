@@ -180,4 +180,15 @@ describe('checking OpenAI and Ollama', () => {
 		expect(await checkAssistant()).toEqual({ ok: true });
 		expect(String(fetchMock.mock.calls[0][0])).toBe('http://ollama.test:11434/api/chat');
 	});
+
+	it('lists Ollama’s models from Ollama, with its key, while OpenAI is in use', async () => {
+		env.OPENAI_API_KEY = 'sk-openai';
+		env.OLLAMA_URL = 'http://ollama.test:11434';
+		env.OLLAMA_API_KEY = 'ollama-key';
+		fetchMock.mockResolvedValue(new Response(JSON.stringify({ models: [{ name: 'qwen3' }] }), { status: 200 }));
+		expect(await listModels('ollama')).toEqual([{ id: 'qwen3', name: 'qwen3' }]);
+		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+		expect(String(url)).toBe('http://ollama.test:11434/api/tags');
+		expect(init.headers).toEqual({ Authorization: 'Bearer ollama-key' });
+	});
 });
