@@ -12,7 +12,7 @@
 	import { userState, updateSettings } from '$lib/stores/userState';
 	import { useDraft } from '$lib/settings/draft.svelte';
 	import { saveEach, sendJson, type SaveStep } from '$lib/settings/send';
-	import { MAX_MARK_READ_DELAY } from '$lib/mail-prefs';
+	import { MAX_MARK_READ_DELAY, PAGE_SIZES, parsePageSize } from '$lib/mail-prefs';
 	import ComposerSection from './ComposerSection.svelte';
 	import type { LayoutData } from '../$types';
 
@@ -20,10 +20,8 @@
 
 	// Stored as a string like every preference, so parse rather than type-check,
 	// or the select would show 50 after every reload.
-	const PAGE_SIZES = [10, 25, 50, 100];
 	function storedPageSize(settings: Record<string, unknown>): string {
-		const n = Number(settings.defaultPageSize);
-		return String(PAGE_SIZES.includes(n) ? n : 50);
+		return String(parsePageSize(settings.defaultPageSize));
 	}
 
 	// "Mark as read after" is stored and sent in milliseconds; people think

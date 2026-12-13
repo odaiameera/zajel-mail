@@ -29,25 +29,6 @@ export interface MailSearchSpec {
 /** Ceiling on messages pulled into one answer, whatever the model asks for. */
 export const MAX_SEARCH_RESULTS = 40;
 
-/**
- * JSON schema handed to the model. Every field is required so the model
- * always states a value rather than omitting the ones it is unsure about —
- * an absent field and a deliberate null are not the same signal.
- */
-export const MAIL_SEARCH_SCHEMA = {
-	type: 'object',
-	properties: {
-		needed: { type: 'boolean' },
-		text: { type: ['string', 'null'] },
-		from: { type: ['string', 'null'] },
-		after: { type: ['string', 'null'] },
-		before: { type: ['string', 'null'] },
-		hasAttachment: { type: ['boolean', 'null'] },
-		limit: { type: 'integer' }
-	},
-	required: ['needed', 'text', 'from', 'after', 'before', 'hasAttachment', 'limit']
-};
-
 /** Accepts a bare date or a full timestamp; anything else is discarded. */
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 

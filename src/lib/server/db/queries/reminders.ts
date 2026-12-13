@@ -74,14 +74,6 @@ export function scheduleReminder(
 	stmts().insert.run(userEmail, accountId, emailId, originalMailboxId, remindAtIso);
 }
 
-export function cancelReminder(userEmail: string, emailId: string): ReminderRow | null {
-	const s = stmts();
-	const row = s.getByEmail.get(userEmail, emailId) as ReminderRow | undefined;
-	if (!row) return null;
-	s.deleteByEmail.run(userEmail, emailId);
-	return row;
-}
-
 export function getReminder(userEmail: string, emailId: string): ReminderRow | null {
 	return (stmts().getByEmail.get(userEmail, emailId) as ReminderRow | undefined) ?? null;
 }

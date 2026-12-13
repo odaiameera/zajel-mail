@@ -8,12 +8,10 @@
 	let {
 		value = $bindable(''),
 		onSubmit,
-		placeholder = 'Search mail',
 		mailboxes = []
 	}: {
 		value?: string;
 		onSubmit: (raw: string) => void;
-		placeholder?: string;
 		mailboxes?: Mailbox[];
 	} = $props();
 
@@ -278,7 +276,7 @@
 			onblur={handleBlur}
 			onkeydown={handleKeydown}
 			type="text"
-			{placeholder}
+			placeholder="Search mail"
 			class="search-field w-full bg-bg/50 border border-border island-corners pl-9 pr-3 py-1.5 text-sm text-text placeholder-text-tertiary
 				hover:border-text-tertiary/40 focus:bg-bg focus:border-accent/60 transition-colors duration-150
 				{!focused && tokens.length > 0 ? 'text-transparent caret-text' : ''}"

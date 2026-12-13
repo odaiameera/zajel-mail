@@ -5,22 +5,12 @@ import { loadListPage } from '$lib/server/conversations';
 import type { ThreadSummary } from '$lib/threads';
 import { mailboxDisplayName } from '$lib/utils/mailbox-display';
 import { userEmailFromAuth } from '$lib/server/user';
-import { getDefaultPageSize, getDefaultSort } from '$lib/server/db/queries/app-prefs';
-import { listMarkedIds, listReminders } from '$lib/server/db/queries/reminders';
+import { getDefaultSort } from '$lib/server/db/queries/app-prefs';
+import { listMarkedIds } from '$lib/server/db/queries/reminders';
+import { pageCount, pageParams, reminderViews } from '$lib/server/list-page';
 import { listScheduledSends } from '$lib/server/db/queries/scheduled-sends';
 import { isScheduledMailbox } from '$lib/jmap/mailbox';
 import { parseListFilter, listFilterCondition } from '$lib/email-filters';
-
-const ALLOWED_PAGE_SIZES = [10, 25, 50, 100];
-
-function parsePagination(url: URL, userId: string): { page: number; pageSize: number } {
-	const defaultSize = getDefaultPageSize(userId);
-	const rawSize = parseInt(url.searchParams.get('pageSize') ?? '', 10);
-	const pageSize = ALLOWED_PAGE_SIZES.includes(rawSize) ? rawSize : defaultSize;
-	const rawPage = parseInt(url.searchParams.get('page') ?? '', 10);
-	const page = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
-	return { page, pageSize };
-}
 
 export const load: PageServerLoad = async ({ locals, url, params, parent }) => {
 	if (!locals.auth) {
@@ -50,7 +40,7 @@ export const load: PageServerLoad = async ({ locals, url, params, parent }) => {
 	}
 
 	const userEmail = userEmailFromAuth(locals.auth);
-	const { page, pageSize } = parsePagination(url, locals.user?.id ?? '');
+	const { page, pageSize } = pageParams(url, locals.user?.id ?? '');
 	const filter = parseListFilter(url.searchParams.get('filter'));
 
 	const result = await loadListPage(client, locals.auth.accountId, locals.user?.id ?? '', mailboxes, {
@@ -61,18 +51,7 @@ export const load: PageServerLoad = async ({ locals, url, params, parent }) => {
 		sort: getDefaultSort(locals.user?.id ?? '')
 	});
 
-	const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
-	if (page > totalPages) {
-		const clamped = new URL(url);
-		clamped.searchParams.set('page', String(totalPages));
-		redirect(303, clamped.pathname + clamped.search);
-	}
-
-	const reminders = listReminders(userEmail).map((r) => ({
-		emailId: r.jmap_email_id,
-		remindAt: r.remind_at,
-		originalMailboxId: r.original_mailbox_id
-	}));
+	const totalPages = pageCount(url, page, pageSize, result.total);
 
 	// When each message in Scheduled goes out, or that it didn't.
 	const scheduled =
@@ -96,7 +75,7 @@ export const load: PageServerLoad = async ({ locals, url, params, parent }) => {
 		pageSize,
 		totalPages,
 		remindedIds: listMarkedIds(userEmail),
-		reminders,
+		reminders: reminderViews(userEmail),
 		scheduled,
 		filter
 	};

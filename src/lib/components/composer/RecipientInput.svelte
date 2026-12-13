@@ -7,12 +7,10 @@
 
 	let {
 		value = $bindable(''),
-		label,
-		autofocus = false
+		label
 	}: {
 		value?: string;
 		label: string;
-		autofocus?: boolean;
 	} = $props();
 
 	let draft = $state('');
@@ -163,7 +161,6 @@
 				type="text"
 				aria-label={label}
 				autocomplete="off"
-				{autofocus}
 				class="flex-1 min-w-[8ch] h-6 bg-transparent text-sm text-text outline-none focus-visible:outline-none!"
 			/>
 		</div>

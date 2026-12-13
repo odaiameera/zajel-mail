@@ -92,11 +92,6 @@ function stmts() {
 	return _stmts;
 }
 
-/** Reset the prepared-statement cache. Tests swap the database underneath. */
-export function resetConversationStatements(): void {
-	_stmts = null;
-}
-
 /**
  * Drop conversations whose last activity is outside the retention window.
  * Messages go with them through ON DELETE CASCADE.

@@ -362,12 +362,6 @@ select:not([multiple]):not([size]) {
 	background-size: 1rem;
 	padding-right: 2.25rem;
 }
-/* The composer's compact toolbar menus: a smaller arrow, closer in. */
-select.fc-select:not([multiple]):not([size]) {
-	background-position: right 0.25rem center;
-	background-size: 0.75rem;
-	padding-right: 1.25rem;
-}
 
 /*
  * Buttons. One base and a few variants, so every text button in the app has
@@ -505,21 +499,6 @@ select.fc-select:not([multiple]):not([size]) {
 	background: color-mix(in srgb, var(--color-info) 15%, transparent);
 	color: var(--color-info);
 }
-.fc-select {
-	height: 26px;
-	font-size: var(--text-xs);
-	padding: 0 6px;
-	background: var(--color-bg);
-	border: 1px solid var(--color-border);
-	border-radius: 4px;
-	color: var(--color-text);
-	cursor: pointer;
-	flex-shrink: 0;
-}
-.fc-select:focus {
-	outline: none;
-	border-color: var(--color-accent);
-}
 .fc-sep {
 	width: 1px;
 	height: 16px;
@@ -572,7 +551,7 @@ select.fc-select:not([multiple]):not([size]) {
 .mail-editor img { display: inline; max-width: 100%; height: auto; }
 .mail-editor table { border-collapse: separate; text-indent: initial; }
 .mail-editor center { text-align: center; }
-/* Compose animations */
+/* Popover and modal entrances */
 @keyframes compose-modal-in {
 	from { opacity: 0; transform: translateY(20px) scale(0.95); }
 	to { opacity: 1; transform: translateY(0) scale(1); }
@@ -581,31 +560,11 @@ select.fc-select:not([multiple]):not([size]) {
 	from { opacity: 0; }
 	to { opacity: 1; }
 }
-@keyframes compose-expand {
-	from { opacity: 0; transform: scale(0.97); }
-	to { opacity: 1; transform: scale(1); }
-}
 .animate-compose-modal-in {
 	animation: compose-modal-in 0.2s ease-out both;
 }
-/*
- * Shell entrance. Opacity-only on purpose: the composer's positioning
- * relies on `transform` (fullscreen is centered via translate(-50%,-50%)),
- * so animating transform here would clobber that and shove the panel
- * off-center. Keep this fade free of any transform.
- */
-@keyframes compose-shell-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
-}
-.animate-compose-shell-in {
-	animation: compose-shell-in 0.15s ease-out both;
-}
 .animate-compose-backdrop-in {
 	animation: compose-backdrop-in 0.15s ease-out both;
-}
-.animate-compose-expand {
-	animation: compose-expand 0.2s ease-out both;
 }
 
 /*

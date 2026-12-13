@@ -1,5 +1,5 @@
 import { getDb } from '../index';
-import { parseMailSort, type MailSort } from '$lib/mail-prefs';
+import { parseMailSort, parsePageSize, type MailSort } from '$lib/mail-prefs';
 
 /**
  * App-level identity and preferences, keyed by the webmail login
@@ -150,8 +150,6 @@ export function clearAvatar(userId: string): void {
 	s.setAvatar.run(null, null, userId);
 }
 
-const ALLOWED_PAGE_SIZES = [10, 25, 50, 100] as const;
-
 /** Settings → Messages → Default sort, for the Inbox, folder and Starred lists. */
 export function getDefaultSort(userId: string): MailSort {
 	return parseMailSort(getPrefs(userId).default_sort);
@@ -167,7 +165,5 @@ export function conversationsOn(userId: string): boolean {
 
 /** Rows per page in the mail list. Stored as a string, like every preference. */
 export function getDefaultPageSize(userId: string): number {
-	const raw = getPrefs(userId).defaultPageSize;
-	const n = parseInt(String(raw), 10);
-	return (ALLOWED_PAGE_SIZES as readonly number[]).includes(n) ? n : 50;
+	return parsePageSize(getPrefs(userId).defaultPageSize);
 }

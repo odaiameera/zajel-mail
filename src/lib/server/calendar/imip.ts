@@ -1,4 +1,5 @@
 import ICAL from 'ical.js';
+import { json } from '@sveltejs/kit';
 import type { AuthState } from '$lib/jmap/types';
 import type { CalendarInfo, EventAttendee, EventInstance, RecurrenceRule } from '$lib/calendar/types';
 import { expandToInstances, keyToIso, parseIcs, parseOverride } from './ics';
@@ -18,6 +19,18 @@ import {
  * MIME parts with METHOD:REQUEST (or CANCEL for retractions). Everything
  * here is deterministic parsing — no inference involved.
  */
+
+/** An emailed invitation's .ics, or the error response to send instead. */
+export async function downloadInvitation(auth: AuthState, blobId: string): Promise<string | Response> {
+	const downloadUrl = `${auth.apiUrl}download/${auth.accountId}/${encodeURIComponent(blobId)}/invite.ics`;
+	try {
+		const res = await fetch(downloadUrl, { headers: { Authorization: auth.authHeader } });
+		if (!res.ok) return json({ error: `Download failed (${res.status})` }, { status: 502 });
+		return await res.text();
+	} catch {
+		return json({ error: 'Download failed' }, { status: 502 });
+	}
+}
 
 export interface InvitationSummary {
 	uid: string;

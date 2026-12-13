@@ -3,9 +3,10 @@ import type { Mailbox } from './types';
 import { emailMailboxMembership, sendEmailUpdates } from './email';
 import { LABELS_PARENT_NAME, findLabelsParentId } from '$lib/types/labels';
 import { nextMailboxIds, sameMailboxIds } from '$lib/mailboxes';
+import { deleteFolder, renameFolder, type MutateFolderResult } from './folders';
 
 type CreateLabelResult = { id: string } | { error: string };
-type MutateLabelResult = { success: true; id?: string } | { success: false; error: string };
+type MutateLabelResult = MutateFolderResult;
 
 /** Fetch every mailbox (id/name/parentId) — the shared building block. */
 async function getAllMailboxes(client: JMAPClient, accountId: string): Promise<Mailbox[]> {
@@ -120,27 +121,7 @@ export async function renameLabelMailbox(
 ): Promise<MutateLabelResult> {
 	const name = newDisplayName.trim();
 	if (!name) return { success: false, error: 'Label name is required' };
-
-	const response = await client.request([
-		[
-			'Mailbox/set',
-			{
-				accountId,
-				update: { [id]: { name } }
-			},
-			'0'
-		]
-	]);
-
-	const result = response.methodResponses[0][1] as {
-		notUpdated?: Record<string, { type: string; description?: string }>;
-	};
-
-	if (result.notUpdated?.[id]) {
-		const err = result.notUpdated[id];
-		return { success: false, error: err.description ?? err.type ?? 'Rename failed' };
-	}
-	return { success: true, id };
+	return renameFolder(client, accountId, id, name);
 }
 
 /** Messages detached per round while a label is being deleted. */
@@ -212,27 +193,5 @@ export async function deleteLabelMailbox(
 	} catch (err) {
 		return { success: false, error: err instanceof Error ? err.message : 'Could not empty the label' };
 	}
-
-	const response = await client.request([
-		[
-			'Mailbox/set',
-			{
-				accountId,
-				destroy: [id],
-				onDestroyRemoveEmails: false
-			},
-			'0'
-		]
-	]);
-
-	const result = response.methodResponses[0][1] as {
-		destroyed?: string[];
-		notDestroyed?: Record<string, { type: string; description?: string }>;
-	};
-
-	if (result.notDestroyed?.[id]) {
-		const err = result.notDestroyed[id];
-		return { success: false, error: err.description ?? err.type ?? 'Delete failed' };
-	}
-	return { success: true, id };
+	return deleteFolder(client, accountId, id);
 }
