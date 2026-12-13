@@ -86,11 +86,6 @@ export type ContactCardCreate = JSContactCard & {
 
 export type MethodCall = [string, Record<string, unknown>, string];
 
-export interface JMAPRequest {
-	using: string[];
-	methodCalls: MethodCall[];
-}
-
 export interface JMAPResponse {
 	methodResponses: [string, Record<string, unknown>, string][];
 	sessionState: string;

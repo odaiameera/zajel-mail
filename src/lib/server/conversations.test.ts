@@ -5,14 +5,14 @@ import type { Mailbox } from '$lib/jmap/types';
 const mocks = vi.hoisted(() => ({
 	on: true,
 	queryAndFetchEmails: vi.fn(async () => ({ emails: [], total: 0 })),
-	queryAndFetchEmailsWithFilter: vi.fn(async () => ({ emails: [], total: 0 })),
+	searchEmails: vi.fn(async () => ({ emails: [], total: 0 })),
 	queryThreads: vi.fn(async () => ({ emails: [], total: 0, threads: {} }))
 }));
 
 vi.mock('./db/queries/app-prefs', () => ({ conversationsOn: () => mocks.on }));
 vi.mock('$lib/jmap/email', () => ({
 	queryAndFetchEmails: mocks.queryAndFetchEmails,
-	queryAndFetchEmailsWithFilter: mocks.queryAndFetchEmailsWithFilter
+	searchEmails: mocks.searchEmails
 }));
 vi.mock('$lib/jmap/threads', () => ({ queryThreads: mocks.queryThreads }));
 

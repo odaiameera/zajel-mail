@@ -11,14 +11,12 @@
 		node,
 		fallback,
 		color = null,
-		size = 16,
-		class: className = ''
+		size = 16
 	}: {
 		node: IconNode | null | undefined;
 		fallback: 'folder' | 'dot';
 		color?: string | null;
 		size?: 12 | 14 | 16 | 20;
-		class?: string;
 	} = $props();
 
 	const style = $derived(color ? `color: ${color}` : undefined);
@@ -38,7 +36,7 @@
 		stroke-linecap="round"
 		stroke-linejoin="round"
 		aria-hidden="true"
-		class="shrink-0 {className}"
+		class="shrink-0"
 		{style}
 	>
 		{#each node as [tag, attrs], i (i)}
@@ -46,10 +44,10 @@
 		{/each}
 	</svg>
 {:else if fallback === 'folder'}
-	<span class="contents" {style}><Icon name="folder" {size} class={className} /></span>
+	<span class="contents" {style}><Icon name="folder" {size} /></span>
 {:else}
 	<span
-		class="shrink-0 rounded-full border border-white/20 {className}"
+		class="shrink-0 rounded-full border border-white/20"
 		style="width: {dot}px; height: {dot}px; background-color: {color ?? 'currentColor'}"
 		aria-hidden="true"
 	></span>

@@ -1,6 +1,6 @@
 import type { JMAPClient } from '$lib/jmap/client';
 import type { Email, Mailbox } from '$lib/jmap/types';
-import { queryAndFetchEmails, queryAndFetchEmailsWithFilter } from '$lib/jmap/email';
+import { queryAndFetchEmails, searchEmails } from '$lib/jmap/email';
 import { queryThreads } from '$lib/jmap/threads';
 import { isScheduledMailbox } from '$lib/jmap/mailbox';
 import type { MailSort } from '$lib/mail-prefs';
@@ -55,7 +55,7 @@ export async function loadListPage(
 	if (!conversationsOn(userId) || !listsConversations(mailbox)) {
 		const result = mailbox
 			? await queryAndFetchEmails(client, accountId, mailbox.id, { position, limit, sort, extraFilter: filter })
-			: await queryAndFetchEmailsWithFilter(client, accountId, filter ?? {}, { position, limit, sort });
+			: await searchEmails(client, accountId, filter ?? {}, { position, limit, sort });
 		return { emails: result.emails, total: result.total, threads: null };
 	}
 	const whole = mailbox

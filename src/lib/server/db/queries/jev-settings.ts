@@ -39,7 +39,7 @@ export interface JevSettings {
 	spamMode: SpamMode;
 }
 
-export const DEFAULT_JEV_SETTINGS: JevSettings = {
+const DEFAULT_JEV_SETTINGS: JevSettings = {
 	inboxTabs: false,
 	jevEnabled: false,
 	jevSince: null,

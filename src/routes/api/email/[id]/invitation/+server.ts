@@ -1,9 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { userEmailFromAuth } from '$lib/server/user';
-import { findExistingCopy, summarizeInvitation } from '$lib/server/calendar/imip';
+import { downloadInvitation, findExistingCopy, summarizeInvitation } from '$lib/server/calendar/imip';
 import { listCalendarsWithMeta } from '$lib/server/calendar/service';
-import { accountFetch, accountKey } from '$lib/jmap/limiter';
 
 /**
  * Inspect a `text/calendar` part of an email: download the blob, parse the
@@ -18,18 +17,8 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	const blobId = url.searchParams.get('blobId');
 	if (!blobId) return json({ error: 'blobId is required' }, { status: 400 });
 
-	const downloadUrl = `${locals.auth.apiUrl}download/${locals.auth.accountId}/${encodeURIComponent(blobId)}/invite.ics`;
-	let ics: string;
-	try {
-		const authHeader = locals.auth.authHeader;
-		const res = await accountFetch(accountKey(locals.auth.apiUrl, authHeader), downloadUrl, () => ({
-			headers: { Authorization: authHeader }
-		}));
-		if (!res.ok) return json({ error: `Download failed (${res.status})` }, { status: 502 });
-		ics = await res.text();
-	} catch {
-		return json({ error: 'Download failed' }, { status: 502 });
-	}
+	const ics = await downloadInvitation(locals.auth, blobId);
+	if (ics instanceof Response) return ics;
 
 	const summary = summarizeInvitation(ics, userEmail);
 	if (!summary) return json({ found: false });

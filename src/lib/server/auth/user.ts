@@ -14,7 +14,6 @@ function prepareStmts() {
 		count: db.prepare(`SELECT COUNT(*) AS n FROM app_user`),
 		byEmail: db.prepare(`SELECT id, email, password_hash FROM app_user WHERE email = ?`),
 		byId: db.prepare(`SELECT id, email FROM app_user WHERE id = ?`),
-		first: db.prepare(`SELECT id, email FROM app_user ORDER BY created_at LIMIT 1`),
 		// The single master login is created in one statement, so two setup
 		// submissions racing past hasAppUser() can't both insert a row.
 		insert: db.prepare(
@@ -47,11 +46,6 @@ export async function createAppUser(email: string, password: string): Promise<Ap
 
 export function getUserById(id: string): AppUser | undefined {
 	return stmts().byId.get(id) as AppUser | undefined;
-}
-
-/** The sole webmail user — used for usernameless passkey login. */
-export function getFirstUser(): AppUser | undefined {
-	return stmts().first.get() as AppUser | undefined;
 }
 
 // Hashed once and reused: an unknown email then costs one verify, exactly

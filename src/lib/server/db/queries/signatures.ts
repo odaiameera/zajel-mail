@@ -45,11 +45,6 @@ function prepareStmts() {
 		),
 		delete: db.prepare(
 			`DELETE FROM signatures WHERE id = ? AND user_email = ?`
-		),
-		getDefault: db.prepare(
-			`SELECT id, name, html, is_default AS isDefault
-			 FROM signatures WHERE user_email = ? AND is_default = 1
-			 LIMIT 1`
 		)
 	};
 }
@@ -70,10 +65,6 @@ function rowToSignature(row: DbSignatureRow | undefined): SignatureRow | null {
 export function listSignatures(userEmail: string): SignatureRow[] {
 	const rows = stmts().list.all(userEmail) as DbSignatureRow[];
 	return rows.map((r) => rowToSignature(r) as SignatureRow);
-}
-
-export function getDefaultSignature(userEmail: string): SignatureRow | null {
-	return rowToSignature(stmts().getDefault.get(userEmail) as DbSignatureRow | undefined);
 }
 
 export function createSignature(

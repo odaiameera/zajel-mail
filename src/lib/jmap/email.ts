@@ -35,44 +35,12 @@ export async function queryAndFetchEmails(
 		sort?: MailSort;
 	} = {}
 ): Promise<EmailQueryResult> {
-	const { position = 0, limit = 50, extraFilter = null, sort = 'date_desc' } = options;
-
+	const { extraFilter = null, ...rest } = options;
 	// AND the quick-filter condition (if any) with the mailbox constraint.
 	const filter = extraFilter
 		? { operator: 'AND', conditions: [{ inMailbox: mailboxId }, extraFilter] }
 		: { inMailbox: mailboxId };
-
-	const response = await client.request([
-		[
-			'Email/query',
-			{
-				accountId,
-				filter,
-				sort: jmapSort(sort),
-				position,
-				limit,
-				calculateTotal: true
-			},
-			'q'
-		],
-		[
-			'Email/get',
-			{
-				accountId,
-				'#ids': { resultOf: 'q', name: 'Email/query', path: '/ids' },
-				properties: LIST_PROPERTIES
-			},
-			'g'
-		]
-	]);
-
-	const queryResult = response.methodResponses[0][1] as { total: number };
-	const getResult = response.methodResponses[1][1] as { list: Email[] };
-
-	return {
-		emails: getResult.list,
-		total: queryResult.total
-	};
+	return searchEmails(client, accountId, filter, rest);
 }
 
 /**
@@ -777,21 +745,6 @@ export async function emailMailboxMembership(
 
 // Moves, Trash, Archive, Spam and labels are in $lib/server/filing, which
 // applies the filing rules of $lib/mailboxes to every caller.
-
-export const forwardEmail = sendEmail;
-
-/**
- * Like `searchEmails` but takes a pre-built JMAP filter tree. Used by the
- * operator-based search parser (Phase 12) which constructs its own tree.
- */
-export async function queryAndFetchEmailsWithFilter(
-	client: JMAPClient,
-	accountId: string,
-	filter: Record<string, unknown>,
-	options: { position?: number; limit?: number; sort?: MailSort } = {}
-): Promise<EmailQueryResult> {
-	return searchEmails(client, accountId, filter, options);
-}
 
 export async function searchEmails(
 	client: JMAPClient,
