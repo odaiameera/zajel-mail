@@ -721,6 +721,40 @@ describe('a pass over new mail, with Jev', () => {
 		expect(getDecision(ACCT, 'later')?.status).toBe('done');
 	});
 
+	it('does not sort existing mail in a pass whose new mail TypeSafe rate-limited', async () => {
+		delete env.JEV_MOCK;
+		env.TYPESAFE_API_KEY = 'ts-test-key';
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const fetchMock = vi.fn().mockImplementation(async () => new Response('{}', { status: 429 }));
+		vi.stubGlobal('fetch', fetchMock);
+		const old = Array.from({ length: 10 }, (_, i) => `old${i}`);
+		old.forEach((id, i) => fake.add(id, -60 + i, { 'header:list-unsubscribe': ' <x>' }));
+		enqueueEmails(ACCT, old, T0.getTime(), true);
+		fake.add('news', 1, { 'header:list-unsubscribe': ' <x>' });
+
+		vi.useFakeTimers({ toFake: ['setTimeout'] });
+		const pass = runPass(ACCT, auth, { now: at(10) });
+		await vi.advanceTimersByTimeAsync(60_000);
+		await pass;
+		vi.useRealTimers();
+		// The new mail's call and its two retries; not three more for each old one.
+		expect(fetchMock).toHaveBeenCalledTimes(3);
+		for (const id of old) expect(getDecision(ACCT, id)).toMatchObject({ status: 'pending', attempts: 0 });
+	});
+
+	it('charges a batch of existing mail that can’t be read, so it gives way instead of stalling the sort', async () => {
+		fake.add('stuck', -60, { 'header:list-unsubscribe': ' <x>' });
+		enqueueEmails(ACCT, ['stuck'], T0.getTime(), true);
+		const realRequest = fake.request.bind(fake);
+		fake.request = async (calls: MethodCall[]) => {
+			const get = calls.find(([name, args]) => name === 'Email/get' && ((args.ids as string[] | undefined) ?? []).includes('stuck'));
+			if (get) throw new Error('The mail server did not answer');
+			return realRequest(calls);
+		};
+		for (let i = 0; i < 6; i++) await runPass(ACCT, auth, { now: at(10 + i * 2) });
+		expect(getDecision(ACCT, 'stuck')?.status).toBe('failed');
+	});
+
 	it('puts a pinned sender’s mail in its tab without asking Jev', async () => {
 		delete env.JEV_MOCK;
 		env.TYPESAFE_API_KEY = 'ts-test-key';

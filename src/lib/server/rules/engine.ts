@@ -78,6 +78,18 @@ function conditionMatches(email: Email, c: RuleCondition, bodyText: string): boo
 		// The same reading as JMAP `minSize`: at least this size.
 		res = email.size >= kb * 1024;
 	} else {
+		const needle = c.value.trim().toLowerCase();
+		if (!needle) return false;
+		// Is / starts with / ends with test each address, and its name, on
+		// their own. Tested against all of them run together (" bob@x" with
+		// no name, "Bob Jones bob@x" with one), "starts with bob@" never
+		// matched and "is bob@x" missed every sender with a display name.
+		if ((c.field === 'from' || c.field === 'to') && (c.op === 'is' || c.op === 'starts_with' || c.op === 'ends_with')) {
+			const addrs = (c.field === 'from' ? email.from : email.to) ?? [];
+			const test = (value: string) =>
+				c.op === 'is' ? value === needle : c.op === 'starts_with' ? value.startsWith(needle) : value.endsWith(needle);
+			return addrs.some((a) => [a.email, a.name].some((v) => !!v && test(v.trim().toLowerCase())));
+		}
 		let hay: string;
 		switch (c.field) {
 			case 'from': hay = addressText(email.from); break;
@@ -87,8 +99,6 @@ function conditionMatches(email: Email, c: RuleCondition, bodyText: string): boo
 			default: return false;
 		}
 		hay = hay.toLowerCase();
-		const needle = c.value.trim().toLowerCase();
-		if (!needle) return false;
 		switch (c.op) {
 			case 'contains': res = hay.includes(needle); break;
 			case 'not_contains': res = !hay.includes(needle); break;

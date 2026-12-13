@@ -454,14 +454,20 @@
 	// `-1` is the "no baseline yet" sentinel — first effect run captures
 	// the starting value without firing a toast.
 	let lastInboxUnread = -1;
+	/** Whose Inbox the count is. Another account's is a new baseline, not new mail. */
+	let countedAccount: string | null | undefined = undefined;
 
 	$effect(() => {
 		const inbox = data.mailboxes.find((m) => m.role === 'inbox');
 		if (!inbox) return;
 
 		const current = inbox.unreadEmails;
-		if (lastInboxUnread === -1) {
+		// Switching to an account with more unread mail announced the
+		// difference as "N new messages".
+		const account = data.activeAccountId ?? null;
+		if (lastInboxUnread === -1 || account !== countedAccount) {
 			lastInboxUnread = current;
+			countedAccount = account;
 			return;
 		}
 

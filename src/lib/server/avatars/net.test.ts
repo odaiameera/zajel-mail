@@ -55,9 +55,20 @@ describe('safeFetch', () => {
 			'https://[fe80::1]/',
 			'https://[fe9f::1]/',
 			'https://localhost/',
-			'https://router.lan/'
+			'https://router.lan/',
+			'https://198.18.0.1/',
+			'https://192.0.0.8/'
 		]) {
 			expect(await safeFetch(url, { method: 'POST', body: 'x' })).toBeNull();
+		}
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('refuses a name with a site-local, multicast or discard-only IPv6 address', async () => {
+		const fetchMock = stubFetch();
+		for (const address of ['fec1::1', 'feff::2', 'ff02::1', '100::1']) {
+			mocks.lookup.mockResolvedValueOnce([{ address, family: 6 }]);
+			expect(await safeFetch('https://v6.example/')).toBeNull();
 		}
 		expect(fetchMock).not.toHaveBeenCalled();
 	});

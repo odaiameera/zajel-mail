@@ -5,7 +5,7 @@
  * Ordinary tidying stays well inside them.
  */
 export const TURN_LIMITS = {
-	/** Messages moved to Trash, which is emptied after a while. */
+	/** Messages moved to Trash (emptied after a while) or Junk, by either tool. */
 	trashed: 30,
 	/** Messages archived or moved to a folder. */
 	moved: 100,
@@ -20,7 +20,7 @@ export const TURN_LIMITS = {
 export type TurnBudget = { -readonly [K in keyof typeof TURN_LIMITS]: number };
 
 const WHAT: Record<keyof TurnBudget, string> = {
-	trashed: 'move to Trash',
+	trashed: 'move to Trash or Junk',
 	moved: 'archive or move',
 	reminders: 'set',
 	drafts: 'save',

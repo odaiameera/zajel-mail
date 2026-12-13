@@ -42,3 +42,10 @@ describe('tab: as a mail server filter', () => {
 		expect(filterFor('tab:updates', { ...ctx, mailboxesByRole: { archive: 'AR' } })).toEqual(NOTHING);
 	});
 });
+
+describe('dates that don’t exist', () => {
+	it('never throw while the filter is built', () => {
+		const ctx = { mailboxesByRole: {}, foldersByName: {}, labelsByName: {} } as unknown as FilterContext;
+		expect(() => buildJmapFilter(parseSearch('before:2026-13-01 hello'), ctx)).not.toThrow();
+	});
+});

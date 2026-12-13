@@ -28,3 +28,30 @@ describe('tab: in the search box', () => {
 		]);
 	});
 });
+
+describe('dates that don’t exist', () => {
+	it('are an error the search can show, not a crash or a quiet empty result', () => {
+		for (const raw of ['before:2026-13-01', 'before:2026-00-10', 'after:2026-13-01', 'after:2026-02-30']) {
+			const tokens = parseSearch(raw);
+			expect(tokens[0]).toMatchObject({ kind: 'error', reason: 'invalid date' });
+		}
+		expect(parseSearch('before:2024-02-29')[0]).toMatchObject({ kind: 'field', value: '2024-02-29' });
+	});
+});
+
+describe('quoted phrases with a colon', () => {
+	it('keep their quotes, like any other quoted phrase', () => {
+		const text = (q: string) =>
+			parseSearch(q)
+				.filter((t) => t.kind === 'text')
+				.map((t) => (t as { value: string }).value);
+		expect(text('"meeting notes"')).toEqual(['"meeting notes"']);
+		expect(text('"re: budget"')).toEqual(['"re: budget"']);
+		expect(text('hello "10:30 standup"')).toEqual(['hello', '"10:30 standup"']);
+	});
+
+	it('still read field:"a phrase" as a field', () => {
+		const [t] = parseSearch('subject:"re: budget"');
+		expect(t).toMatchObject({ kind: 'field', field: 'subject', value: 're: budget' });
+	});
+});

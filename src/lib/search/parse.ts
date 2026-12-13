@@ -41,6 +41,17 @@ const FIELD_OPS: FieldOp[] = [
 const FLAG_OPS: FlagOp[] = ['is', 'has'];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Whether `date` (YYYY-MM-DD) is a day that exists. A typed 2026-13-01 made
+ * `before:` throw (a 500 page) and `after:` match nothing without a word;
+ * 2026-02-30 quietly meant March 2.
+ */
+export function realDay(date: string): boolean {
+	if (!DATE_RE.test(date)) return false;
+	const at = new Date(`${date}T00:00:00Z`);
+	return !Number.isNaN(at.getTime()) && at.toISOString().startsWith(date);
+}
 const IS_VALUES = new Set(['unread', 'read', 'starred']);
 const HAS_VALUES = new Set(['attachment']);
 
@@ -119,7 +130,7 @@ function classifyChunk(chunk: RawChunk): Token {
 		if (!value) {
 			return { kind: 'error', raw, reason: 'empty value', start, end };
 		}
-		if ((field === 'before' || field === 'after') && !DATE_RE.test(value)) {
+		if ((field === 'before' || field === 'after') && !realDay(value)) {
 			return { kind: 'error', raw, reason: 'invalid date', start, end };
 		}
 		if (field === 'tab') {
@@ -137,13 +148,10 @@ function classifyChunk(chunk: RawChunk): Token {
 		};
 	}
 
-	// Not a recognized operator — treat whole chunk as bare text, unquoting
-	// a surrounding pair if present so `"foo bar"` becomes one text token.
-	const { value, closed } = unquote(raw);
-	if (!closed) {
-		return { kind: 'text', value: raw, raw, start, end };
-	}
-	return { kind: 'text', value, raw, start, end };
+	// Not a recognized operator — treat the whole chunk as bare text, as
+	// written. A quoted phrase keeps its quotes, as one without a colon does
+	// above, so `"re: budget"` is still searched as a phrase.
+	return { kind: 'text', value: raw, raw, start, end };
 }
 
 export function parseSearch(input: string): Token[] {

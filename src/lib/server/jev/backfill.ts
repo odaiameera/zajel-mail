@@ -10,10 +10,13 @@ import { planJevStep, type StepContext } from './step';
  */
 
 /** Queued existing emails judged per pass, after the new ones. */
-const BACKFILL_BATCH = 100;
+export const BACKFILL_BATCH = 100;
 
-export async function runBackfill(step: StepContext, write: WriteContext): Promise<void> {
-	const ids = listPendingEmailIds(step.accountRowId, BACKFILL_BATCH, true);
+export async function runBackfill(
+	step: StepContext,
+	write: WriteContext,
+	ids = listPendingEmailIds(step.accountRowId, BACKFILL_BATCH, true)
+): Promise<void> {
 	const planned = await planJevStep(step, ids, { tabs: true, checkSpam: false, alertUrgent: false });
 	await planned.finish(await flush(write, planned.changes));
 }

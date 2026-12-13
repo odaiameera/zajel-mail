@@ -7,6 +7,7 @@ import { categoryOf, INBOX_CATEGORIES, isInboxCategory } from '$lib/types/catego
 import * as filing from '$lib/server/filing';
 import { wallClockToUtc } from '$lib/server/calendar/tz';
 import { spend, type TurnBudget } from './budget';
+import { fence, fencedInline } from './untrusted';
 import { localClock, parseLocalTime } from './local-time';
 import { getDecision } from '$lib/server/db/queries/jev-decisions';
 import { setTab as moveToTab } from '$lib/server/jev/tab';
@@ -142,9 +143,7 @@ function summaryLine(email: Email, boxes: Mailbox[], timeZone: string): string {
 }
 
 /** Email content is written by strangers: the model sees it fenced as data. */
-function untrusted(kind: string, id: string, text: string): string {
-	return `<untrusted_${kind} id="${id}">\n${text.replace(/<\/?untrusted_/g, '')}\n</untrusted_${kind}>`;
-}
+const untrusted = fence;
 
 async function inbox(ctx: ToolContext): Promise<Mailbox> {
 	const box = (await ctx.mailboxes()).find((m) => m.role === 'inbox');
@@ -354,7 +353,11 @@ const moveToFolder: AgentTool = {
 				isError: true
 			};
 		}
-		const refused = spend(ctx.budget, 'moved', list.length, ctx.budgetOwner);
+		// Into Trash or Junk counts against the Trash allowance, not the
+		// general one: moved there by folder id, 100 more went past the
+		// 30-message Trash limit in the same turn.
+		const kind = folder.role === 'trash' || folder.role === 'junk' ? 'trashed' : 'moved';
+		const refused = spend(ctx.budget, kind, list.length, ctx.budgetOwner);
 		if (refused) return { content: refused, isError: true };
 		await filing.moveToFolder(ctx.client, ctx.auth.accountId, list, folder.id, { mailboxes: boxes });
 		const done = `Moved ${plural(list.length, 'message')} to ${folder.name}`;
@@ -418,8 +421,10 @@ const snooze: AgentTool = {
 			if (err instanceof filing.FilingError) return { content: `That message can’t be snoozed: ${err.message}`, isError: true };
 			throw err;
 		}
-		const done = `Snoozed “${email.subject ?? 'a message'}” until ${str(input.until, 20).replace('T', ' ')}`;
-		return { content: `Done: ${done}.`, done };
+		const until = str(input.until, 20).replace('T', ' ');
+		const done = `Snoozed “${email.subject ?? 'a message'}” until ${until}`;
+		// The model reads the subject fenced, like everything a sender wrote; the user reads `done`.
+		return { content: `Done: snoozed ${fencedInline(email.subject ?? 'a message')} until ${until}.`, done };
 	}
 };
 
@@ -479,7 +484,7 @@ const saveDraftTool: AgentTool = {
 			const existing = await existingReplyDraft(ctx, request.replyToEmailId);
 			if (existing) {
 				return {
-					content: `A draft replying to that message is already in Drafts (id=${existing.id}, “${existing.subject}”). Nothing new was saved; tell the user it is there.`
+					content: `A draft replying to that message is already in Drafts (id=${existing.id}, ${fencedInline(existing.subject ?? '')}). Nothing new was saved; tell the user it is there.`
 				};
 			}
 		}
@@ -492,7 +497,7 @@ const saveDraftTool: AgentTool = {
 		if (message.replyToEmailId) rememberReplyDraft(ctx.accountRowId, message.replyToEmailId, saved.id);
 		const done = `Saved a draft ${message.replyToEmailId ? 'reply ' : ''}to ${message.to.join(', ')}: “${message.subject}”`;
 		return {
-			content: `Done: ${done}. It is in Drafts, not sent.\n\n${message.text}`,
+			content: `Done: saved a draft ${message.replyToEmailId ? 'reply ' : ''}to ${message.to.join(', ')}: ${fencedInline(message.subject)}. It is in Drafts, not sent.\n\n${message.text}`,
 			done,
 			draft: { id: saved.id, to: message.to, subject: message.subject, text: message.text, replyToEmailId: message.replyToEmailId }
 		};
@@ -565,7 +570,7 @@ const sendEmail: AgentTool = {
 			payload: { ...message }
 		});
 		return {
-			content: `Waiting for the user to confirm sending to ${message.to.join(', ')}: “${message.subject}”. Nothing has been sent.`,
+			content: `Waiting for the user to confirm sending to ${message.to.join(', ')}: ${fencedInline(message.subject)}. Nothing has been sent.`,
 			pending
 		};
 	}

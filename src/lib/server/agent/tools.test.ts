@@ -113,6 +113,25 @@ describe('move_to_folder', () => {
 	});
 });
 
+describe('the Trash allowance', () => {
+	it('counts moves into Trash or Junk by move_to_folder against it, as move_to_trash does', async () => {
+		state.mailboxes.push(box('TR', 'Trash', { role: 'trash' }), box('JK', 'Junk', { role: 'junk' }));
+		const turn = ctx();
+		const tool = (name: string) => AGENT_TOOLS.find((t) => t.name === name)!;
+		const many = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `m${from + i}`);
+		for (let i = 0; i < 200; i++) state.boxes[`m${i}`] = { IN: true };
+		expect((await tool('move_to_trash').run(turn, { email_ids: many(20) })).isError).toBeUndefined();
+		const toTrash = await tool('move_to_folder').run(turn, { email_ids: many(20, 20), folder_id: 'TR' });
+		expect(toTrash.isError).toBe(true);
+		expect(toTrash.content).toMatch(/at most 30/);
+		expect((await tool('move_to_folder').run(turn, { email_ids: many(10, 40), folder_id: 'JK' })).isError).toBeUndefined();
+		expect((await tool('move_to_folder').run(turn, { email_ids: ['m99'], folder_id: 'JK' })).isError).toBe(true);
+		// Other folders still have their own, larger allowance.
+		expect((await tool('move_to_folder').run(turn, { email_ids: many(50, 100), folder_id: 'PRJ' })).isError).toBeUndefined();
+		expect(turn.budget).toMatchObject({ trashed: 30, moved: 50 });
+	});
+});
+
 describe('set_label', () => {
 	it('sends a message whose only label comes off to Archive', async () => {
 		await run('set_label', { email_ids: ['labelOnly'], label_id: 'WORK', on: false });

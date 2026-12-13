@@ -628,3 +628,12 @@ describe('the account’s out-of-office', () => {
 		expect(db.prepare('SELECT sender FROM auto_reply_log').all()).toEqual([{ sender: 'new@outside.test' }]);
 	});
 });
+
+describe('auto-reply dates that don’t exist', () => {
+	it('are refused with a message, not a crash', () => {
+		for (const day of ['2026-13-01', '2026-00-10', '2026-02-30']) {
+			expect(parseAutoReplyForm({ from: day })).toEqual({ error: 'The start date isn’t a date.' });
+			expect(parseAutoReplyForm({ until: day })).toEqual({ error: 'The end date isn’t a date.' });
+		}
+	});
+});

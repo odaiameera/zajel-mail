@@ -27,7 +27,11 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 	// A send held for Undo send: the panel shows the composer's Sending… toast with Undo.
 	return json(
 		result.status === 200
-			? { success: true, message: result.message, ...(result.scheduled && { scheduled: result.scheduled, restore: result.restore }) }
+			? { success: true, message: result.message, ...(result.scheduled && {
+						// How long the Undo window has left by this server's clock (see /api/send).
+						scheduled: { ...result.scheduled, inMs: Math.max(0, Date.parse(result.scheduled.sendAt) - Date.now()) },
+						restore: result.restore
+					}) }
 			: { error: result.message },
 		{ status: result.status }
 	);

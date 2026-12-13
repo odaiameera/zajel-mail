@@ -111,7 +111,7 @@ describe('how much a connected app may change on its own', () => {
 		expect(spend(budget, 'trashed', TURN_LIMITS.trashed, 'a connected app, in any ten minutes,')).toBeNull();
 		expect(budgetFor('g-budget', start + 60_000)).toBe(budget);
 		expect(spend(budgetFor('g-budget', start + 60_000), 'trashed', 1, 'a connected app, in any ten minutes,')).toMatch(
-			/^Not done: a connected app, in any ten minutes, may move to Trash at most 30 messages/
+			/^Not done: a connected app, in any ten minutes, may move to Trash or Junk at most 30 messages/
 		);
 		// Another app has its own allowance.
 		expect(spend(budgetFor('g-other', start + 60_000), 'trashed', 1)).toBeNull();

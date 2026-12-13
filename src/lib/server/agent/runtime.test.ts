@@ -69,7 +69,8 @@ vi.mock('$lib/jmap/mailbox', () => ({
 		{ id: 'IN', name: 'Inbox', role: 'inbox', parentId: null },
 		{ id: 'JK', name: 'Junk', role: 'junk', parentId: null },
 		{ id: 'TR', name: 'Trash', role: 'trash', parentId: null },
-		{ id: 'DR', name: 'Drafts', role: 'drafts', parentId: null }
+		{ id: 'DR', name: 'Drafts', role: 'drafts', parentId: null },
+		{ id: 'PRJ', name: 'Projects', role: null, parentId: null }
 	],
 	ensureArchiveMailbox: async () => 'AR',
 	ensureRemindMeLaterMailbox: async () => 'RML'
@@ -617,7 +618,7 @@ describe('runAgentTurn', () => {
 				.mockResolvedValueOnce(
 					reply([
 						toolUse('t1', 'archive', { email_ids: idList(60) }),
-						toolUse('t2', 'move_to_folder', { email_ids: idList(40, 60), folder_id: 'JK' }),
+						toolUse('t2', 'move_to_folder', { email_ids: idList(40, 60), folder_id: 'PRJ' }),
 						toolUse('t3', 'archive', { email_ids: idList(1, 100) })
 					])
 				)
@@ -626,6 +627,22 @@ describe('runAgentTurn', () => {
 			expect(mocks.moveToArchive).toHaveBeenCalledTimes(1);
 			expect(mocks.moveToFolder).toHaveBeenCalledTimes(1);
 			expect(resultsOf(1)[2]).toMatchObject({ is_error: true, content: expect.stringContaining('at most 100 messages') });
+		});
+
+		it('counts moves into Junk or Trash by folder against the Trash allowance', async () => {
+			mocks.create
+				.mockResolvedValueOnce(
+					reply([
+						toolUse('t1', 'move_to_trash', { email_ids: idList(25) }),
+						toolUse('t2', 'move_to_folder', { email_ids: idList(10, 25), folder_id: 'JK' }),
+						toolUse('t3', 'move_to_folder', { email_ids: idList(10, 35), folder_id: 'TR' })
+					])
+				)
+				.mockResolvedValueOnce(reply([{ type: 'text', text: 'ok' }], 'end_turn'));
+			await runAgentTurn(turn());
+			expect(mocks.moveToFolder).not.toHaveBeenCalled();
+			expect(resultsOf(1)[1]).toMatchObject({ is_error: true, content: expect.stringContaining('at most 30 messages') });
+			expect(resultsOf(1)[2]).toMatchObject({ is_error: true, content: expect.stringContaining('at most 30 messages') });
 		});
 
 		it('sets at most three Telegram reminders a turn', async () => {

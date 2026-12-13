@@ -143,7 +143,13 @@ export function autoReplyStatus(s: AutoReplySettings, now: Date): string {
 	return 'On';
 }
 
-const isDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d);
+// A day that exists: 2026-13-01 made toISOString throw (a 500 for the
+// form), and 2026-02-30 rolls over to March, so it is told apart by that.
+const isDay = (d: string) => {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+	const at = new Date(`${d}T00:00:00Z`);
+	return !Number.isNaN(at.getTime()) && at.toISOString().startsWith(d);
+};
 
 export type AutoReplyForm = Omit<AutoReplySettings, 'since'>;
 

@@ -9,6 +9,7 @@ import {
 import { getDisplayName } from '$lib/server/db/queries/app-prefs';
 import { localClock, parseLocalDate, parseLocalTime } from './local-time';
 import { createPendingAction } from './store';
+import { fence, fencedInline } from './untrusted';
 import type { AgentTool, ToolContext } from './tools';
 
 /**
@@ -159,7 +160,7 @@ const searchCalendar: AgentTool = {
 						? `${start.slice(0, 10)} all day`
 						: `${start} – ${start.slice(0, 10) === end.slice(0, 10) ? end.slice(11) : end}`;
 					const line = `id=${e.id}${occurrence} | ${e.title} | ${when}${e.location ? ` | ${e.location}` : ''}`;
-					return `<untrusted_event id="${e.id}">\n${line.replace(/<\/?untrusted_/g, '')}\n</untrusted_event>`;
+					return fence('event', e.id, line);
 				})
 				.join('\n')
 		};
@@ -220,7 +221,7 @@ const deleteEventTool: AgentTool = {
 			payload: { eventId: id, occurrence: event.recurring ? occurrence : null, title: event.title, when: event.when, recurring: event.recurring }
 		});
 		return {
-			content: `Waiting for the user to confirm deleting “${event.title}”${event.recurring ? (occurrence ? ' (that occurrence only)' : ' (the whole series)') : ''}. Nothing has been deleted.`,
+			content: `Waiting for the user to confirm deleting ${fencedInline(event.title)}${event.recurring ? (occurrence ? ' (that occurrence only)' : ' (the whole series)') : ''}. Nothing has been deleted.`,
 			pending
 		};
 	}

@@ -544,9 +544,25 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ action: 'moveTo', targetMailboxId })
 			});
-			goto(destAfterAction(sourceMailboxId));
+			await leaveRemoved(sourceMailboxId);
 		} finally {
 			actionLoading = '';
+		}
+	}
+
+	/**
+	 * The message has left the view it was read in. In the reading pane, the
+	 * pane closes and the list (a folder, a search, an Inbox tab) refreshes
+	 * where it is: going to /inbox threw the reader out of it, and on the
+	 * Inbox itself, with the address unchanged, left the message open and its
+	 * row listed. On its own page, back to where it was filed.
+	 */
+	async function leaveRemoved(source: string) {
+		if (onRemoved) {
+			onRemoved();
+			await invalidateAll();
+		} else {
+			await goto(destAfterAction(source));
 		}
 	}
 
@@ -708,8 +724,17 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 			remote: remoteAllowed ? 'proxy' : 'block'
 		})
 	);
+	// The pictures the whole body draws, the quoted history hidden in a
+	// conversation included. Taken from what is shown, a picture in the
+	// hidden quote counted as a file: a reply quoted it by Content-ID without
+	// sending it, and a forward sent it as a separate attachment as well.
+	const bodyInlineBlobIds = $derived(
+		shownBodyHtml === getBodyHtml()
+			? display.inlineBlobIds
+			: prepareEmailForReading(getBodyHtml(), { emailId: email.id, attachments: email.attachments ?? [], remote: 'block' }).inlineBlobIds
+	);
 	// The cards under the header: every part but the images the body draws.
-	const attachmentList = $derived(attachmentCards(email, display.inlineBlobIds));
+	const attachmentList = $derived(attachmentCards(email, bodyInlineBlobIds));
 
 	// The frame's CSP names this origin (a path-restricted source needs a host).
 	// The browser's own origin once hydrated; the server's view of it before.
@@ -832,7 +857,7 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 	// files it carries, not the pictures its body draws (those are inlineRefs).
 	function attachmentRefs() {
 		return (email.attachments ?? [])
-			.filter((a) => !display.inlineBlobIds.has(a.blobId))
+			.filter((a) => !bodyInlineBlobIds.has(a.blobId))
 			.map((a) => ({
 				blobId: a.blobId,
 				name: a.name ?? 'attachment',
@@ -848,7 +873,7 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 	// references pointing at nothing.
 	function inlineRefs() {
 		return (email.attachments ?? [])
-			.filter((a) => a.cid && display.inlineBlobIds.has(a.blobId))
+			.filter((a) => a.cid && bodyInlineBlobIds.has(a.blobId))
 			.map((a) => ({
 				blobId: a.blobId,
 				name: a.name ?? 'image',
@@ -1020,7 +1045,7 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 				await invalidateAll();
 				onChanged?.(action);
 			} else if (action === 'trash' || action === 'archive' || action === 'spam') {
-				goto('/inbox');
+				await leaveRemoved(sourceMailboxId);
 			} else {
 				await invalidateAll();
 			}
@@ -1105,14 +1130,7 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 					? { label: 'Undo', onClick: () => void restoreFromTrash(id, from) }
 					: undefined
 			});
-			if (onRemoved) {
-				// Reading pane: stay in the list (a folder, or search results)
-				// and just clear the pane.
-				onRemoved();
-				await invalidateAll();
-			} else {
-				await goto(destAfterAction(from));
-			}
+			await leaveRemoved(from);
 		} finally {
 			otpBusy = false;
 		}

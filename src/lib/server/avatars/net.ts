@@ -1,6 +1,7 @@
 import { lookup } from 'node:dns/promises';
+import { lookup as lookupCallback, type LookupAddress, type LookupOptions } from 'node:dns';
 import { isIP } from 'node:net';
-import type { LookupAddress } from 'node:dns';
+import { Agent } from 'undici';
 
 /**
  * Outbound fetch helper hardened for fetching avatars from arbitrary
@@ -14,10 +15,11 @@ import type { LookupAddress } from 'node:dns';
  *   - re-checks the final URL host after redirects,
  *   - is bounded by a timeout and (for `safeFetch`) a hard byte cap.
  *
- * Caveat: this does not pin the socket to the vetted IP, so a determined DNS
- * rebind between our lookup and fetch's own lookup is theoretically possible.
- * For a single-tenant homelab that residual risk is acceptable; the common
- * "point a domain at 127.0.0.1 / 10.x" attack is blocked.
+ * The check before each request gives a refusal its reason; the connection
+ * itself goes through {@link pinnedAgent}, whose own look-up refuses a
+ * private address, so the socket opens to an address that was checked. A
+ * name that answered with a public address for the check and a private one
+ * a moment later (DNS rebinding, TTL 0) used to get the request through.
  */
 
 const DEFAULT_TIMEOUT_MS = 3500;
@@ -41,6 +43,8 @@ function ipIsPrivate(ip: string): boolean {
 		if (a === 172 && b >= 16 && b <= 31) return true;
 		if (a === 192 && b === 168) return true;
 		if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+		if (a === 192 && b === 0 && p[2] === 0) return true; // IETF protocol assignments
+		if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking
 		if (a >= 224) return true; // multicast / reserved
 		return false;
 	}
@@ -48,7 +52,9 @@ function ipIsPrivate(ip: string): boolean {
 		const lc = ip.toLowerCase().replace(/^\[|\]$/g, '');
 		if (lc === '::1' || lc === '::') return true;
 		if (/^fe[89ab]/.test(lc)) return true; // link-local, fe80::/10
-		if (lc.startsWith('fec0')) return true; // deprecated site-local
+		if (/^fe[c-f]/.test(lc)) return true; // deprecated site-local, fec0::/10
+		if (lc.startsWith('ff')) return true; // multicast
+		if (/^100:0*:0*:0*:/.test(lc) || lc.startsWith('100::')) return true; // discard-only
 		if (lc.startsWith('fc') || lc.startsWith('fd')) return true; // unique-local
 		if (lc.startsWith('64:ff9b:')) return true; // NAT64 (may embed a private v4)
 		if (lc.startsWith('2001:db8')) return true; // documentation
@@ -58,6 +64,45 @@ function ipIsPrivate(ip: string): boolean {
 		return false;
 	}
 	return true; // not a parseable IP → treat as unsafe
+}
+
+/** The error the connection's own look-up gives for a private address. */
+const PRIVATE_ADDRESS = 'EPRIVATEADDRESS';
+
+/**
+ * dns.lookup for the connection: every address the name has, refused as a
+ * whole if any is private, as {@link hostFailure} does. What it returns is
+ * what the socket connects to, so nothing is resolved again after it.
+ */
+function vettedLookup(
+	hostname: string,
+	options: LookupOptions,
+	callback: (err: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void
+): void {
+	lookupCallback(hostname, { ...options, all: true }, (err, addresses) => {
+		if (err) return callback(err, '');
+		const list = addresses as LookupAddress[];
+		if (!list.length) return callback(Object.assign(new Error(`No address for ${hostname}`), { code: 'ENOTFOUND' }), '');
+		if (list.some((a) => ipIsPrivate(a.address))) {
+			return callback(Object.assign(new Error(`${hostname} has a private address`), { code: PRIVATE_ADDRESS }), '');
+		}
+		if (options.all) callback(null, list);
+		else callback(null, list[0].address, list[0].family);
+	});
+}
+
+let agent: Agent | null = null;
+/** Made on first use: the dispatcher every fetch here connects through. */
+function pinnedAgent(): Agent {
+	return (agent ??= new Agent({ connect: { lookup: vettedLookup } }));
+}
+
+/** Whether a failed fetch was the connection's look-up refusing a private address. */
+function refusedPrivate(err: unknown): boolean {
+	for (let e = err as { code?: string; cause?: unknown } | undefined, depth = 0; e && depth < 5; e = e.cause as typeof e, depth++) {
+		if (e.code === PRIVATE_ADDRESS) return true;
+	}
+	return false;
 }
 
 /**
@@ -163,15 +208,17 @@ export async function safeFetchResponse(
 				body,
 				signal: controller.signal,
 				redirect: 'manual',
+				// Node's fetch takes undici's dispatcher; the DOM type doesn't know it.
+				...({ dispatcher: pinnedAgent() } as RequestInit),
 				headers: {
 					'User-Agent': BROWSER_UA,
 					...(opts.accept ? { Accept: opts.accept } : {}),
 					...(body !== undefined && opts.contentType ? { 'Content-Type': opts.contentType } : {})
 				}
 			});
-		} catch {
+		} catch (err) {
 			clearTimeout(timer);
-			return fail('unreachable');
+			return fail(refusedPrivate(err) ? 'blocked' : 'unreachable');
 		}
 
 		const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;

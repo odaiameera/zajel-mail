@@ -13,7 +13,7 @@ import { getJevSettings, swapJevSince } from '$lib/server/db/queries/jev-setting
 import { dropNewArrivals, getDecision, listPendingEmailIds, recordFailure } from '$lib/server/db/queries/jev-decisions';
 import type { JudgeContext } from '$lib/server/jev/judge';
 import { planJevStep, type StepContext, type StepResult } from '$lib/server/jev/step';
-import { runBackfill } from '$lib/server/jev/backfill';
+import { BACKFILL_BATCH, runBackfill } from '$lib/server/jev/backfill';
 import { noteFailure, noteRecovered, rateLimitPaused, retryTypesafe, typesafeFailingFor } from '$lib/server/jev/health';
 import { errorFields, logEvent } from '$lib/server/log';
 import { pipelineNeeds } from './needs';
@@ -365,7 +365,20 @@ export async function runPass(accountRowId: string, auth: AuthState, opts: PassO
 			await step?.finish(written);
 		});
 		// 11. Mail that was already in the Inbox when you asked Jev to sort it.
-		if (needs.tabs && !opts.fromStream && stillOn()) await guard(() => runBackfill(stepCtx, write));
+		// Not once this pass's own step was told to back off (it was asking
+		// TypeSafe for up to a hundred more). A batch that fails is charged an
+		// attempt, as the new mail's is: unread for good, its head message
+		// stalled the whole sort with nothing shown as failed.
+		if (needs.tabs && !opts.fromStream && stillOn() && !rateLimitPaused(accountRowId, now.getTime())) {
+			const backlog = listPendingEmailIds(accountRowId, BACKFILL_BATCH, true);
+			try {
+				await runBackfill(stepCtx, write, backlog);
+			} catch (err) {
+				if (err instanceof JMAPAuthError) throw err;
+				stepError ??= err;
+				charge.push(...backlog);
+			}
+		}
 	} else {
 		// Jev isn't asked anything this pass: the rules' changes, the pins'
 		// tabs and the marker go out in one write. If the step can't be

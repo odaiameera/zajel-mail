@@ -90,7 +90,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			if (!result.success) return json({ error: result.error }, { status: 502 });
 			return json({
 				success: true,
-				scheduled: { emailId: result.emailId, sendAt: result.sendAt, undo: !requestedAt }
+				scheduled: { emailId: result.emailId, sendAt: result.sendAt, undo: !requestedAt, inMs: msUntil(result.sendAt) }
 			});
 		} catch (err) {
 			return json({ error: err instanceof Error ? err.message : 'Failed to send' }, { status: 500 });
@@ -125,3 +125,12 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return json({ error: err instanceof Error ? err.message : 'Failed to send' }, { status: 500 });
 	}
 };
+
+/**
+ * How long until a held message goes, by this server's clock: the browser
+ * times its Undo toast from this, not from `sendAt` against its own clock,
+ * which may be off.
+ */
+function msUntil(sendAt: string): number {
+	return Math.max(0, Date.parse(sendAt) - Date.now());
+}

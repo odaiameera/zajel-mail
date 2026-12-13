@@ -128,10 +128,17 @@ export async function judgeEmails(
 	const questions = new Map(emails.map((e) => [e.id, questionsFor(e)]));
 	const asking = emails.filter((e) => Object.keys(questions.get(e.id)!).length > 0);
 	const facts = await gatherFacts(client, accountId, asking, withHistory(ctx));
+	// Once TypeSafe has said "too many" (after its own retries), the rest of
+	// the batch isn't sent: each would be refused the same way, three tries
+	// apiece, in the very pass that was told to back off.
+	let limited: JevError | null = null;
 	return mapPool(emails, CONCURRENCY, async (email): Promise<JudgedEmail> => {
 		const emailQuestions = questions.get(email.id)!;
 		const emailFacts = facts.get(email.id) ?? null;
 		if (!emailFacts) return notAsked(email);
+		if (limited) {
+			return { email, facts: emailFacts, response: null, decision: null, error: limited.message, errorStatus: 429, refused: false };
+		}
 		try {
 			const response = await askJev(buildEmailState(email, emailFacts), emailQuestions);
 			if (!response.mock) addUsage(ctx.accountRowId, response.usage.inputTokens);
@@ -146,6 +153,7 @@ export async function judgeEmails(
 			};
 		} catch (err) {
 			const upstream = err instanceof JevError ? err.upstream : null;
+			if (err instanceof JevError && err.status === 429) limited ??= err;
 			return {
 				email,
 				facts: emailFacts,

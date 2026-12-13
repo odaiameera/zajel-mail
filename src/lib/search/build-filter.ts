@@ -1,4 +1,4 @@
-import type { Token } from './parse';
+import { realDay, type Token } from './parse';
 import { categoryCondition, isInboxCategory } from '$lib/types/categories';
 
 export interface FilterContext {
@@ -56,6 +56,7 @@ function tokenToFilter(token: Token, ctx: FilterContext): JmapFilter | null {
 			if (field === 'from' || field === 'to' || field === 'cc' || field === 'subject' || field === 'body') {
 				return { [field]: value };
 			}
+			if ((field === 'before' || field === 'after') && !realDay(value)) return MATCHES_NOTHING;
 			if (field === 'before') return { before: dayEndIso(value) };
 			if (field === 'after') return { after: dayStartIso(value) };
 			if (field === 'in') {

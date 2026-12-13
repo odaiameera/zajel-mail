@@ -720,3 +720,64 @@ describe('EmailDetail filing', () => {
 		expect(labelCalls()).toHaveLength(1);
 	});
 });
+
+describe('the toolbar in the reading pane', () => {
+	it('closes the pane and refreshes the list in place after Trash or Archive, instead of going to the Inbox', async () => {
+		const nav = await import('$app/navigation');
+		for (const title of ['Trash', 'Archive']) {
+			vi.mocked(nav.goto).mockClear();
+			vi.mocked(nav.invalidateAll).mockClear();
+			const onRemoved = vi.fn();
+			render(EmailDetail, { props: { email: email(), compact: true, onRemoved } });
+			await fireEvent.click(screen.getByTitle(title));
+			await waitFor(() => expect(onRemoved).toHaveBeenCalledOnce());
+			expect(nav.invalidateAll).toHaveBeenCalled();
+			expect(nav.goto).not.toHaveBeenCalled();
+			cleanup();
+		}
+	});
+
+	it('goes back to where the message was filed on its own page', async () => {
+		const nav = await import('$app/navigation');
+		vi.mocked(nav.goto).mockClear();
+		render(EmailDetail, { props: { email: email() } });
+		await fireEvent.click(screen.getByTitle('Archive'));
+		await waitFor(() => expect(nav.goto).toHaveBeenCalled());
+	});
+});
+
+describe('pictures in the quoted history of a message in a conversation', () => {
+	function quoting(): Email {
+		return {
+			...email(),
+			attachments: [
+				{ partId: '2', blobId: 'B-sig', name: 'sig.png', type: 'image/png', size: 10, cid: 'sig@x', disposition: 'inline' },
+				{ partId: '3', blobId: 'B-chart', name: 'chart.png', type: 'image/png', size: 10, cid: 'chart@x', disposition: 'inline' }
+			],
+			bodyValues: {
+				'1': {
+					value:
+						'<div>Thanks! <img src="cid:sig@x"></div>' +
+						'<div class="gmail_quote"><div>On Monday someone wrote:</div><blockquote class="gmail_quote">Here is the chart <img src="cid:chart@x"></blockquote></div>'
+				}
+			}
+		} as unknown as Email;
+	}
+
+	it('go with a reply and a forward as inline parts, not as files or not at all', async () => {
+		const { composer, closeCompose } = await import('$lib/stores/compose');
+		const { get } = await import('svelte/store');
+		render(EmailDetail, { props: { email: quoting(), embedded: true } });
+
+		await fireEvent.click(screen.getByTitle('Reply'));
+		const reply = get(composer);
+		expect((reply.inlineParts ?? []).map((p) => p.blobId).sort()).toEqual(['B-chart', 'B-sig']);
+		closeCompose();
+
+		await fireEvent.click(screen.getByTitle('Forward'));
+		const forward = get(composer);
+		expect((forward.inlineParts ?? []).map((p) => p.blobId).sort()).toEqual(['B-chart', 'B-sig']);
+		expect((forward.attachments ?? []).map((a) => a.blobId)).toEqual([]);
+		closeCompose();
+	});
+});
