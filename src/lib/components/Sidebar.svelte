@@ -17,7 +17,7 @@
 	import type { MailboxMetaMap } from '$lib/types/mailbox-meta';
 	import { showToast } from '$lib/stores/toast';
 	import { isScheduledMailbox } from '$lib/jmap/mailbox';
-	import { canDropOn, mailboxKind } from '$lib/mailboxes';
+	import { canDropOn, mailboxKind, shownName } from '$lib/mailboxes';
 	import {
 		buildFolderTree,
 		canDropMailbox,
@@ -314,7 +314,7 @@
 			{#each systemFolders as mailbox (mailbox.id)}
 				<a
 					href={getMailboxHref(mailbox)}
-					title={mailbox.name}
+					title={shownName(mailbox)}
 					class="flex items-center justify-center py-2 rounded-lg transition-colors
 						{isMailboxActive(mailbox)
 							? 'bg-accent/10 text-accent-fg'
@@ -386,7 +386,7 @@
 								: 'text-text/85 hover:bg-surface-hover hover:text-text'}"
 				>
 					<span class="w-4 h-4 shrink-0 flex items-center justify-center text-current"><Icon name={mailboxIconName(pseudoRole(mailbox))} /></span>
-					<span class="flex-1 truncate">{mailbox.name}</span>
+					<span class="flex-1 truncate">{shownName(mailbox)}</span>
 					{#if mailbox.unreadEmails > 0}
 						<span class="text-xs font-medium bg-accent/15 text-accent-fg px-1.5 py-0.5 rounded-full">{mailbox.unreadEmails}</span>
 					{/if}

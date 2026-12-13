@@ -8,8 +8,8 @@ const mailboxes = [
 	{ id: 'RCPT', name: 'Receipts', role: null, parentId: null },
 	{ id: 'LBLS', name: 'Labels', role: null, parentId: null },
 	{ id: 'WORK', name: 'Work', role: null, parentId: 'LBLS' },
-	{ id: 'RML', name: 'Remind Me Later', role: null, parentId: null },
-	{ id: 'SCH', name: 'Scheduled', role: null, parentId: null }
+	{ id: 'RML', name: 'Zajel Remind Me Later', role: null, parentId: null },
+	{ id: 'SCH', name: 'Zajel Scheduled', role: null, parentId: null }
 ];
 
 const from = (value = 'shop.example', over: Record<string, unknown> = {}) => ({

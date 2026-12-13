@@ -12,6 +12,7 @@ import {
 	mailboxKind,
 	nextMailboxIds,
 	sameMailboxIds,
+	shownName,
 	type FilingOp
 } from '$lib/mailboxes';
 import { scheduleReminder } from '$lib/server/db/queries/reminders';
@@ -122,7 +123,7 @@ function refusal(target: Mailbox | undefined, mailboxes: Mailbox[]): string | nu
 		case 'label':
 			return `“${target.name}” is a label, not a folder.`;
 		default:
-			return `Mail can’t be moved into “${target.name}”.`;
+			return `Mail can’t be moved into “${shownName(target)}”.`;
 	}
 }
 

@@ -177,7 +177,10 @@ async function detachAll(
 			let next = nextMailboxIds(cur, op(fallbackId), []);
 			if (next === null) {
 				fallbackId = await fallback();
-				next = nextMailboxIds(cur, op(fallbackId || null), []);
+				// No Archive to put a label-only message in (the server refused
+				// to make one): say so, rather than leave it behind unnoticed.
+				if (!fallbackId) throw new Error('Could not make an Archive folder for the messages only in this label');
+				next = nextMailboxIds(cur, op(fallbackId), []);
 			}
 			if (next && !sameMailboxIds(next, cur)) update[emailId] = { mailboxIds: next };
 		}

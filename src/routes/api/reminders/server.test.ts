@@ -16,7 +16,7 @@ const MAILBOXES = [
 	{ id: 'TR', name: 'Trash', role: 'trash', parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 },
 	{ id: 'LBLS', name: 'Labels', role: null, parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 },
 	{ id: 'WORK', name: 'Work', role: null, parentId: 'LBLS', sortOrder: 0, totalEmails: 0, unreadEmails: 0 },
-	{ id: 'RML', name: 'Remind Me Later', role: null, parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 }
+	{ id: 'RML', name: 'Zajel Remind Me Later', role: null, parentId: null, sortOrder: 0, totalEmails: 0, unreadEmails: 0 }
 ];
 
 vi.mock('$lib/jmap/auth', () => ({
@@ -46,7 +46,7 @@ vi.mock('$lib/jmap/auth', () => ({
 vi.mock('$lib/jmap/mailbox', () => ({
 	getMailboxes: async () => MAILBOXES,
 	ensureRemindMeLaterMailbox: async () => 'RML',
-	REMIND_ME_LATER_NAME: 'Remind Me Later'
+	REMIND_ME_LATER_NAME: 'Zajel Remind Me Later'
 }));
 vi.mock('$lib/server/user', () => ({ userEmailFromAuth: () => 'me@example.test' }));
 vi.mock('$lib/server/db/queries/reminders', () => ({

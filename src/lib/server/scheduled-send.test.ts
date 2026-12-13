@@ -73,7 +73,7 @@ const FOLDERS = [
 	{ id: 'IN', name: 'Inbox', role: 'inbox', parentId: null },
 	{ id: 'SENT', name: 'Sent', role: 'sent', parentId: null },
 	{ id: 'DRAFTS', name: 'Drafts', role: 'drafts', parentId: null },
-	{ id: 'SCHED', name: 'Scheduled', role: null, parentId: null }
+	{ id: 'SCHED', name: 'Zajel Scheduled', role: null, parentId: null }
 ];
 
 const row = (attempts = 1): Row => ({

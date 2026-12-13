@@ -75,9 +75,9 @@ vi.mock('$lib/jmap/auth', () => ({
 vi.mock('$lib/jmap/mailbox', () => ({
 	getMailboxes: async () => state.boxes.map((b) => ({ ...b })),
 	ensureArchiveMailbox: async () => 'AR',
-	REMIND_ME_LATER_NAME: 'Remind Me Later',
+	REMIND_ME_LATER_NAME: 'Zajel Remind Me Later',
 	isScheduledMailbox: (m: { role: string | null; parentId: string | null; name: string }) =>
-		m.role === 'scheduled' || (m.role === null && m.parentId === null && m.name === 'Scheduled')
+		m.role === 'scheduled' || (m.role === null && m.parentId === null && m.name === 'Zajel Scheduled')
 }));
 
 import { POST } from './+server';
@@ -107,8 +107,8 @@ beforeEach(() => {
 	rules.deleteRulesForMailbox.mockReturnValue({ deleted: 0, kept: 0 });
 	state.boxes = [
 		box('IN', 'Inbox', { role: 'inbox' }),
-		box('RML', 'Remind Me Later'),
-		box('SCH', 'Scheduled'),
+		box('RML', 'Zajel Remind Me Later'),
+		box('SCH', 'Zajel Scheduled'),
 		box('LBLS', 'Labels'),
 		box('WORK', 'Work', { parentId: 'LBLS' }),
 		box('HOME', 'Home', { parentId: 'LBLS' }),
