@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
 	import { onDestroy, untrack } from 'svelte';
-	import { expoOut } from 'svelte/easing';
 	import { cornerWindow } from '$lib/transitions';
+	import { DURATION, EASE } from '$lib/motion';
 	import { MailEditor, NO_FORMAT, type FormatFlags } from '$lib/editor/mail-editor';
 	import {
 		applySignature,
@@ -932,8 +932,8 @@
 	<div
 		bind:this={shellEl}
 		class="composer-shell bg-bg border border-border shadow-[0_16px_48px_rgba(0,0,0,0.5)] flex flex-col z-50"
-		in:cornerWindow={{ duration: 200, easing: expoOut }}
-		out:cornerWindow={{ duration: 140, easing: expoOut }}
+		in:cornerWindow={{ duration: DURATION.drawer, easing: EASE.enter }}
+		out:cornerWindow={{ duration: DURATION.control, easing: EASE.exit }}
 		class:composer--integrated={$composer.mode === 'integrated'}
 		class:composer--popup={$composer.mode === 'popup'}
 		class:composer--fullscreen={$composer.mode === 'fullscreen'}

@@ -95,6 +95,10 @@ html:has(.app-shell) {
 }
 
 @theme {
+	/* Motion (review §20): what transition-colors and friends use. */
+	--default-transition-duration: 120ms;
+	--default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+
 	/*
 	 * Palette: the Zajel dark palette (redesign Phase 01, review §2). Each
 	 * line names the design role it carries, so the design spec and this
@@ -518,6 +522,37 @@ html[data-text-size='large'] {
 }
 
 /*
+ * Timings and curves (review §20), one set for the app; $lib/motion has the
+ * same for what Svelte animates. How long a notice stays up is separate.
+ */
+:root {
+	--ease-standard: cubic-bezier(0.2, 0, 0, 1);
+	--ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-exit: cubic-bezier(0.4, 0, 1, 1);
+	--duration-row: 100ms;
+	--duration-control: 120ms;
+	--duration-menu: 150ms;
+	--duration-panel: 180ms;
+	--duration-toast: 200ms;
+	--duration-drawer: 220ms;
+	--duration-assistant: 240ms;
+}
+
+/* A menu opening: a short fade and settle. Reduced keeps only the fade. */
+@keyframes menu-in {
+	from { opacity: 0; transform: translateY(-2px) scale(0.98); }
+}
+.menu-enter {
+	animation: menu-in var(--duration-menu) var(--ease-enter) both;
+}
+html[data-motion='reduced'] .menu-enter {
+	animation-name: menu-fade;
+}
+@keyframes menu-fade {
+	from { opacity: 0; }
+}
+
+/*
  * Motion. Reduced keeps colour fades and drops what travels or scales; Off
  * keeps nothing. The system asking for less motion limits Full to Reduced
  * (see applyLook).
@@ -663,7 +698,7 @@ select:not([multiple]):not([size]) {
 		white-space: nowrap;
 		cursor: pointer;
 		user-select: none;
-		transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+		transition: background-color var(--duration-control) var(--ease-standard), border-color var(--duration-control) var(--ease-standard), color var(--duration-control) var(--ease-standard);
 	}
 	.btn:disabled {
 		cursor: not-allowed;
@@ -881,6 +916,7 @@ select:not([multiple]):not([size]) {
 	--row-divider-inset: 3.75rem;
 	background-color: var(--row-bg);
 	padding-block: 0.4375rem;
+	transition: background-color var(--duration-row) var(--ease-standard);
 }
 .email-row:hover {
 	--row-bg: var(--color-surface-hover);

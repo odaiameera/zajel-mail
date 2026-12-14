@@ -1,0 +1,122 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T06:12:52.952Z",
+  "engine": "Chrome/159.0.8154.59",
+  "afterFilterOpen": {
+    "menus": [
+      "Filter messages"
+    ],
+    "inAx": true
+  },
+  "afterEscape": {
+    "menus": [],
+    "focus": "Filter messages",
+    "inAx": false
+  },
+  "afterChevron": {
+    "menus": [
+      "Create"
+    ],
+    "focus": "New message"
+  },
+  "afterSecondEscape": {
+    "menus": [],
+    "focus": "More things to create"
+  },
+  "outsideClick": {
+    "menus": [],
+    "focus": "Search mail"
+  },
+  "keyboard": {
+    "reached": true,
+    "first": "All",
+    "second": "Unread",
+    "back": "Filter messages",
+    "menus": []
+  },
+  "undoTarget": "/email/e03",
+  "afterArchive": {
+    "toasts": [
+      "Archived Undo"
+    ],
+    "stillListed": false
+  },
+  "afterUndo": {
+    "toasts": [
+      "Back in Inbox"
+    ],
+    "backInList": true
+  },
+  "helpOpen": true,
+  "helpFiltered": [
+    "Work week",
+    "Week view"
+  ],
+  "helpClosed": true,
+  "questionMarkWhileTyping": {
+    "value": "?",
+    "help": false
+  },
+  "commands": [
+    "New message",
+    "Go to Inbox",
+    "Go to Starred",
+    "Go to Drafts",
+    "Go to Sent",
+    "Go to Archive",
+    "Go to Calendar",
+    "Go to Contacts",
+    "Open Settings",
+    "Keyboard shortcuts"
+  ],
+  "filteredEmpty": {
+    "title": "No unread messages here",
+    "clear": true
+  },
+  "draftsEmpty": "No unfinished messages",
+  "errorPage": {
+    "kind": "not-found",
+    "shell": true,
+    "text": "This page isn’t here It may have been moved or deleted. Go to Inbox"
+  },
+  "motionFull": {
+    "row": "0.1s cubic-bezier(0.2, 0, 0, 1)",
+    "button": null,
+    "tokens": [
+      "150ms",
+      "200ms",
+      "240ms",
+      "cubic-bezier(0.16, 1, 0.3, 1)"
+    ]
+  },
+  "menuAnimation": "menu-in 0.15s",
+  "menuAnimationReduced": "menu-fade 1e-05s",
+  "rowOff": "none 0s",
+  "identity": {
+    "wordmark": "zajel.",
+    "rail": true,
+    "roundedWorkspace": "20px",
+    "accent": "#2563c7",
+    "customFolders": [
+      "Clients",
+      "Travel",
+      "Receipts"
+    ],
+    "assistant": true,
+    "separators": 2,
+    "panes": {
+      "list": true,
+      "reading": true
+    }
+  },
+  "freshCleared": [
+    "pane_sidebar_width",
+    "pane_list_width"
+  ],
+  "fresh": {
+    "url": "/inbox",
+    "theme": "",
+    "signedIn": true
+  },
+  "zoomOverflow": false
+}

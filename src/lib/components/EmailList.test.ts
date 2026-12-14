@@ -437,3 +437,62 @@ describe('EmailList dates', () => {
 		]);
 	});
 });
+
+describe('EmailList Undo after a bulk move', () => {
+	it('offers Undo after archiving from a folder, and puts the messages back there', async () => {
+		const { toasts } = await import('$lib/stores/toast');
+		const { get } = await import('svelte/store');
+		toasts.set([]);
+		fetchMock.mockImplementation(async (input: RequestInfo | URL) =>
+			String(input) === '/api/email/bulk' ? new Response(JSON.stringify({ success: true, failed: [] }), { status: 200 }) : new Response('{}', { status: 200 })
+		);
+		renderList({ emails: [email('a1', 'Dana', 'A'), email('a2', 'Omar', 'A')], title: 'Projects', mailboxId: 'A' });
+		await fireEvent.click(screen.getByLabelText('Select email from Dana'));
+		await fireEvent.click(screen.getByLabelText('Select email from Omar'));
+		await fireEvent.click(bulkBar().getByTitle('Archive'));
+		await waitFor(() => expect(get(toasts).map((t) => t.message)).toEqual(['2 messages archived']));
+		get(toasts)[0].action!.onClick();
+		await waitFor(() => expect(bulkBodies()).toHaveLength(2));
+		expect(bulkBodies()[1]).toEqual({ ids: ['a1', 'a2'], action: 'moveTo', targetMailboxId: 'A' });
+		fetchMock.mockImplementation(async () => new Response('{}', { status: 200 }));
+	});
+
+	it('offers no Undo when deleting for good from Trash', async () => {
+		const { toasts } = await import('$lib/stores/toast');
+		const { get } = await import('svelte/store');
+		toasts.set([]);
+		const confirmSpy = vi.fn(() => true);
+		vi.stubGlobal('confirm', confirmSpy);
+		renderList({ emails: [email('t1', 'Omar', 'TR')], title: 'Trash', mailboxId: 'TR' });
+		await fireEvent.click(screen.getByLabelText('Select email from Omar'));
+		await fireEvent.click(bulkBar().getByTitle('Trash'));
+		await waitFor(() => expect(bulkBodies()).toHaveLength(1));
+		await new Promise((r) => setTimeout(r, 10));
+		expect(get(toasts).some((t) => t.action?.label === 'Undo')).toBe(false);
+	});
+});
+
+describe('EmailList empty states', () => {
+	afterEach(() => {
+		mocks.page.url = new URL('http://localhost/folder/A');
+	});
+
+	it('says a quick filter hides messages and offers to clear it, rather than calling the folder empty', async () => {
+		const { goto } = await import('$app/navigation');
+		mocks.page.url = new URL('http://localhost/folder/A?filter=unread');
+		renderList({ emails: [], title: 'Projects', mailboxId: 'A' });
+		expect(document.querySelector('[data-empty-title]')?.textContent).toBe('No unread messages here');
+		await fireEvent.click(screen.getByRole('button', { name: 'Show all messages' }));
+		expect(goto).toHaveBeenCalledWith('/folder/A', { keepFocus: true, noScroll: true });
+	});
+
+	it('uses the account’s own name for its deleted-items folder', () => {
+		renderList({ emails: [], title: 'Trash', mailboxId: 'TR' });
+		expect(document.querySelector('[data-empty-title]')?.textContent).toBe('Trash is empty');
+	});
+
+	it('says Star messages to find them here for Starred', () => {
+		renderList({ emails: [], title: 'Starred', mailboxId: '' });
+		expect(document.querySelector('[data-empty-title]')?.textContent).toBe('Star messages to find them here');
+	});
+});

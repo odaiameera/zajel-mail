@@ -10,6 +10,8 @@
 	import type { OpenThread } from '$lib/jmap/threads';
 	import MailboxPicker from './MailboxPicker.svelte';
 	import ListFilterBar from './ListFilterBar.svelte';
+	import { doneText, offerUndo, undoOrigin, type UndoableAction } from '$lib/undo/mail-undo';
+	import { LIST_FILTERS, parseListFilter } from '$lib/email-filters';
 	import InboxTabs from './InboxTabs.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
 	import { moveToCategory } from '$lib/categories/api';
@@ -289,7 +291,8 @@
 		showMovePicker = false;
 		bulkLoading = 'moveTo';
 		try {
-			await sendBulk({ ids: reach('moveTo', [...selectedIds]), action: 'moveTo', targetMailboxId });
+			const payload = { ids: reach('moveTo', [...selectedIds]), action: 'moveTo', targetMailboxId };
+			undoAfterBulk(payload, await sendBulk(payload));
 			selectedIds = new Set();
 			await invalidateAll();
 		} finally {
@@ -314,7 +317,7 @@
 	 * messages it couldn't change (`failed`); say how many, in the usual
 	 * notice. The caller refreshes the list either way.
 	 */
-	async function sendBulk(payload: { ids: string[]; action: string; [key: string]: unknown }): Promise<void> {
+	async function sendBulk(payload: { ids: string[]; action: string; [key: string]: unknown }): Promise<string[] | null> {
 		const res = await fetch('/api/email/bulk', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -322,15 +325,42 @@
 		}).catch(() => null);
 		if (!res) {
 			showToast({ message: 'Network error' });
-			return;
+			return null;
 		}
 		const data = (await res.json().catch(() => ({}))) as { failed?: unknown; error?: string };
-		const failed = Array.isArray(data.failed) ? data.failed.length : 0;
+		const failedIds = Array.isArray(data.failed) ? (data.failed as string[]) : [];
+		const failed = failedIds.length;
 		if (failed > 0) {
 			showToast({ message: `${failed} message${failed === 1 ? '' : 's'} couldn’t be ${failedVerb(payload)}` });
 		} else if (!res.ok) {
 			showToast({ message: data.error ?? 'That didn’t work. Try again.' });
+			return null;
 		}
+		return failedIds;
+	}
+
+	/**
+	 * After a bulk Archive, Trash or Move: Undo for the messages that moved,
+	 * when the list is a folder they were all in (see undoOrigin).
+	 */
+	function undoAfterBulk(payload: { ids: string[]; action: string; [key: string]: unknown }, failed: string[] | null) {
+		if (failed === null || failed.length > 0) return;
+		const filedIn = payload.ids.map((id) => emails.find((e) => e.id === id)?.mailboxIds ?? {});
+		const origin = undoOrigin({
+			action: payload.action,
+			permanent: payload.permanent === true,
+			targetMailboxId: payload.targetMailboxId as string | undefined,
+			sourceMailboxId: mailboxId,
+			mailboxes,
+			filedIn
+		});
+		if (!origin) return;
+		const plan = { ids: payload.ids, action: payload.action as UndoableAction, origin };
+		offerUndo(plan, {
+			message: doneText(plan, mailboxes.find((m) => m.id === payload.targetMailboxId)?.name),
+			originName: mailboxes.find((m) => m.id === origin)?.name ?? 'the folder',
+			refresh: invalidateAll
+		});
 	}
 
 	function startDrag(e: PointerEvent) {
@@ -342,24 +372,40 @@
 
 	const allSelected = $derived(emails.length > 0 && selectedIds.size === emails.length);
 
-	// What an empty list says, per place: a title, no explaining.
+	// A quick filter (Unread, Starred, Has attachment) that hides messages:
+	// the list says so and offers to clear it, never that the folder is empty.
+	const activeFilter = $derived(LIST_FILTERS.find((f) => f.key === parseListFilter(page.url.searchParams.get('filter')) && f.key !== 'all') ?? null);
+	function clearFilter() {
+		const url = new URL(page.url);
+		url.searchParams.delete('filter');
+		url.searchParams.delete('page');
+		goto(url.pathname + url.search, { keepFocus: true, noScroll: true });
+	}
+
+	// What an empty list says, per place: a title, no explaining. The
+	// account's own folder name where it has one (Deleted Items, say).
 	const emptyTitle = $derived.by<string>(() => {
+		if (activeFilter) {
+			const what = { unread: 'unread messages', flagged: 'starred messages', attachments: 'messages with attachments' }[activeFilter.key as string] ?? 'messages';
+			return `No ${what} here`;
+		}
 		if (inboxTabs) {
 			const label = INBOX_CATEGORIES.find((c) => c.key === inboxTabs.active)?.label;
-			return inboxTabs.active === 'important' ? "You're all caught up" : `Nothing in ${label}`;
+			return inboxTabs.active === 'important' ? 'You’re all caught up' : `Nothing in ${label}`;
 		}
-		if (title === 'Starred') return 'No starred messages';
-		if (title === 'Search results') return 'No matches';
+		if (title === 'Starred') return 'Star messages to find them here';
+		if (title === 'Search results') return 'No messages match your search';
+		const listMailbox = mailboxes.find((m) => m.id === mailboxId);
 		switch (listRole) {
-			case 'drafts': return 'No drafts';
+			case 'inbox': return 'You’re all caught up';
+			case 'drafts': return 'No unfinished messages';
 			case 'sent': return 'Nothing sent yet';
 			case 'junk': return 'No junk mail';
-			case 'trash': return 'Trash is empty';
+			case 'trash': return `${listMailbox?.name || 'Deleted Items'} is empty`;
 			case 'archive': return 'Nothing archived';
 		}
-		const listMailbox = mailboxes.find((m) => m.id === mailboxId);
 		if (listMailbox && isRemindMeLaterMailbox(listMailbox)) return 'Nothing snoozed';
-		if (listIsScheduled) return 'Nothing scheduled';
+		if (listIsScheduled) return 'No scheduled messages';
 		return 'This folder is empty';
 	});
 
@@ -385,12 +431,13 @@
 				selectedIds = new Set();
 				return;
 			}
-			await sendBulk({
+			const payload = {
 				ids,
 				action,
 				// Delete for good only in the Trash list itself.
 				...(action === 'trash' && listIsTrash ? { permanent: true } : {})
-			});
+			};
+			undoAfterBulk(payload, await sendBulk(payload));
 			selectedIds = new Set();
 			await invalidateAll();
 		} finally { bulkLoading = ''; }
@@ -703,7 +750,10 @@
 							<div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-surface-hover grid place-items-center text-text-tertiary">
 								<Icon name="inbox" size={20} />
 							</div>
-							<p class="text-sm font-medium text-text">{emptyTitle}</p>
+							<p class="text-sm font-medium text-text" data-empty-title>{emptyTitle}</p>
+							{#if activeFilter}
+								<button type="button" onclick={clearFilter} class="btn btn-secondary btn-sm mt-3">Show all messages</button>
+							{/if}
 						</div>
 					</div>
 				{:else}

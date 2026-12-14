@@ -5,6 +5,10 @@
 	import { getRecentSearches, rememberSearch, clearRecentSearches } from '$lib/utils/recent-searches';
 	import type { Mailbox } from '$lib/jmap/types';
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import type { IconName } from '$lib/icons';
+	import { startCreate } from '$lib/create-actions';
+	import { isTyping, shortcutHelpOpen } from '$lib/shortcuts';
 
 	let {
 		value = $bindable(''),
@@ -42,12 +46,9 @@
 	 * as the user isn't already typing into a field.
 	 */
 	function handleGlobalKeydown(e: KeyboardEvent) {
-		const target = e.target as HTMLElement | null;
-		const typing =
-			!!target &&
-			(target.tagName === 'INPUT' ||
-				target.tagName === 'TEXTAREA' ||
-				target.isContentEditable);
+		// In a field, an editor, or mid-composition (Arabic and other input
+		// methods): / is typing, not a shortcut.
+		const typing = isTyping(e);
 
 		if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
 			e.preventDefault();
@@ -77,6 +78,44 @@
 	]);
 
 	const tokens = $derived(parseSearch(value));
+
+	/**
+	 * Commands, the other half of ⌘K (review §22): go to a place, write a
+	 * message, open Settings or the shortcuts. All of them while the field is
+	 * empty; those whose name matches while typing.
+	 */
+	type Command = { id: string; label: string; icon: IconName; run: () => void };
+	const roleHref = (role: string) => {
+		const id = mailboxes.find((m) => m.role === role)?.id;
+		return id ? `/folder/${id}` : null;
+	};
+	const commands = $derived.by<Command[]>(() => {
+		const go = (id: string, label: string, icon: IconName, href: string | null): Command[] =>
+			href ? [{ id, label, icon, run: () => void goto(href) }] : [];
+		return [
+			{ id: 'compose', label: 'New message', icon: 'compose', run: () => void startCreate('message') },
+			...go('inbox', 'Go to Inbox', 'inbox', '/inbox'),
+			...go('starred', 'Go to Starred', 'star', '/flagged'),
+			...go('drafts', 'Go to Drafts', 'drafts', roleHref('drafts')),
+			...go('sent', 'Go to Sent', 'sent', roleHref('sent')),
+			...go('archive', 'Go to Archive', 'archive', roleHref('archive')),
+			...go('calendar', 'Go to Calendar', 'calendar', '/calendar'),
+			...go('contacts', 'Go to Contacts', 'contacts', '/contacts'),
+			...go('settings', 'Open Settings', 'settings', '/settings'),
+			{ id: 'shortcuts', label: 'Keyboard shortcuts', icon: 'help', run: () => shortcutHelpOpen.set(true) }
+		];
+	});
+	const matchingCommands = $derived.by(() => {
+		const q = value.trim().toLowerCase();
+		if (!q) return commands;
+		if (q.length < 2 || /:/.test(q)) return [];
+		return commands.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 4);
+	});
+	function runCommand(c: Command) {
+		value = '';
+		inputEl?.blur();
+		c.run();
+	}
 
 	// Folders named like the last plain word being typed (two letters or more).
 	const lastWord = $derived(tokens.at(-1)?.kind === 'text' ? (tokens.at(-1)?.raw ?? '').toLowerCase() : '');
@@ -342,6 +381,25 @@
 						{/each}
 					</div>
 				{/if}
+			{/if}
+			{#if matchingCommands.length > 0}
+				<!-- Commands: places to go and things to do, without leaving the keyboard. -->
+				<div class="mt-2 pt-2 border-t border-border" data-commands>
+					<p class="px-1 pb-1 text-2xs text-text-tertiary">{value.trim() ? 'Commands' : 'Go to'}</p>
+					<div class="grid grid-cols-2 gap-0.5">
+						{#each matchingCommands as c (c.id)}
+							<button
+								type="button"
+								onmousedown={(e) => { e.preventDefault(); runCommand(c); }}
+								onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); runCommand(c); } }}
+								class="flex items-center gap-2 px-2 py-1.5 rounded-md text-left text-sm text-text-secondary hover:bg-surface-hover hover:text-text cursor-pointer"
+							>
+								<Icon name={c.icon} size={14} class="text-text-tertiary" />
+								<span class="truncate">{c.label}</span>
+							</button>
+						{/each}
+					</div>
+				</div>
 			{/if}
 			{#if value.trim().length === 0}
 				<!-- What can be typed: the operators search already understands. -->

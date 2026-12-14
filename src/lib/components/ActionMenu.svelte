@@ -146,7 +146,7 @@
 	aria-label={label}
 	tabindex="-1"
 	onkeydown={onKeydown}
-	class="fixed z-[60] min-w-[200px] bg-surface-raised border border-border rounded-[var(--radius-menu)] shadow-[var(--shadow-floating)] p-1"
+	class="menu-enter fixed z-[60] min-w-[200px] bg-surface-raised border border-border rounded-[var(--radius-menu)] shadow-[var(--shadow-floating)] p-1"
 	style="top: {top}px; left: {left}px; visibility: {positioned ? 'visible' : 'hidden'};"
 >
 	{#each items as item (item.label)}

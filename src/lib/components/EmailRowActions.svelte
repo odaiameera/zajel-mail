@@ -2,6 +2,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { showToast } from '$lib/stores/toast';
+	import { doneText, offerUndo, undoOrigin, type UndoableAction } from '$lib/undo/mail-undo';
 	import RemindMeLaterPicker from './RemindMeLaterPicker.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
 	import MailboxPicker from './MailboxPicker.svelte';
@@ -139,6 +140,28 @@
 			if (!res.ok) {
 				const data = await res.json().catch(() => ({}));
 				showToast({ message: data.error ?? 'That didn’t work. Try again.' });
+			} else {
+				// Archive, Trash and Move say so, with Undo, where the folder
+				// they came from is known for certain.
+				const data = (await res.json().catch(() => ({}))) as { failed?: unknown };
+				const failed = Array.isArray(data.failed) ? (data.failed as string[]) : [];
+				const done = ids.filter((id) => !failed.includes(id));
+				const origin = undoOrigin({
+					action,
+					permanent: extra.permanent === true,
+					targetMailboxId: params.targetMailboxId as string | undefined,
+					sourceMailboxId,
+					mailboxes,
+					filedIn: [mailboxIds]
+				});
+				if (origin && done.length > 0) {
+					const plan = { ids: done, action: action as UndoableAction, origin };
+					offerUndo(plan, {
+						message: doneText(plan, mailboxes.find((m) => m.id === params.targetMailboxId)?.name),
+						originName: mailboxes.find((m) => m.id === origin)?.name ?? 'the folder',
+						refresh: invalidateAll
+					});
+				}
 			}
 			await invalidateAll();
 		} catch {

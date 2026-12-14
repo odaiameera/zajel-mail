@@ -1,8 +1,7 @@
-import { redirect } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { createClient } from '$lib/jmap/auth';
 import { loadListPage } from '$lib/server/conversations';
-import type { ThreadSummary } from '$lib/threads';
 import { mailboxDisplayName } from '$lib/utils/mailbox-display';
 import { userEmailFromAuth } from '$lib/server/user';
 import { getDefaultSort } from '$lib/server/db/queries/app-prefs';
@@ -21,23 +20,9 @@ export const load: PageServerLoad = async ({ locals, url, params, parent }) => {
 	const { mailboxes, labels } = await parent();
 
 	const mailbox = mailboxes.find((m) => m.id === params.id);
-	if (!mailbox) {
-		return {
-			emails: [],
-			total: 0,
-			mailboxName: 'Unknown',
-			mailboxId: params.id,
-			unreadCount: 0,
-			page: 1,
-			pageSize: 50,
-			totalPages: 1,
-			remindedIds: [],
-			reminders: [],
-			scheduled: [],
-			threads: null as Record<string, ThreadSummary> | null,
-			filter: parseListFilter(url.searchParams.get('filter'))
-		};
-	}
+	// A folder that isn't there (deleted, or a stale link) is said to be
+	// missing, never shown as an empty folder.
+	if (!mailbox) error(404, 'This folder doesn’t exist. It may have been deleted.');
 
 	const userEmail = userEmailFromAuth(locals.auth);
 	const { page, pageSize } = pageParams(url, locals.user?.id ?? '');

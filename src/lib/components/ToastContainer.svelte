@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
 	import { toasts, dismissToast, type Toast, type ToastAction } from '$lib/stores/toast';
-	import { fly } from 'svelte/transition';
+	import { toastIn } from '$lib/motion';
 
 	function actionsOf(toast: Toast): ToastAction[] {
 		return [...(toast.action ? [toast.action] : []), ...(toast.extraActions ?? [])];
@@ -20,8 +20,8 @@
 			role="status"
 			aria-live="polite"
 			class="pointer-events-auto bg-surface border border-border rounded-lg shadow-lg px-4 py-3 flex items-center gap-3"
-			in:fly={{ y: 12, duration: 180 }}
-			out:fly={{ y: 12, duration: 120 }}
+			in:toastIn
+			out:toastIn={{ leaving: true }}
 		>
 			<span class="text-sm text-text flex-1 min-w-0">{toast.message}</span>
 			{#each actionsOf(toast) as action (action.label)}

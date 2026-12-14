@@ -14,10 +14,13 @@ export function cornerWindow(
 ) {
 	const existing = getComputedStyle(node).transform;
 	const base = existing === 'none' ? '' : existing;
+	const off = typeof document !== 'undefined' && document.documentElement.dataset.motion === 'off';
+	// Reduced motion: a fade, no growing. Off: no animation at all.
+	const scale = prefersReducedMotion() ? 1 : null;
 	return {
-		duration,
+		duration: off ? 0 : duration,
 		easing,
-		css: (t: number) => `opacity: ${t}; transform: ${base} scale(${start + (1 - start) * t});`
+		css: (t: number) => `opacity: ${t}; transform: ${base} scale(${scale ?? start + (1 - start) * t});`
 	};
 }
 

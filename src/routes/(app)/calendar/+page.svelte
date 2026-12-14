@@ -30,6 +30,7 @@
 	import ImportEventsModal from '$lib/components/calendar/ImportEventsModal.svelte';
 	import type { ImportBatchResult } from '$lib/calendar/api';
 	import type { PageData } from './$types';
+	import { isTyping } from '$lib/shortcuts';
 
 	let { data }: { data: PageData } = $props();
 
@@ -233,8 +234,7 @@
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (modalOpen || scopeOpen || importOpen) return;
-		const target = e.target as HTMLElement | null;
-		if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+		if (isTyping(e)) return;
 		if (e.metaKey || e.ctrlKey || e.altKey) return;
 		switch (e.key) {
 			case 't':
