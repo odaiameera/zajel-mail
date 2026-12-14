@@ -47,7 +47,7 @@ beforeEach(() => {
 	fetchMock.mockReset().mockImplementation(async () => Response.json({ success: true }));
 	vi.stubGlobal('fetch', fetchMock);
 	// What app.html gives the page: the theme-color meta, and the app shell.
-	document.head.innerHTML = '<meta name="theme-color" content="#010409">';
+	document.head.innerHTML = '<meta name="theme-color" content="#080b10">';
 	document.documentElement.classList.remove('light');
 });
 
@@ -73,7 +73,7 @@ describe('Settings → Appearance', () => {
 		await fireEvent.click(discardButton()!);
 
 		expect(isLight()).toBe(false);
-		expect(themeColor()).toBe('#010409');
+		expect(themeColor()).toBe('#080b10');
 		expect(chosen('Theme')).toBe('dark');
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
@@ -88,7 +88,7 @@ describe('Settings → Appearance', () => {
 
 		expect(cancel).not.toHaveBeenCalled();
 		expect(isLight()).toBe(false);
-		expect(themeColor()).toBe('#010409');
+		expect(themeColor()).toBe('#080b10');
 	});
 
 	it('keeps the preview when leaving is called off', async () => {

@@ -64,7 +64,7 @@
 	// (the chrome, the content panel on it, lines of text).
 	const THEMES = [
 		{ value: 'light', label: 'Light', chrome: '#eef1f4', panel: '#ffffff', line: '#d1d9e0' },
-		{ value: 'dark', label: 'Dark', chrome: '#010409', panel: '#161b22', line: '#3d444d' }
+		{ value: 'dark', label: 'Dark', chrome: '#080b10', panel: '#161b22', line: '#3d444d' }
 	];
 
 	function pickTheme(next: string) {

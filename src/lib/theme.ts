@@ -13,5 +13,5 @@ export function applyTheme(theme: string): void {
 	if (typeof document === 'undefined') return;
 	const light = theme === 'light';
 	document.documentElement.classList.toggle('light', light);
-	document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#f6f8fa' : '#010409');
+	document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#f6f8fa' : '#080b10');
 }

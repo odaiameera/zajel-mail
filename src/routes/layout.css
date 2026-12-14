@@ -77,86 +77,96 @@ html:has(.app-shell) {
 
 @theme {
 	/*
-	 * Palette: GitHub Primer (@primer/primitives v11.10.0), dark theme.
-	 * Values are the published token values, not approximations — each line
-	 * names the Primer token it came from so a future change has one source
-	 * of truth to check against.
+	 * Palette: the Zajel dark palette (redesign Phase 01, review §2). Each
+	 * line names the design role it carries, so the design spec and this
+	 * file can be checked against each other. html.light below keeps its own
+	 * values for every role, so the light theme is unchanged by this palette.
 	 *
 	 * The two ground tokens are not interchangeable, and the naming is worth
-	 * reading carefully: `surface` is the CHROME (rail, sidebar, header,
-	 * overlays) and `bg` is the CONTENT PANEL that floats inside it. That is
-	 * the layout this app already had — see the `<main>` comment in
-	 * (app)/+layout.svelte — so surface takes Primer's recessed inset colour
-	 * and bg takes the default page colour, not the other way round.
+	 * reading carefully: `surface` is the CHROME (header, app rail) and `bg`
+	 * is the CONTENT PANEL that floats inside it — the message list, and the
+	 * pages of Calendar, Contacts and Settings. That is the layout this app
+	 * already had (see the `<main>` comment in (app)/+layout.svelte). The
+	 * spec calls these `background` and `surface`; the code names were kept
+	 * so that the ~300 classes using them carry the new values unchanged.
+	 * `sidebar` and `reading-pane` sit one step above their neighbours, so
+	 * the folder column and the reader read as their own places without a
+	 * line drawn around them.
 	 */
-	--color-bg: #0d1117;            /* bgColor-default  — content panel */
-	--color-surface: #010409;       /* bgColor-inset    — chrome + overlays */
+	--color-bg: #10151e;              /* surface        — content panel, message list */
+	--color-surface: #080b10;         /* background     — app shell chrome */
+	--color-sidebar: #0b0f16;         /* sidebar        — folders and app panels */
+	--color-reading-pane: #111720;    /* reading-pane   — the reader */
+	/* Floating composer and menus. Defined for the menus to adopt; they
+	   still draw on --color-surface for now (see the Phase 01 notes). */
+	--color-surface-raised: #141b25;  /* surface-raised */
 	/*
-	 * bgColor-muted, not control-bgColor-hover (#262c36). This token is both
-	 * the hover for ~124 controls AND the static fill for ~67 table headers
-	 * and chips, and it has to stay visible on two very different grounds:
-	 * the #010409 chrome and the #0d1117 tray. #262c36 clears that easily but
-	 * lifts a full-width list row far harder than the light theme's hover
-	 * does, which made row hover the loudest thing on the screen. #151b23 is
-	 * what GitHub itself uses for row hover and box headers, and it still
-	 * reads on both grounds.
+	 * Pointer hover. This token is both the hover for ~124 controls AND the
+	 * static fill for ~67 table headers and chips, so it has to stay visible
+	 * on the chrome, the sidebar and the content panel alike; #192230 does.
 	 */
-	--color-surface-hover: #151b23; /* bgColor-muted */
+	--color-surface-hover: #192230;   /* surface-hover */
 	/*
-	 * borderColor-MUTED, not -default (#3d444d / #d1d9e0). Primer ships both;
-	 * the muted pair is the same hue at 70% alpha, so dividers recede into
-	 * whatever is behind them instead of drawing a hard line across the UI.
-	 * A mail client is mostly rows and panes, so the app draws far more
-	 * separators per screen than a GitHub page does and the solid value read
-	 * as heavy. Alpha rather than a flat lighter hex on purpose: these sit on
-	 * three different grounds (chrome, tray, hover) and a fixed colour would
-	 * only look right on one of them.
+	 * The open message's row. Blue rather than another step of grey, so
+	 * it can never be mistaken for the row under the pointer: hover and
+	 * selection used to be the same colour.
 	 */
-	--color-border: #3d444db3;      /* borderColor-muted */
-	--color-text: #f0f6fc;          /* fgColor-default */
-	--color-text-secondary: #9198a1;/* fgColor-muted */
+	--color-surface-selected: #182b46;/* surface-selected */
+	/* The selected folder: the same selected ground as a row, in dark. */
+	--color-sidebar-selected: #182b46;
 	/*
-	 * One step up from Primer's fgColor-disabled (#656c76), which is what this
-	 * held. Tertiary is not disabled text here: it carries timestamps, counts,
-	 * previews, settings descriptions and placeholders, and #656c76 on the
-	 * #0d1117 tray is 3.6:1 — under WCAG AA for text that small. #7d8590
-	 * (Primer's former fgColor-subtle) is 5.1:1 and still sits clearly below
-	 * secondary.
+	 * Borders, as white at low alpha, so one value reads right on every
+	 * ground (chrome, sidebar, panel, hover). `border` is what every
+	 * existing `border-border` and divider already uses, so it takes the
+	 * component-edge role; `border-subtle` is for the dividers inside the
+	 * message list, which repeat on every row and should recede.
 	 */
-	--color-text-tertiary: #7d8590;
+	--color-border: #ffffff17;        /* border-default — component edges */
+	--color-border-subtle: #ffffff0d; /* border-subtle  — internal dividers */
+	--color-text: #e5eaf2;            /* text-primary   — subjects, primary text */
+	--color-text-secondary: #bdc7d4;  /* text-secondary — senders, secondary text */
 	/*
-	 * Accent is deliberately two tokens, because GitHub uses two blues and
-	 * they do not substitute for each other. `accent` is the emphasis blue
-	 * that sits BEHIND white text (buttons, active fills); `accent-fg` is the
-	 * lighter link blue that sits ON the dark ground. Using the link blue as
-	 * a button background gives white-on-#4493f8 at 2.9:1, which fails WCAG
-	 * AA — hence the split. In light mode both collapse to #0969da, which
-	 * clears 5.2:1 in both directions, so the divergence is dark-mode only.
+	 * Tertiary carries timestamps, counts, previews, settings descriptions
+	 * and placeholders. #96a3b6 is 5.6:1 even on the selected row, the
+	 * darkest-contrast ground it sits on in the list.
 	 */
-	--color-accent: #1f6feb;        /* bgColor-accent-emphasis */
-	--color-accent-hover: #388bfd;  /* base-color-blue-4 */
-	--color-accent-fg: #4493f8;     /* fgColor-accent — links, active text */
-	--color-accent-fg-hover: #58a6ff;/* base-color-blue-3 */
-	--color-unread: #4493f8;        /* fgColor-accent */
+	--color-text-tertiary: #96a3b6;   /* text-muted     — metadata, previews */
 	/*
-	 * Semantic status colors. Dark-mode defaults use Primer's dark-theme
-	 * foreground shades, which read well on the near-black canvas; html.light
-	 * swaps them for the light-theme shades that keep contrast on a light
-	 * background. Use these (text-danger, bg-danger/10, …) instead of raw
-	 * red-400 etc.
+	 * Accent is deliberately two tokens. `accent` is the fill that sits
+	 * BEHIND white text (buttons, checked boxes, active fills); `accent-fg`
+	 * is the lighter blue that sits ON the dark ground (links, selected
+	 * navigation). The spec's accent-primary #397ff0 carries white text at
+	 * only 3.8:1, so fills take the darker #2563c7 (5.7:1) and its hover
+	 * lightens only as far as #2d6fda (4.8:1); #397ff0 is kept for the
+	 * unread marker, which carries no text. In light mode accent and
+	 * accent-fg collapse to one blue (see html.light).
 	 */
-	--color-danger: #f85149;        /* fgColor-danger */
-	--color-success: #3fb950;       /* fgColor-success */
-	--color-warning: #d29922;       /* fgColor-attention */
-	--color-info: #4493f8;          /* fgColor-accent */
+	--color-accent: #2563c7;          /* accent fill behind white text */
+	--color-accent-hover: #2d6fda;
+	--color-accent-fg: #77b2ff;       /* accent-text    — links, selected navigation */
+	--color-accent-fg-hover: #9cc8ff;
+	--color-unread: #397ff0;          /* accent-primary — the unread marker */
+	/* Keyboard focus: its own token, so it can be brighter than any fill. */
+	--color-focus: #77b2ff;
 	/*
-	 * Inter for Latin, Cairo for Arabic. Inter has no Arabic glyphs, so the
-	 * browser falls through to Cairo for exactly those characters and mixed
-	 * mail (an Arabic subject in an English list) renders each script in a
-	 * face built for it. Cairo alone set Latin text narrow and small-eyed,
-	 * which is what the 107.5% root size below was compensating for.
+	 * Semantic status colors. html.light swaps them for shades that keep
+	 * contrast on a light background. Use these (text-danger, bg-danger/10,
+	 * …) instead of raw red-400 etc.
 	 */
-	--font-sans: 'Inter Variable', 'Cairo Variable', 'Cairo', system-ui, sans-serif;
+	--color-danger: #f07178;          /* danger */
+	--color-success: #45c995;         /* success */
+	--color-warning: #d29922;
+	--color-info: #77b2ff;
+	/*
+	 * The platform's own interface face first (San Francisco on Apple
+	 * devices), then Inter, which ships with the app, everywhere else. Inter
+	 * and the system faces have no Arabic, so Arabic falls through to Cairo,
+	 * also bundled, and mixed mail (an Arabic subject in an English list)
+	 * renders each script in a face built for it. Nothing here is fetched
+	 * from another server. The wordmark keeps Inter (see .wordmark).
+	 */
+	--font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', 'Cairo Variable', 'Cairo', system-ui, sans-serif;
+	--font-wordmark: 'Inter Variable', 'Cairo Variable', 'Cairo', system-ui, sans-serif;
 	/*
 	 * Corner radius, matched to Primer's shape scale. GitHub's default is
 	 * 6px, which is squarer than this app's previous 8–12px and is a large
@@ -188,6 +198,25 @@ html:has(.app-shell) {
 	 */
 	--text-2xs: 11px;
 	--text-3xs: 10px;
+	/*
+	 * Shape and depth roles from the design system (review §21), named for
+	 * what they are for. Defined here for components to adopt as they are
+	 * reworked; Phase 01 moves none of the existing corners or shadows (the
+	 * scale above still draws them). Spacing needs no new tokens: Tailwind's
+	 * 4px steps already give the spec's 4, 8, 12, 16, 20, 24, 32, 40, 48.
+	 */
+	--radius-control: 6px;            /* small controls */
+	--radius-button: 8px;             /* buttons and inputs */
+	--radius-menu: 12px;              /* search, dropdowns, settings groups */
+	--radius-workspace: 16px;         /* the workspace island, floating composer */
+	--radius-dialog: 18px;            /* dialogs */
+	/*
+	 * Elevation: base (--color-surface), content (--color-bg) and hover
+	 * (--color-surface-hover) are told apart by colour alone; the two
+	 * floating levels add a shadow and a restrained top highlight.
+	 */
+	--shadow-floating: 0 8px 24px rgb(0 0 0 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.04);
+	--shadow-modal: 0 20px 48px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 
 html {
@@ -239,7 +268,16 @@ html.light {
 	   hover states on the sidebar and rail become invisible. */
 	--color-surface: #f6f8fa;       /* bgColor-muted    — chrome + overlays */
 	--color-surface-hover: #eff2f5; /* control-bgColor-hover */
+	/* The roles added with the dark palette, each holding what light mode
+	   already drew there, so this theme looks exactly as it did. */
+	--color-sidebar: #f6f8fa;       /* = surface */
+	--color-reading-pane: #ffffff;  /* = bg */
+	--color-surface-raised: #ffffff;
+	--color-surface-selected: #eff2f5;/* = surface-hover, the open row's old look */
+	--color-sidebar-selected: color-mix(in oklab, var(--color-accent) 10%, transparent);
 	--color-border: #d1d9e0b3;      /* borderColor-muted */
+	--color-border-subtle: #d1d9e0b3;/* = border */
+	--color-focus: #0969da;         /* = accent, the ring's old colour */
 	--color-text: #1f2328;          /* fgColor-default */
 	/*
 	 * One step darker than Primer's fgColor-muted (#59636e). A deliberate
@@ -311,7 +349,10 @@ html:not(.light) body {
  */
 :where(a, button, summary, [role='button'], [role='tab'], [role='menuitem'], [tabindex]:not([tabindex='-1'])):focus-visible,
 :where(input, textarea, select):focus-visible {
-	outline: 2px solid var(--color-accent);
+	/* --color-focus, not the accent fill: a ring has to stand out against
+	   the darker accent fills it often surrounds (6.5:1 or more on every
+	   dark ground; the light theme keeps its accent blue). */
+	outline: 2px solid var(--color-focus);
 	/* Sits just outside the element so it reads on both the bg and surface
 	   layers without the element's own background clipping it. */
 	outline-offset: 2px;
@@ -349,7 +390,7 @@ html:not(.light) body {
  * under the arrow.
  */
 :root {
-	--select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8590' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	--select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2396a3b6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 html.light {
 	--select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e7781' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
@@ -613,6 +654,17 @@ select:not([multiple]):not([size]) {
 }
 
 /*
+ * A message row's keyboard focus ring sits inside the row. The list scrolls
+ * in a container that clips anything outside it, so the shared outside ring
+ * lost its sides and showed as two thin lines between rows. Inset, it is
+ * drawn whole, over the row's open, unread and hover looks, which all stay
+ * visible inside it.
+ */
+.email-row:focus-visible {
+	outline-offset: -2px;
+}
+
+/*
  * Rows reordered by dragging (see $lib/actions/sortable). The action only
  * sets attributes; this is how they look. The handle keeps the page from
  * scrolling under a finger, so a drag can start on a phone.
@@ -691,6 +743,74 @@ select:not([multiple]):not([size]) {
 		corner-shape: squircle;
 		border-radius: 20px;
 	}
+}
+
+/*
+ * Type roles (review §3). One class per role, size and weight together, so
+ * a role reads the same wherever it is used and changes in one place. In
+ * rem, so they follow the reader's own text size. Line height is left to
+ * each element (leading-*), which is what holds row heights steady.
+ *
+ * The in-between weights (450, 550, 650) are drawn exactly by variable
+ * faces (San Francisco, Inter, Cairo); a face without them rounds to its
+ * nearest weight, which is the fallback the spec asks for.
+ *
+ * Phase 01 uses the inbox and sidebar roles; the rest are defined for the
+ * screens that adopt them later.
+ */
+@utility type-page-heading {
+	font-size: 1.75rem; /* 28px */
+	font-weight: 600;
+	&:not(:lang(ar)) { letter-spacing: -0.011em; }
+}
+@utility type-section-heading {
+	font-size: 1.0625rem; /* 17px */
+	font-weight: 600;
+}
+@utility type-sidebar-item {
+	font-size: 0.875rem; /* 14px */
+	font-weight: 450;
+}
+@utility type-sidebar-item-selected {
+	font-size: 0.875rem;
+	font-weight: 550;
+}
+@utility type-sender {
+	font-size: 0.8125rem; /* 13px */
+	font-weight: 500;
+}
+@utility type-subject {
+	font-size: 0.875rem; /* 14px */
+	font-weight: 500;
+}
+@utility type-subject-unread {
+	font-size: 0.875rem;
+	font-weight: 650;
+}
+@utility type-preview {
+	font-size: 0.75rem; /* 12px */
+	font-weight: 400;
+}
+@utility type-timestamp {
+	font-size: 0.75rem; /* 12px */
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+@utility type-settings-label {
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+@utility type-settings-description {
+	font-size: 0.8125rem; /* 13px */
+	font-weight: 400;
+}
+@utility type-button {
+	font-size: 0.875rem;
+	font-weight: 550;
+}
+@utility type-category-heading {
+	font-size: 0.6875rem; /* 11px */
+	font-weight: 600;
 }
 
 

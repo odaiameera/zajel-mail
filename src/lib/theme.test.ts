@@ -4,7 +4,7 @@ import { applyTheme } from './theme';
 
 beforeEach(() => {
 	document.documentElement.className = '';
-	document.head.innerHTML = '<meta name="theme-color" content="#010409" />';
+	document.head.innerHTML = '<meta name="theme-color" content="#080b10" />';
 });
 
 const barColour = () => document.querySelector('meta[name=theme-color]')?.getAttribute('content');
@@ -20,6 +20,6 @@ describe('applyTheme', () => {
 		applyTheme('light');
 		applyTheme('dark');
 		expect(document.documentElement.classList.contains('light')).toBe(false);
-		expect(barColour()).toBe('#010409');
+		expect(barColour()).toBe('#080b10');
 	});
 });

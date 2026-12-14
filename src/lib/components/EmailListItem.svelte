@@ -177,6 +177,11 @@
      once, a row at a time) against a server that takes four requests at
      once. With the reading pane the click fetches it itself; without, it
      starts loading as the button goes down. -->
+<!-- Each state has one signal of its own (review §3): the open message
+     takes the selected ground, unread takes the dot and the subject's
+     weight, keyboard focus takes the ring (inset, see layout.css), and the
+     pointer's hover tint only shows on rows that have no ground of their
+     own, so it never hides the other three. -->
 <a
 	href={openHref}
 	data-sveltekit-preload-data={onClick ? 'off' : 'tap'}
@@ -184,9 +189,16 @@
 	ondblclick={handleRowDblClick}
 	draggable="true"
 	ondragstart={(e) => onDragStart?.(email, e)}
-	class="email-row group relative flex items-center gap-3 px-4 py-3 border-b border-border hover:bg-surface-hover transition-colors cursor-pointer no-underline
-		{selected ? 'bg-accent/10 border-l-2 border-l-accent' : ''} {active ? 'bg-surface-hover' : ''}"
+	class="email-row group relative flex items-center gap-3 px-4 py-3 border-b border-border-subtle transition-colors cursor-pointer no-underline
+		{active ? 'bg-surface-selected' : selected ? 'bg-accent/10' : 'hover:bg-surface-hover'}
+		{selected ? 'border-l-2 border-l-accent' : ''}"
 >
+	<!-- The unread dot sits in the row's leading padding, outside the text
+	     column, so reading a message changes nothing else in the row: the
+	     name, subject and preview stay exactly where they were. -->
+	{#if !isRead}
+		<span class="absolute start-[5px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-unread" title="Unread"></span>
+	{/if}
 	<!-- Leading slot: sender avatar by default, swapping to a selection
 	     checkbox on row hover (or whenever the row is selected, so the
 	     selection stays visible after the pointer leaves). -->
@@ -207,7 +219,7 @@
 				{selected ? 'opacity-100' : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto'}"
 		>
 			<div
-				class="w-5 h-5 rounded-md border-2 flex items-center justify-center cursor-pointer transition-colors bg-surface outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface
+				class="w-5 h-5 rounded-md border-2 flex items-center justify-center cursor-pointer transition-colors bg-surface outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 focus-visible:ring-offset-surface
 					{selected ? 'bg-accent border-accent' : 'border-text-tertiary hover:border-text-secondary'}"
 				onclick={(e) => { e.preventDefault(); e.stopPropagation(); onSelect?.(email.id, !selected); }}
 				onkeydown={(e) => { if (e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSelect?.(email.id, !selected); } }}
@@ -232,17 +244,15 @@
 		     only truncates when it's wider than the line by itself. -->
 		<div class="relative">
 			<div class="flex flex-wrap items-baseline justify-between gap-x-2 h-5 overflow-hidden">
-				<span class="min-w-0 max-w-full flex items-center gap-2 text-sm leading-5 {isRead ? 'text-text-secondary font-normal' : 'text-text font-semibold'}">
-					{#if !isRead}
-						<span class="w-2 h-2 rounded-full bg-unread shrink-0" title="Unread"></span>
-					{/if}
+				<span class="min-w-0 max-w-full flex items-center gap-2 type-sender leading-5 {isRead ? 'text-text-secondary' : 'text-text'}">
 					{#if writers}
-						<!-- Each name by itself, so only those with something unread are bold. -->
-						<span class="truncate font-normal">
-							{#each writers as writer, i}{#if i > 0}<span class="mr-1 text-text-tertiary">,</span>{/if}<span class={writer.unread ? 'font-semibold text-text' : 'text-text-secondary'}>{writer.text}</span>{/each}
+						<!-- Each name by itself, so only those with something unread are brighter. -->
+						<span class="truncate">
+							{#each writers as writer, i}{#if i > 0}<span class="mr-1 text-text-tertiary">,</span>{/if}<span class={writer.unread ? 'text-text' : 'text-text-secondary'}>{writer.text}</span>{/each}
 						</span>
 					{:else}
-						<span class="truncate">{senderName}</span>
+						<!-- dir="auto": an Arabic name truncates at its own end, not its start. -->
+						<span class="truncate" dir="auto">{senderName}</span>
 					{/if}
 					{#if messageCount > 1}
 						<span class="shrink-0 text-xs font-normal tabular-nums text-text-tertiary" title="{messageCount} messages" aria-label="{messageCount} messages">{messageCount}</span>
@@ -260,7 +270,7 @@
 				{:else}
 					<time
 						datetime={new Date(email.receivedAt).toISOString()}
-						class="text-xs leading-5 text-text-tertiary whitespace-nowrap tabular-nums group-hover:invisible"
+						class="type-timestamp leading-5 text-text-tertiary whitespace-nowrap group-hover:invisible"
 						title={formatFullDate(email.receivedAt)}
 					>
 						{formatListDate(email.receivedAt, $now)}
@@ -269,13 +279,13 @@
 			</div>
 			<EmailRowActions emailId={email.id} {isUnread} {sourceMailboxId} hasReminder={!!reminderAt} {category} trashIsPermanent={listIsTrash} {thread} />
 		</div>
-		<div class="email-subject truncate text-sm {isRead ? 'text-text-secondary' : 'text-text font-medium'} mt-0.5 flex items-center gap-1.5">
+		<div class="email-subject truncate leading-5 text-text {isRead ? 'type-subject' : 'type-subject-unread'} mt-0.5 flex items-center gap-1.5">
 			{#if wasReminded}
 				<span class="inline-flex items-center text-accent-fg shrink-0" title="Returned from Tasks">
 					<Icon name="remind-later" size={14} />
 				</span>
 			{/if}
-			<span class="truncate">{email.subject || '(no subject)'}</span>
+			<span class="truncate" dir="auto">{email.subject || '(no subject)'}</span>
 			{#if reminderAt}
 				<span
 					class="inline-flex items-center gap-1 shrink-0 rounded-full bg-accent/15 text-accent-fg text-3xs font-medium px-1.5 py-0.5"
@@ -300,7 +310,9 @@
 				{/if}
 			</div>
 		{/if}
-		<div class="email-preview truncate text-xs text-text-tertiary mt-0.5">
+		<!-- text-left keeps a short Arabic preview in line with the rest; a
+		     long one fills the line either way and truncates at its own end. -->
+		<div class="email-preview truncate type-preview leading-4 text-left text-text-tertiary mt-0.5" dir="auto">
 			{preview}
 		</div>
 	</div>

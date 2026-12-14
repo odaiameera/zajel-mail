@@ -757,7 +757,11 @@
 			ondblclick={() => listWidth.reset()}
 		></div>
 
-		<div class="max-md:hidden flex-1 overflow-hidden min-w-0 flex flex-col relative">
+		<!-- The reader is its own place, one step lighter than the list. It also
+		     stands in for the content ground (--color-bg) inside it, so the
+		     conversation's sticky header and message cards, which are drawn on
+		     bg-bg, match the pane instead of the list. -->
+		<div class="max-md:hidden flex-1 overflow-hidden min-w-0 flex flex-col relative bg-reading-pane [--color-bg:var(--color-reading-pane)]">
 			{#if loadingPreview}
 				<!-- Thin indeterminate bar — the current message stays visible
 				     underneath while the next one loads. -->

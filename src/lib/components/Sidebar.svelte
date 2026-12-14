@@ -288,20 +288,28 @@
 	}
 
 	/** The row's state classes: a drop about to land, or the usual active/hover look. */
+	/*
+	 * The two states of a navigation row (review §3): idle rows are secondary
+	 * text at 450, the selected row is accent text at 550 on the selected
+	 * ground. Weight is part of the look, so a row's text never changes size.
+	 */
+	const ITEM_SELECTED = 'bg-sidebar-selected text-accent-fg type-sidebar-item-selected';
+	const ITEM_IDLE = 'text-text-secondary type-sidebar-item hover:bg-surface-hover hover:text-text';
+
 	function rowLook(id: string, active: boolean): string {
 		if (dragOverId === id || (mailboxDrop?.id === id && mailboxDrop.where === 'into')) {
 			return 'bg-accent/20 text-accent-fg ring-1 ring-accent/40';
 		}
-		const base = active ? 'bg-accent/10 text-accent-fg' : 'text-text/85 hover:bg-surface-hover hover:text-text';
+		const base = active ? ITEM_SELECTED : ITEM_IDLE;
 		if (mailboxDrop?.id === id) return `${base} ${mailboxDrop.where === 'before' ? 'drop-before' : 'drop-after'}`;
 		return base;
 	}
 </script>
 
-<aside class="w-full h-full bg-surface flex flex-col overflow-hidden">
+<aside class="w-full h-full bg-sidebar flex flex-col overflow-hidden">
 	{#if !hideHeader && !collapsed}
 		<div class="px-4 py-3">
-			<h1 class="text-lg font-bold text-text tracking-tight leading-none">zajel.</h1>
+			<h1 class="font-wordmark text-lg font-bold text-text tracking-tight leading-none">zajel.</h1>
 		</div>
 	{/if}
 
@@ -316,9 +324,7 @@
 					href={getMailboxHref(mailbox)}
 					title={mailbox.name}
 					class="flex items-center justify-center py-2 rounded-lg transition-colors
-						{isMailboxActive(mailbox)
-							? 'bg-accent/10 text-accent-fg'
-							: 'text-text/85 hover:bg-surface-hover hover:text-text'}"
+						{isMailboxActive(mailbox) ? ITEM_SELECTED : ITEM_IDLE}"
 				>
 					<span class="w-4 h-4 shrink-0 flex items-center justify-center text-current"><Icon name={mailboxIconName(pseudoRole(mailbox))} /></span>
 				</a>
@@ -327,9 +333,7 @@
 						href="/flagged"
 						title="Starred"
 						class="flex items-center justify-center py-2 rounded-lg transition-colors
-							{flaggedActive
-								? 'bg-accent/10 text-accent-fg'
-								: 'text-text/85 hover:bg-surface-hover hover:text-text'}"
+							{flaggedActive ? ITEM_SELECTED : ITEM_IDLE}"
 					>
 						<span class="w-4 h-4 shrink-0 flex items-center justify-center text-current"><Icon name="star" /></span>
 					</a>
@@ -344,9 +348,7 @@
 					href={getMailboxHref(mailbox)}
 					title={mailbox.name}
 					class="flex items-center justify-center py-2 rounded-lg transition-colors
-						{isMailboxActive(mailbox)
-							? 'bg-accent/10 text-accent-fg'
-							: 'text-text/85 hover:bg-surface-hover hover:text-text'}"
+						{isMailboxActive(mailbox) ? ITEM_SELECTED : ITEM_IDLE}"
 				>
 					<span class="w-4 h-4 shrink-0 flex items-center justify-center text-current"><MailboxIcon node={meta[mailbox.id]?.iconNode} fallback="folder" color={meta[mailbox.id]?.color ?? null} /></span>
 				</a>
@@ -360,7 +362,7 @@
 					href={`/folder/${label.id}`}
 					title={label.name}
 					class="flex items-center justify-center py-2 rounded-lg transition-colors
-						{isLabelActive(label) ? 'bg-accent/10' : 'hover:bg-surface-hover'}"
+						{isLabelActive(label) ? 'bg-sidebar-selected' : 'hover:bg-surface-hover'}"
 				>
 					<MailboxIcon node={label.iconNode} fallback="dot" color={label.color} />
 				</a>
@@ -378,12 +380,12 @@
 					ondragenter={droppable ? (e) => onRowDragEnter(e, mailbox.id) : undefined}
 					ondragleave={droppable ? (e) => onRowDragLeave(e, mailbox.id) : undefined}
 					ondrop={droppable ? (e) => onRowDrop(e, mailbox.id) : undefined}
-					class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors
+					class="flex items-center gap-2.5 px-3 py-2 rounded-lg leading-5 transition-colors
 						{dragOverId === mailbox.id
 							? 'bg-accent/20 text-accent-fg ring-1 ring-accent/40'
 							: isMailboxActive(mailbox)
-								? 'bg-accent/10 text-accent-fg'
-								: 'text-text/85 hover:bg-surface-hover hover:text-text'}"
+								? ITEM_SELECTED
+								: ITEM_IDLE}"
 				>
 					<span class="w-4 h-4 shrink-0 flex items-center justify-center text-current"><Icon name={mailboxIconName(pseudoRole(mailbox))} /></span>
 					<span class="flex-1 truncate">{mailbox.name}</span>
@@ -394,10 +396,8 @@
 				{#if pseudoRole(mailbox) === 'inbox'}
 					<a
 						href="/flagged"
-						class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors
-							{flaggedActive
-								? 'bg-accent/10 text-accent-fg'
-								: 'text-text/85 hover:bg-surface-hover hover:text-text'}"
+						class="flex items-center gap-2.5 px-3 py-2 rounded-lg leading-5 transition-colors
+							{flaggedActive ? ITEM_SELECTED : ITEM_IDLE}"
 					>
 						<span class="w-4 h-4 shrink-0 flex items-center justify-center text-current"><Icon name="star" /></span>
 						<span class="flex-1 truncate">Starred</span>
@@ -412,7 +412,7 @@
 					ondragover={headerDragOver}
 					ondragleave={(e) => rowDragLeave(e, SECTION_FOLDERS)}
 					ondrop={headerDrop}
-					class="w-full flex items-center gap-1.5 py-1 rounded-md text-3xs font-semibold uppercase tracking-wider text-text-tertiary hover:text-text-secondary cursor-pointer
+					class="w-full flex items-center gap-1.5 py-1 rounded-md type-category-heading text-text-tertiary hover:text-text-secondary cursor-pointer
 						{mailboxDrop?.id === SECTION_FOLDERS ? 'bg-accent/20 text-accent-fg ring-1 ring-accent/40' : ''}"
 				>
 					<span class="chevron {isExpanded(SECTION_FOLDERS) ? 'expanded' : ''}">
@@ -436,7 +436,7 @@
 			<div class="mt-4 mb-1 pl-3 pr-1">
 				<button
 					onclick={() => expanded.toggle(SECTION_LABELS)}
-					class="w-full flex items-center gap-1.5 py-1 text-3xs font-semibold uppercase tracking-wider text-text-tertiary hover:text-text-secondary cursor-pointer"
+					class="w-full flex items-center gap-1.5 py-1 type-category-heading text-text-tertiary hover:text-text-secondary cursor-pointer"
 				>
 					<span class="chevron {isExpanded(SECTION_LABELS) ? 'expanded' : ''}">
 						<Icon name="expand" size={12} />
@@ -460,7 +460,7 @@
 								ondragenter={(e) => onRowDragEnter(e, label.id)}
 								ondragleave={(e) => rowDragLeave(e, label.id)}
 								ondrop={(e) => rowDrop(e, label)}
-								class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition-colors {rowLook(label.id, isLabelActive(label))}"
+								class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg leading-5 transition-colors {rowLook(label.id, isLabelActive(label))}"
 							>
 								<MailboxIcon node={label.iconNode} fallback="dot" color={label.color} />
 								<span class="flex-1 truncate">{label.name}</span>
@@ -489,7 +489,7 @@
 			ondragenter={(e) => onRowDragEnter(e, node.id)}
 			ondragleave={(e) => rowDragLeave(e, node.id)}
 			ondrop={(e) => rowDrop(e, node)}
-			class="relative flex items-center gap-2.5 pr-1 py-1.5 rounded-lg text-sm transition-colors {rowLook(node.id, isMailboxActive(node))}"
+			class="relative flex items-center gap-2.5 pr-1 py-1.5 rounded-lg leading-5 transition-colors {rowLook(node.id, isMailboxActive(node))}"
 			style="padding-left: {0.75 * (depth + 1)}rem"
 		>
 			<!--

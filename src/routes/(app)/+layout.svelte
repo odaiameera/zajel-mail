@@ -572,7 +572,7 @@
 			>
 				<Icon name="menu" size={20} />
 			</button>
-			<h1 class="max-md:hidden text-lg font-bold text-text tracking-tight leading-none shrink-0 overflow-hidden whitespace-nowrap">
+			<h1 class="max-md:hidden font-wordmark text-lg font-bold text-text tracking-tight leading-none shrink-0 overflow-hidden whitespace-nowrap">
 				{railCollapsed ? '' : 'zajel.'}
 			</h1>
 		</div>
@@ -612,9 +612,9 @@
 		shows beneath. The chrome around it (sidebar, app rail, header) stays on
 		--color-surface and runs to the window edge.
 
-		Note the direction: under the Primer palette the CHROME is the recessed
-		tone and the CONTENT is the raised one — #010409 chrome under a #0d1117
-		tray in dark, #f6f8fa chrome under a #ffffff tray in light. That is
+		Note the direction: the CHROME is the recessed tone and the CONTENT is
+		the raised one — #080b10 chrome under a #10151e tray in dark, #f6f8fa
+		chrome under a #ffffff tray in light. That is
 		GitHub's own model, where the global header and sidebars sit behind the
 		page rather than above it, and it holds in both themes. (It is the
 		reverse of what this app did before, when the content was the darker
@@ -660,7 +660,7 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
 			bind:this={drawerEl}
-			class="lg:contents max-lg:fixed max-lg:inset-y-0 max-lg:-bottom-[var(--app-under)] max-lg:left-0 max-lg:z-50 max-lg:w-[280px] max-lg:max-w-[85vw] max-lg:bg-surface
+			class="lg:contents max-lg:fixed max-lg:inset-y-0 max-lg:-bottom-[var(--app-under)] max-lg:left-0 max-lg:z-50 max-lg:w-[280px] max-lg:max-w-[85vw] max-lg:bg-sidebar
 				max-lg:transition-[translate,visibility,box-shadow] max-lg:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none
 				max-lg:touch-pan-y max-lg:[&_*]:touch-pan-y
 				max-lg:pt-[env(safe-area-inset-top)] max-lg:pb-[env(safe-area-inset-bottom)] max-lg:pl-[env(safe-area-inset-left)]
@@ -707,9 +707,9 @@
 						}}
 					/>
 				{:else if appPanel}
-					<div class="h-full flex flex-col bg-surface">
+					<div class="h-full flex flex-col bg-sidebar">
 						{#if $sidebarIsDrawer}
-							<div class="px-4 py-3"><span class="text-lg font-bold text-text tracking-tight leading-none">zajel.</span></div>
+							<div class="px-4 py-3"><span class="font-wordmark text-lg font-bold text-text tracking-tight leading-none">zajel.</span></div>
 						{/if}
 						{@render appPanel()}
 					</div>
