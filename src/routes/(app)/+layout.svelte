@@ -719,12 +719,16 @@
 	{/if}
 
 	<!-- Row 2, Col 4: App rail (row 3 — the bottom tab bar — on phones) -->
-	<AppRail />
+	<AppRail
+		{assistantOpen}
+		onToggleAssistant={() => { if (assistantOpen) assistantOpen = false; else openAssistant(); }}
+	/>
 </div>
 
-<!-- + (new message, event or contact) and Zajel, the AI mail agent: bottom-right, beside the app
-     rail on desktop and above the tab bar on phones. The agent opens as a
-     card above them. -->
+<!-- + (new message, event or contact) and Zajel, the AI mail agent: bottom-right,
+     above the tab bar on phones; tablets keep only +, and desktops neither
+     (the left column has Create, the rail has Ask Zajel). The agent opens as
+     a card in that corner. -->
 <CornerActions
 	{assistantOpen}
 	onToggleAssistant={() => { if (assistantOpen) assistantOpen = false; else openAssistant(); }}

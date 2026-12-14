@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+	import CreateButton from '$lib/components/CreateButton.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -380,12 +381,12 @@
 		return () => requestController?.abort();
 	});
 
-	// Import and the lists live in the shell's left column, where Mail keeps
-	// its folders; New contact is in the corner's + menu. Without a
-	// shell (tests) they render above the list instead.
+	// Create, Import and the lists live in the shell's left column, where Mail
+	// keeps its folders. Without a shell (tests) they render above the list
+	// instead.
 	const hosted = hostAppPanel(contactsPanel);
 
-	// New contact from the corner's + menu, once the address book is here
+	// New contact from a Create button or the phone's + menu, once the address book is here
 	// (the form needs to know which books can take it). Like the button it
 	// replaced, it does nothing when no address book can take a contact.
 	$effect(() => {
@@ -404,6 +405,7 @@
 
 {#snippet contactsPanel()}
 	<div class="px-3 pt-1.5 pb-1 flex flex-col gap-2 shrink-0">
+		<CreateButton primary="contact" />
 		<button
 			type="button"
 			aria-label="Import contacts"

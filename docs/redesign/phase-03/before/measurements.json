@@ -1,0 +1,170 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T03:43:42.904Z",
+  "engine": "Chrome/159.0.8154.59",
+  "colourSetup": [
+    200,
+    200
+  ],
+  "corner": {
+    "visible": true,
+    "buttons": [
+      "New",
+      "Open Zajel"
+    ]
+  },
+  "readerWidthShare": 0.52,
+  "createEntry": "corner +",
+  "createMenu": [
+    {
+      "label": "New",
+      "items": [
+        "Message",
+        "Event",
+        "Contact"
+      ]
+    }
+  ],
+  "composersAfterClick": 1,
+  "rail": [
+    {
+      "label": "Mail",
+      "icon": "20"
+    },
+    {
+      "label": "Calendar",
+      "icon": "20"
+    },
+    {
+      "label": "Contacts",
+      "icon": "20"
+    },
+    {
+      "label": "Settings",
+      "icon": "20"
+    }
+  ],
+  "assistantOpened": true,
+  "assistantAutoRequests": [],
+  "collapsedCreate": {
+    "width": 48,
+    "create": []
+  },
+  "tree": [
+    {
+      "name": "Clients",
+      "textLeft": 44,
+      "iconLeft": 20,
+      "colour": "rgb(110, 168, 254)",
+      "dir": null
+    },
+    {
+      "name": "Harbour & Co",
+      "textLeft": 56,
+      "iconLeft": 32,
+      "colour": null,
+      "dir": null
+    },
+    {
+      "name": "Contracts",
+      "textLeft": 68,
+      "iconLeft": 44,
+      "colour": null,
+      "dir": null
+    },
+    {
+      "name": "أرشيف ٢٠٢٥",
+      "textLeft": 80,
+      "iconLeft": 56,
+      "colour": null,
+      "dir": null
+    },
+    {
+      "name": "Travel",
+      "textLeft": 44,
+      "iconLeft": 20,
+      "colour": "rgb(230, 181, 102)",
+      "dir": null
+    },
+    {
+      "name": "Receipts",
+      "textLeft": 44,
+      "iconLeft": 20,
+      "colour": null,
+      "dir": null
+    }
+  ],
+  "folderHoverControls": [
+    "Collapse"
+  ],
+  "systemFolderControls": [],
+  "folderKeyboard": null,
+  "emptyReader": {
+    "text": [
+      "No message selected"
+    ],
+    "images": 1
+  },
+  "create_calendar": {
+    "split": [],
+    "corner": true
+  },
+  "create_contacts": {
+    "split": [],
+    "corner": true
+  },
+  "create_settings": {
+    "split": [],
+    "corner": true
+  },
+  "filterOpen": [
+    {
+      "label": null,
+      "items": [
+        "All",
+        "Unread",
+        "Starred",
+        "Has attachment"
+      ]
+    }
+  ],
+  "afterFilterEscape": {
+    "menus": [
+      {
+        "label": null,
+        "items": [
+          "All",
+          "Unread",
+          "Starred",
+          "Has attachment"
+        ]
+      }
+    ],
+    "focus": "Filter messages"
+  },
+  "afterNewOpen": [
+    {
+      "label": null,
+      "items": [
+        "All",
+        "Unread",
+        "Starred",
+        "Has attachment"
+      ]
+    },
+    {
+      "label": "New",
+      "items": [
+        "Message",
+        "Event",
+        "Contact"
+      ]
+    }
+  ],
+  "filterMenuInAxTree": false,
+  "phoneCorner": [
+    "New",
+    "Open Zajel"
+  ],
+  "phoneDrawerCreate": []
+}

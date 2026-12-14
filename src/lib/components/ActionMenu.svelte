@@ -66,7 +66,11 @@
 
 	onMount(() => {
 		computePosition();
-		void tick().then(() => enabledButtons()[0]?.focus());
+		// A pick-one menu opens on its current choice, any other on its first item.
+		void tick().then(() => {
+			const buttons = enabledButtons();
+			(buttons.find((b) => b.getAttribute('aria-checked') === 'true') ?? buttons[0])?.focus();
+		});
 		const reposition = () => computePosition();
 		window.addEventListener('scroll', reposition, true);
 		window.addEventListener('resize', reposition);
@@ -82,8 +86,11 @@
 	}
 
 	function close(restoreFocus: boolean) {
+		// Read the trigger first: closing may take it away (the parent's
+		// state for which menu is open goes with it).
+		const trigger = anchor;
 		onClose();
-		if (restoreFocus) anchor?.focus();
+		if (restoreFocus) trigger?.focus();
 	}
 
 	function choose(item: ActionMenuItem) {

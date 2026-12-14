@@ -18,15 +18,34 @@
 	--corner-button: 48px;
 	--corner-buttons-right: calc(var(--panel-right) + var(--corner-gap));
 	--corner-buttons-bottom: calc(var(--panel-bottom) + var(--corner-gap) - var(--app-under));
+	/*
+	 * How many round buttons the corner holds: + and Zajel on phones; from
+	 * md up the rail has Ask Zajel, leaving +; on a desktop (lg) none, as
+	 * the left column has the Create button. The windows and the minimised
+	 * composer close up to match.
+	 */
+	--corner-buttons-count: 2;
+	--corner-stack: calc(var(--corner-button) + 16px);
 	/* The windows line up with the buttons' right edge, 16px above them. */
 	--corner-window-right: var(--corner-buttons-right);
-	--corner-window-bottom: calc(var(--corner-buttons-bottom) + var(--corner-button) + 16px);
+	--corner-window-bottom: calc(var(--corner-buttons-bottom) + var(--corner-stack));
 	--corner-window-width: 480px;
 	/* As tall as fits under the 56px header with 20px to spare. */
 	--corner-window-height: min(
 		640px,
 		calc(var(--app-height) - var(--corner-window-bottom) - 76px - env(safe-area-inset-top, 0px))
 	);
+}
+@media (min-width: 768px) {
+	:root {
+		--corner-buttons-count: 1;
+	}
+}
+@media (min-width: 1024px) {
+	:root {
+		--corner-buttons-count: 0;
+		--corner-stack: 0px;
+	}
 }
 
 /*
@@ -699,6 +718,21 @@ select:not([multiple]):not([size]) {
 }
 .density-compact .email-row .email-preview {
 	display: none;
+}
+
+/* A key in a shortcut hint, e.g. "Search with / or ⌘K". */
+.kbd {
+	display: inline-block;
+	min-width: 1.25rem;
+	padding: 0 0.3125rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-control);
+	background: var(--color-surface-hover);
+	color: var(--color-text-secondary);
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.125rem;
+	text-align: center;
 }
 
 /*

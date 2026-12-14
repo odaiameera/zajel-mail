@@ -182,7 +182,7 @@
 	}
 	@media (min-width: 48rem) {
 		.save-bar-inner {
-			--corner-reach: calc(var(--corner-gap) + 2 * var(--corner-button) + 0.625rem + 1rem);
+			--corner-reach: calc(var(--corner-gap) + var(--corner-buttons-count) * var(--corner-button) + max(0, var(--corner-buttons-count) - 1) * 0.625rem + 1rem);
 			padding-right: max(2rem, calc(var(--corner-reach) - max(0px, 100cqw - 48rem)));
 		}
 	}

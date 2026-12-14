@@ -38,6 +38,9 @@ import FileText from '@lucide/svelte/icons/file-text';
 import FileVideoCamera from '@lucide/svelte/icons/file-video-camera';
 import Folder from '@lucide/svelte/icons/folder';
 import FolderInput from '@lucide/svelte/icons/folder-input';
+import FolderPlus from '@lucide/svelte/icons/folder-plus';
+import ListFilter from '@lucide/svelte/icons/list-filter';
+import Palette from '@lucide/svelte/icons/palette';
 import Forward from '@lucide/svelte/icons/forward';
 import Funnel from '@lucide/svelte/icons/funnel';
 import GripVertical from '@lucide/svelte/icons/grip-vertical';
@@ -224,6 +227,10 @@ export const ICONS = {
 	notes: NotepadText,
 	guests: Users,
 	edit: Pencil,
+	// Folder management (the sidebar's More menu)
+	colour: Palette,
+	'new-subfolder': FolderPlus,
+	rules: ListFilter,
 
 	// Contacts, search and the assistant
 	group: Users,

@@ -1307,11 +1307,12 @@
 		height: 84vh;
 		max-width: 1100px;
 	}
-	/* Beside the corner buttons, on their row: past the two circles, the
-	   10px between them and 12px more, centred on their 48px height. */
+	/* Beside the corner buttons, on their row: past however many circles
+	   the corner holds (each 48px with 10px between) and 12px more, centred
+	   on their 48px height; in the corner itself when there are none. */
 	.composer--minimized {
 		bottom: calc(var(--corner-buttons-bottom) + 4px);
-		right: calc(var(--corner-buttons-right) + 2 * var(--corner-button) + 10px + 12px);
+		right: calc(var(--corner-buttons-right) + var(--corner-buttons-count) * (var(--corner-button) + 10px) + 2px);
 		width: 280px;
 		height: 40px;
 		border-radius: 10px;

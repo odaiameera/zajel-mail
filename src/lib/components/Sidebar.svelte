@@ -28,6 +28,12 @@
 		type ReorderRequest
 	} from '$lib/utils/folder-tree';
 	import { zoneAt } from '$lib/actions/sortable';
+	import { goto } from '$app/navigation';
+	import CreateButton from '$lib/components/CreateButton.svelte';
+	import ActionMenu, { type ActionMenuItem } from '$lib/components/ActionMenu.svelte';
+	import CreateMailboxModal, { type EditingMailbox } from '$lib/components/modals/CreateMailboxModal.svelte';
+	import { colorByHex } from '$lib/constants/colors';
+	import { mailboxDeleteRulesNote, type Rule } from '$lib/types/rules';
 
 	let {
 		mailboxes,
@@ -288,6 +294,92 @@
 	}
 
 	/** The row's state classes: a drop about to land, or the usual active/hover look. */
+	// --- Folder and label management from the sidebar (review §8) ---
+	//
+	// Every action goes to the flow Settings → Folders & labels already uses:
+	// the same dialog for a name, colour and icon (and a new subfolder), the
+	// same delete endpoint and confirmation, and the rules list for rules.
+	// System folders (Inbox, Sent and the app's own) offer none of them.
+
+	let dialog = $state<{ kind: 'folder' | 'label'; editing: EditingMailbox | null; parentId: string | null } | null>(null);
+	let menuFor = $state<{ id: string; anchor: HTMLElement } | null>(null);
+
+	function editMailbox(id: string) {
+		const label = labels.find((l) => l.id === id);
+		if (label) {
+			dialog = {
+				kind: 'label',
+				editing: { id, name: label.name, color: colorByHex(label.color), icon: label.icon ?? null, parentId: null },
+				parentId: null
+			};
+			return;
+		}
+		const folder = mailboxes.find((m) => m.id === id);
+		if (!folder) return;
+		const m = meta[id];
+		dialog = {
+			kind: 'folder',
+			editing: { id, name: folder.name, color: m?.color ? colorByHex(m.color) : null, icon: m?.icon ?? null, parentId: folder.parentId },
+			parentId: null
+		};
+	}
+
+	async function deleteMailbox(id: string) {
+		const label = labels.find((l) => l.id === id);
+		const folder = mailboxes.find((m) => m.id === id);
+		const name = label?.name ?? folder?.name ?? '';
+		const noun = label ? 'label' : 'folder';
+		// The rules that file into it are named, as Settings does.
+		const rules = await fetch('/api/rules')
+			.then((r) => (r.ok ? (r.json() as Promise<{ rules: Rule[] }>) : { rules: [] }))
+			.then((d) => d.rules)
+			.catch(() => [] as Rule[]);
+		const note = mailboxDeleteRulesNote(rules, id);
+		const what = label
+			? 'Emails tagged with this label will not be deleted.'
+			: 'Messages inside will not be deleted — move them first if you want to keep them somewhere else.';
+		if (!confirm(`Delete "${name}"? ${what}${note ? ` ${note}` : ''}`)) return;
+		const res = await fetch('/api/folders', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ action: 'delete', id })
+		}).catch(() => null);
+		if (!res?.ok) {
+			const data = (await res?.json().catch(() => null)) as { error?: string } | null;
+			showToast({ message: data?.error ?? `The ${noun} couldn’t be deleted. Try again.` });
+			return;
+		}
+		if (page.url.pathname === `/folder/${id}`) await goto('/inbox');
+		await invalidateAll();
+	}
+
+	function menuItems(id: string, isLabel: boolean): ActionMenuItem[] {
+		return [
+			{ label: 'Rename…', icon: 'edit', onSelect: () => editMailbox(id) },
+			{ label: 'Colour and icon…', icon: 'colour', onSelect: () => editMailbox(id) },
+			...(isLabel
+				? []
+				: [{ label: 'New subfolder…', icon: 'new-subfolder' as const, onSelect: () => (dialog = { kind: 'folder', editing: null, parentId: id }) }]),
+			{ label: 'Manage rules', icon: 'rules', onSelect: () => void goto('/settings/folders-labels#rules') },
+			{ label: 'Delete…', icon: 'delete', onSelect: () => void deleteMailbox(id) }
+		];
+	}
+
+	function openMenu(e: MouseEvent, id: string) {
+		e.preventDefault();
+		e.stopPropagation();
+		const anchor = e.currentTarget as HTMLElement;
+		menuFor = menuFor?.id === id ? null : { id, anchor };
+	}
+
+	/**
+	 * How far a nested folder steps in (review §8): 16px a level for the
+	 * first three, then 4px a level, so a deep folder keeps room for its name.
+	 */
+	function nestInset(depth: number): number {
+		return Math.min(depth, 3) + Math.min(Math.max(depth - 3, 0), 4) * 0.25;
+	}
+
 	/*
 	 * The two states of a navigation row (review §3): idle rows are secondary
 	 * text at 450, the selected row is accent text at 550 on the selected
@@ -313,8 +405,10 @@
 		</div>
 	{/if}
 
-	<!-- Compose lives in the bottom-right corner, beside Zajel. -->
-	<div class="h-1.5 shrink-0" aria-hidden="true"></div>
+	<!-- Create: a new message in one click, the rest from its chevron (review §5). -->
+	<div class="shrink-0 {collapsed ? 'px-1 pt-1.5 pb-1 flex justify-center' : 'px-3 pt-1.5 pb-2'}">
+		<CreateButton primary="message" {collapsed} />
+	</div>
 
 	{#if collapsed}
 		<!-- Collapsed: flat icon list, tooltips only -->
@@ -406,19 +500,28 @@
 			{/each}
 
 			<!-- FOLDERS section -->
-			<div class="mt-4 mb-1 pl-3 pr-1">
+			<div class="mgmt-row mt-4 mb-1 pl-3 pr-1 flex items-center gap-1">
 				<button
 					onclick={() => expanded.toggle(SECTION_FOLDERS)}
 					ondragover={headerDragOver}
 					ondragleave={(e) => rowDragLeave(e, SECTION_FOLDERS)}
 					ondrop={headerDrop}
-					class="w-full flex items-center gap-1.5 py-1 rounded-md type-category-heading text-text-tertiary hover:text-text-secondary cursor-pointer
+					class="flex-1 min-w-0 flex items-center gap-1.5 py-1 rounded-md type-category-heading text-text-tertiary hover:text-text-secondary cursor-pointer
 						{mailboxDrop?.id === SECTION_FOLDERS ? 'bg-accent/20 text-accent-fg ring-1 ring-accent/40' : ''}"
 				>
 					<span class="chevron {isExpanded(SECTION_FOLDERS) ? 'expanded' : ''}">
 						<Icon name="expand" size={12} />
 					</span>
 					Folders
+				</button>
+				<button
+					type="button"
+					onclick={() => (dialog = { kind: 'folder', editing: null, parentId: null })}
+					title="New folder"
+					aria-label="New folder"
+					class="reveal w-5 h-5 shrink-0 rounded-md grid place-items-center text-text-tertiary hover:text-text hover:bg-surface-hover cursor-pointer"
+				>
+					<Icon name="add" size={14} />
 				</button>
 			</div>
 
@@ -433,15 +536,24 @@
 			{/if}
 
 			<!-- LABELS section -->
-			<div class="mt-4 mb-1 pl-3 pr-1">
+			<div class="mgmt-row mt-4 mb-1 pl-3 pr-1 flex items-center gap-1">
 				<button
 					onclick={() => expanded.toggle(SECTION_LABELS)}
-					class="w-full flex items-center gap-1.5 py-1 type-category-heading text-text-tertiary hover:text-text-secondary cursor-pointer"
+					class="flex-1 min-w-0 flex items-center gap-1.5 py-1 type-category-heading text-text-tertiary hover:text-text-secondary cursor-pointer"
 				>
 					<span class="chevron {isExpanded(SECTION_LABELS) ? 'expanded' : ''}">
 						<Icon name="expand" size={12} />
 					</span>
 					Labels
+				</button>
+				<button
+					type="button"
+					onclick={() => (dialog = { kind: 'label', editing: null, parentId: null })}
+					title="New label"
+					aria-label="New label"
+					class="reveal w-5 h-5 shrink-0 rounded-md grid place-items-center text-text-tertiary hover:text-text hover:bg-surface-hover cursor-pointer"
+				>
+					<Icon name="add" size={14} />
 				</button>
 			</div>
 
@@ -451,8 +563,8 @@
 						<p class="text-2xs text-text-tertiary/70 px-3 py-2 italic">No labels yet</p>
 					{:else}
 						{#each labels as label (label.id)}
-							<a
-								href={`/folder/${label.id}`}
+							<!-- svelte-ignore a11y_no_static_element_interactions -->
+							<div
 								draggable="true"
 								ondragstart={(e) => onMailboxDragStart(e, label.id, true)}
 								ondragend={onMailboxDragEnd}
@@ -460,14 +572,17 @@
 								ondragenter={(e) => onRowDragEnter(e, label.id)}
 								ondragleave={(e) => rowDragLeave(e, label.id)}
 								ondrop={(e) => rowDrop(e, label)}
-								class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg leading-5 transition-colors {rowLook(label.id, isLabelActive(label))}"
+								class="mgmt-row flex items-center gap-1 pl-3 pr-1 py-1.5 rounded-lg leading-5 transition-colors {rowLook(label.id, isLabelActive(label))}"
 							>
-								<MailboxIcon node={label.iconNode} fallback="dot" color={label.color} />
-								<span class="flex-1 truncate">{label.name}</span>
-								{#if getLabelUnread(label.id) > 0}
-									<span class="text-xs font-medium bg-accent/15 text-accent-fg px-1.5 py-0.5 rounded-full shrink-0">{getLabelUnread(label.id)}</span>
-								{/if}
-							</a>
+								<a href={`/folder/${label.id}`} class="flex-1 min-w-0 flex items-center gap-2.5 text-inherit no-underline">
+									<MailboxIcon node={label.iconNode} fallback="dot" color={label.color} />
+									<span class="flex-1 truncate text-left" dir="auto">{label.name}</span>
+									{#if getLabelUnread(label.id) > 0}
+										<span class="text-xs font-medium bg-accent/15 text-accent-fg px-1.5 py-0.5 rounded-full shrink-0">{getLabelUnread(label.id)}</span>
+									{/if}
+								</a>
+								{@render moreButton(label.id, label.name)}
+							</div>
 						{/each}
 					{/if}
 				</div>
@@ -477,6 +592,45 @@
 
 	<CollapseBar {collapsed} onToggle={() => onToggleCollapse?.()} />
 </aside>
+
+{#if menuFor}
+	{@const isLabel = labels.some((l) => l.id === menuFor?.id)}
+	<ActionMenu
+		label="Folder actions"
+		items={menuItems(menuFor.id, isLabel)}
+		anchor={menuFor.anchor}
+		align="left"
+		onClose={() => (menuFor = null)}
+	/>
+{/if}
+
+{#if dialog}
+	<CreateMailboxModal
+		kind={dialog.kind}
+		open={true}
+		{mailboxes}
+		editing={dialog.editing}
+		parentId={dialog.parentId}
+		onClose={() => (dialog = null)}
+	/>
+{/if}
+
+<!-- A folder's or label's More: shown on hover or keyboard focus, and always
+     on a touch screen, which has no hover. -->
+{#snippet moreButton(id: string, name: string)}
+	<button
+		type="button"
+		onclick={(e) => openMenu(e, id)}
+		title="More actions for {name}"
+		aria-label="More actions for {name}"
+		aria-haspopup="menu"
+		aria-expanded={menuFor?.id === id}
+		class="reveal w-6 h-6 shrink-0 rounded-md grid place-items-center text-text-tertiary hover:text-text hover:bg-text/10 cursor-pointer
+			{menuFor?.id === id ? 'is-open' : ''}"
+	>
+		<Icon name="more" size={14} />
+	</button>
+{/snippet}
 
 {#snippet folderTree(nodes: FolderTreeNode[], depth: number)}
 	{#each nodes as node (node.id)}
@@ -489,8 +643,8 @@
 			ondragenter={(e) => onRowDragEnter(e, node.id)}
 			ondragleave={(e) => rowDragLeave(e, node.id)}
 			ondrop={(e) => rowDrop(e, node)}
-			class="relative flex items-center gap-2.5 pr-1 py-1.5 rounded-lg leading-5 transition-colors {rowLook(node.id, isMailboxActive(node))}"
-			style="padding-left: {0.75 * (depth + 1)}rem"
+			class="mgmt-row relative flex items-center gap-1 pr-1 py-1.5 rounded-lg leading-5 transition-colors {rowLook(node.id, isMailboxActive(node))}"
+			style="padding-left: {0.75 + nestInset(depth)}rem"
 		>
 			<!--
 				The expander sits in the row's own left padding rather than in the
@@ -511,7 +665,7 @@
 					onclick={() => expanded.toggle(node.id)}
 					title={isExpanded(node.id) ? 'Collapse' : 'Expand'}
 					class="absolute top-1/2 -translate-y-1/2 w-3 h-5 flex items-center justify-center text-current opacity-70 hover:opacity-100 cursor-pointer"
-					style="left: {depth * 0.75}rem"
+					style="left: {nestInset(depth)}rem"
 				>
 					<span class="chevron {isExpanded(node.id) ? 'expanded' : ''}">
 						<Icon name="expand" size={12} />
@@ -527,11 +681,12 @@
 					class="w-4 h-4 shrink-0 flex items-center justify-center"
 					style={meta[node.id]?.color ? `color: ${meta[node.id]?.color}` : ''}
 				><MailboxIcon node={meta[node.id]?.iconNode} fallback="folder" /></span>
-				<span class="flex-1 truncate">{node.name}</span>
+				<span class="flex-1 truncate text-left" dir="auto">{node.name}</span>
 				{#if node.unreadEmails > 0}
 					<span class="text-xs font-medium bg-accent/15 text-accent-fg px-1.5 py-0.5 rounded-full shrink-0">{node.unreadEmails}</span>
 				{/if}
 			</a>
+			{@render moreButton(node.id, node.name)}
 		</div>
 		{#if node.children.length > 0 && isExpanded(node.id)}
 			<div transition:slide={{ duration: 150 }}>
@@ -558,5 +713,21 @@
 	}
 	.drop-after {
 		box-shadow: inset 0 -2px 0 0 var(--color-accent);
+	}
+	/* Management controls stay out of the way until they're wanted: hover,
+	   keyboard focus anywhere in the row, or their menu being open. Touch
+	   screens have no hover, so there they are always shown. */
+	.reveal {
+		opacity: 0;
+	}
+	.mgmt-row:hover .reveal,
+	.mgmt-row:focus-within .reveal,
+	.reveal.is-open {
+		opacity: 1;
+	}
+	@media (hover: none) {
+		.reveal {
+			opacity: 1;
+		}
 	}
 </style>

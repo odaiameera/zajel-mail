@@ -4,6 +4,9 @@
 	import { page } from '$app/state';
 	import { isPhone } from '$lib/stores/viewport';
 
+	/** The assistant, opened from the rail on tablets and desktops (phones keep it in the corner). */
+	let { assistantOpen = false, onToggleAssistant }: { assistantOpen?: boolean; onToggleAssistant?: () => void } = $props();
+
 	type RailItem = {
 		id: string;
 		label: string;
@@ -19,8 +22,8 @@
 	// in the left column, so they start on the first section.
 	const settingsHref = $derived($isPhone ? '/settings' : '/settings/accounts');
 
-	// The three built surfaces in the order they get used (Zajel, the AI mail
-	// agent, lives in the bottom-right corner, beside Compose). Unbuilt apps (Tasks)
+	// The three built surfaces in the order they get used, then Ask Zajel, the
+	// AI mail agent (it used to float in the bottom-right corner). Unbuilt apps (Tasks)
 	// stay off the rail until they exist — a dimmed icon that leads to a
 	// "coming soon" page promises a screen and then doesn't deliver it.
 	const items: RailItem[] = [
@@ -79,9 +82,26 @@
 					: 'text-text-tertiary hover:text-text hover:bg-surface-hover'}
 				{item.comingSoon && !isActive(item.href) ? 'opacity-50 max-md:hidden' : ''}"
 		>
-			<Icon name={item.icon} size={20} />
+			<Icon name={item.icon} size={$isPhone ? 20 : 18} />
 		</a>
 	{/each}
+
+	{#if onToggleAssistant}
+		<!-- A button, not a link: it opens the assistant over the page you're on. -->
+		<button
+			type="button"
+			onclick={onToggleAssistant}
+			title="Ask Zajel"
+			aria-label="Ask Zajel"
+			aria-pressed={assistantOpen}
+			class="max-md:hidden w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer
+				{assistantOpen
+					? 'text-accent-fg bg-accent/10'
+					: 'text-text-tertiary hover:text-text hover:bg-surface-hover'}"
+		>
+			<Icon name="assistant" size={18} />
+		</button>
+	{/if}
 
 	<!-- Spacer pushes Settings to the bottom of the rail -->
 	<div class="flex-1 max-md:hidden"></div>
@@ -101,6 +121,6 @@
 				? 'text-accent-fg bg-accent/10'
 				: 'text-text-tertiary hover:text-text hover:bg-surface-hover'}"
 	>
-		<Icon name="settings" size={20} />
+		<Icon name="settings" size={$isPhone ? 20 : 18} />
 	</a>
 </div>

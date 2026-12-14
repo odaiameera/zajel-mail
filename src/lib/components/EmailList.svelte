@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ZajelBird from './ZajelBird.svelte';
+	import { shortcutLabel } from '$lib/utils/platform';
 	import Icon from '$lib/components/Icon.svelte';
 	import EmailListItem from './EmailListItem.svelte';
 	import EmailDetail from './EmailDetail.svelte';
@@ -795,11 +797,15 @@
 				<div class="flex items-center justify-center h-full text-text-tertiary text-sm">Loading…</div>
 			{:else}
 				<div class="h-full grid place-items-center px-6 text-center">
-					<div>
-						<div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-surface-hover grid place-items-center text-text-tertiary">
-							<Icon name="mail" size={20} />
-						</div>
-						<p class="text-sm font-medium text-text">No message selected</p>
+					<!-- Quiet on purpose (review §6): the pigeon, one line, and only
+					     shortcuts that exist. Search (/ or ⌘K) is the one there is;
+					     nothing here asks the assistant anything. -->
+					<div class="flex flex-col items-center gap-3">
+						<ZajelBird size={56} class="opacity-80" />
+						<p class="text-sm font-medium text-text-secondary">Select a message to read</p>
+						<p class="text-xs text-text-tertiary">
+							Search with <kbd class="kbd">/</kbd> or <kbd class="kbd">{shortcutLabel('K')}</kbd>
+						</p>
 					</div>
 				</div>
 			{/if}
