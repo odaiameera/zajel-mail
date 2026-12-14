@@ -8,11 +8,17 @@
 	 * controls: nothing in it takes focus, saves, exports or resets, and it
 	 * never covers the Save bar.
 	 */
-	let { label, title, form, preview }: { label: string; title: string; form: Snippet; preview: Snippet } = $props();
+	let {
+		label,
+		title,
+		form,
+		preview,
+		width = '17rem'
+	}: { label: string; title: string; form: Snippet; preview: Snippet; width?: string } = $props();
 </script>
 
-<div class="@container">
-	<div class="grid gap-x-8 gap-y-2 items-start @[52rem]:grid-cols-[minmax(0,1fr)_17rem]">
+<div class="@container" style="--preview-width: {width}">
+	<div class="grid gap-x-8 gap-y-2 items-start @[52rem]:grid-cols-[minmax(0,1fr)_var(--preview-width)]">
 		<div class="min-w-0">{@render form()}</div>
 		<aside
 			data-settings-preview

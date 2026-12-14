@@ -25,6 +25,13 @@
 	const getReminderAt = getContext<(() => Map<string, string>) | undefined>('reminderAt');
 	const getInboxTabs = getContext<(() => InboxTabsState | null) | undefined>('inboxTabs');
 	const getShowRecipients = getContext<(() => boolean) | undefined>('showRecipients');
+	/**
+	 * Appearance as it is being tried out in Settings, before Save (the
+	 * preview there draws real rows); otherwise the saved choices.
+	 */
+	const getLookOverride = getContext<(() => { avatars?: boolean; externalLogos?: boolean } | undefined) | undefined>('lookOverride');
+	const showAvatar = $derived(getLookOverride?.()?.avatars ?? page.data.appearance?.avatars ?? true);
+	const allowLogo = $derived(getLookOverride?.()?.externalLogos ?? page.data.appearance?.externalLogos ?? true);
 	const getScheduledSends = getContext<
 		(() => Map<string, { sendAt: string; status: string; error: string | null }>) | undefined
 	>('scheduledSends');
@@ -208,14 +215,16 @@
 	<!-- Leading slot: sender avatar by default, swapping to a selection
 	     checkbox on row hover (or whenever the row is selected, so the
 	     selection stays visible after the pointer leaves). -->
-	<div class="relative w-8 h-8 shrink-0">
+	<div class="relative {showAvatar ? 'w-8' : 'w-5'} h-8 shrink-0">
 		<!-- Avatar layer. Also hides on keyboard focus-within so the checkbox
 		     can take its place for keyboard users, not just on pointer hover. -->
 		<div
 			class="absolute inset-0 flex items-center justify-center transition-opacity
 				{selected ? 'opacity-0 pointer-events-none' : 'group-hover:opacity-0 group-hover:pointer-events-none group-focus-within:opacity-0 group-focus-within:pointer-events-none'}"
 		>
-			<SenderAvatar email={senderEmail} name={personName || '?'} size={32} />
+			{#if showAvatar}
+				<SenderAvatar email={senderEmail} name={personName || '?'} size={32} {allowLogo} />
+			{/if}
 		</div>
 		<!-- Checkbox layer (on top so it catches the click when visible).
 		     Revealed on hover OR keyboard focus so it's never an invisible

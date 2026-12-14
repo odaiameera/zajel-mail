@@ -6,7 +6,13 @@ import { PREFERENCES, type PrefKey } from '$lib/preference-keys';
  * what Export writes: a test checks every key is here exactly once.
  */
 export const BACKUP_GROUPS: { label: string; keys: PrefKey[] }[] = [
-	{ label: 'Appearance', keys: ['theme', 'density', 'reading_pane'] },
+	{
+		label: 'Appearance',
+		keys: [
+			'theme', 'accent', 'density', 'preview_lines', 'reading_pane', 'pane_position',
+			'show_avatars', 'external_logos', 'row_separators', 'text_size', 'motion'
+		]
+	},
 	{ label: 'Reading and lists', keys: ['default_sort', 'defaultPageSize', 'conversations', 'mark_read_delay', 'auto_load_images'] },
 	{ label: 'Composer', keys: ['composer_font', 'composer_font_size', 'autosave_interval', 'undo_send_seconds'] },
 	{ label: 'Deleted mail', keys: ['trash_retention_days', 'otp_trash_after_copy'] },

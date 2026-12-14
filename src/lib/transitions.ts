@@ -28,8 +28,13 @@ export function cornerWindow(
  */
 export const SHEET_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 
-/** Whether the system has been asked for less motion. */
+/**
+ * Whether to keep motion down: Settings → Appearance → Motion set to Reduced
+ * or Off (on <html> as data-motion), or the system asking for less.
+ */
 export function prefersReducedMotion(): boolean {
+	const chosen = typeof document !== 'undefined' ? document.documentElement.dataset.motion : undefined;
+	if (chosen === 'reduced' || chosen === 'off') return true;
 	return (
 		typeof window !== 'undefined' &&
 		typeof window.matchMedia === 'function' &&

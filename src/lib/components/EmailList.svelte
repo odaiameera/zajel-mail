@@ -15,7 +15,16 @@
 	import { moveToCategory } from '$lib/categories/api';
 	import { INBOX_CATEGORIES, type InboxCategory, type InboxTabsState } from '$lib/types/categories';
 	import { tabContentIn } from '$lib/transitions';
-	import { LIST_WIDTH, MIN_READING_PANE, listWidth, nudgeWidth, startWidthDrag } from '$lib/stores/paneWidths';
+	import {
+		LIST_HEIGHT,
+		LIST_WIDTH,
+		MIN_READING_PANE,
+		MIN_READING_PANE_HEIGHT,
+		listHeight,
+		listWidth,
+		nudgeWidth,
+		startWidthDrag
+	} from '$lib/stores/paneWidths';
 	import { invalidateAll, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getContext, setContext, untrack } from 'svelte';
@@ -163,6 +172,14 @@
 	// No cap until the row has been measured (0 before the first layout).
 	const listRoom = () => (rowWidth > 0 ? Math.max(LIST_WIDTH.min, rowWidth - MIN_READING_PANE - DIVIDER_PX) : Infinity);
 	const listPx = $derived(rowWidth > 0 ? Math.min(savedListPx, listRoom()) : savedListPx);
+	// Appearance → Reading pane: Right (beside the list) or Bottom (under it).
+	// Below, the list keeps a height you can drag, and the pane at least
+	// MIN_READING_PANE_HEIGHT.
+	const paneBelow = $derived(page.data.appearance?.pane === 'bottom');
+	const savedListHeight = $derived(browser ? $listHeight : ((page.data.paneListHeight as number | undefined) ?? LIST_HEIGHT.fallback));
+	let rowHeight = $state(0);
+	const listHeightRoom = () => (rowHeight > 0 ? Math.max(LIST_HEIGHT.min, rowHeight - MIN_READING_PANE_HEIGHT - DIVIDER_PX) : Infinity);
+	const listHeightPx = $derived(rowHeight > 0 ? Math.min(savedListHeight, listHeightRoom()) : savedListHeight);
 	let dragging = $state(false);
 	let loadingPreview = $state(false);
 	let showMovePicker = $state(false);
@@ -529,6 +546,8 @@
 	const prefetchedSenders = new Set<string>();
 	$effect(() => {
 		if (!browser) return;
+		// No logos from other servers, no warming them up either.
+		if (page.data.appearance?.externalLogos === false || page.data.appearance?.avatars === false) return;
 		const fresh: string[] = [];
 		for (const e of emails) {
 			const addr = e.from?.[0]?.email?.trim().toLowerCase();
@@ -546,10 +565,10 @@
 	});
 </script>
 
-<div class="h-full flex overflow-hidden" bind:clientWidth={rowWidth}>
+<div class="h-full flex {paneOpen && paneBelow ? 'flex-col' : ''} overflow-hidden" bind:clientWidth={rowWidth} bind:clientHeight={rowHeight}>
 	<!-- Email list column -->
-	<div class="flex flex-col shrink-0 min-w-0 overflow-hidden max-md:w-full! max-md:flex-1"
-		style={paneOpen ? `width: ${listPx}px` : 'flex: 1 1 0%; min-width: 0'}>
+	<div class="flex flex-col shrink-0 min-w-0 min-h-0 overflow-hidden max-md:w-full! max-md:flex-1"
+		style={!paneOpen ? 'flex: 1 1 0%; min-width: 0' : paneBelow ? `height: ${listHeightPx}px; width: 100%` : `width: ${listPx}px`}>
 		<!-- 48px, the height of every pane's top bar, so this lines up with the
 		     reading pane's toolbar across the divider. -->
 		<header class="@container ribbon h-12 px-4 border-b border-border flex items-center gap-2 shrink-0">
@@ -734,7 +753,32 @@
 		{/if}
 	</div>
 
-	{#if paneOpen}
+	{#if paneOpen && paneBelow}
+		<!-- The same splitter, lying down: drag or Up/Down to share the height. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+		<div
+			role="separator"
+			aria-orientation="horizontal"
+			aria-label="Resize the message list"
+			aria-valuemin={LIST_HEIGHT.min}
+			aria-valuemax={LIST_HEIGHT.max}
+			aria-valuenow={listHeightPx}
+			tabindex="0"
+			class="max-md:hidden relative z-10 h-px w-full shrink-0 outline-none cursor-row-resize touch-none transition-colors
+				before:absolute before:inset-x-0 before:-top-1 before:-bottom-1 before:content-['']
+				{dragging ? 'bg-accent' : 'bg-border hover:bg-accent/70 focus-visible:bg-accent'}"
+			onpointerdown={(e) => {
+				listHeight.set(listHeightPx);
+				startWidthDrag(e, listHeight, { axis: 'y', max: listHeightRoom, onDragging: (d) => (dragging = d) });
+			}}
+			onkeydown={(e) => {
+				if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+				listHeight.set(listHeightPx);
+				nudgeWidth(e, listHeight, LIST_HEIGHT, listHeightRoom());
+			}}
+			ondblclick={() => listHeight.reset()}
+		></div>
+	{:else if paneOpen}
 		<!-- Drag to share the room between the list and the reading pane;
 		     arrow keys when focused, a double-click for the default. A hairline,
 		     with a wider grab area (the ::before) over both sides. -->
@@ -760,11 +804,14 @@
 			ondblclick={() => listWidth.reset()}
 		></div>
 
+	{/if}
+
+	{#if paneOpen}
 		<!-- The reader is its own place, one step lighter than the list. It also
 		     stands in for the content ground (--color-bg) inside it, so the
 		     conversation's sticky header and message cards, which are drawn on
 		     bg-bg, match the pane instead of the list. -->
-		<div class="max-md:hidden flex-1 overflow-hidden min-w-0 flex flex-col relative bg-reading-pane [--color-bg:var(--color-reading-pane)]">
+		<div class="max-md:hidden flex-1 overflow-hidden min-w-0 min-h-0 flex flex-col relative bg-reading-pane [--color-bg:var(--color-reading-pane)]">
 			{#if loadingPreview}
 				<!-- Thin indeterminate bar — the current message stays visible
 				     underneath while the next one loads. -->

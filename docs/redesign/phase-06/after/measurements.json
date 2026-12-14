@@ -1,0 +1,343 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T05:02:22.557Z",
+  "engine": "Chrome/159.0.8154.59",
+  "controls": [
+    "Theme",
+    "Accent",
+    "Density",
+    "Preview lines",
+    "Reading pane",
+    "Sender pictures",
+    "Logos from other servers",
+    "Lines between messages",
+    "Text size",
+    "Motion"
+  ],
+  "migrationSet": {
+    "theme": 200,
+    "density": 200
+  },
+  "migrationPane": 200,
+  "previousProfile": {
+    "Theme": "Light",
+    "Accent": "Zajel Blue",
+    "Density": "Compact",
+    "Preview lines": "Automatic",
+    "Reading pane": "Hidden",
+    "Text size": "Default",
+    "Motion": "Full"
+  },
+  "previousProfileInbox": {
+    "light": true,
+    "density": "density-compact",
+    "paneSeparator": false
+  },
+  "newProfileReset": 200,
+  "newProfile": {
+    "Theme": "Dark",
+    "Accent": "Zajel Blue",
+    "Density": "Standard",
+    "Preview lines": "Automatic",
+    "Reading pane": "Right",
+    "Text size": "Default",
+    "Motion": "Full"
+  },
+  "systemSet": {
+    "theme": 200
+  },
+  "systemTheme": {
+    "osDarkLight": false,
+    "afterOsLight": true,
+    "afterOsDark": false,
+    "reloadUnderOsLight": true
+  },
+  "accents": {
+    "blue": {
+      "dark": {
+        "accent": "#2563c7",
+        "whiteOnFill": 5.7,
+        "whiteOnHover": 4.76,
+        "accentTextOnList": 8.36,
+        "focusOnList": 8.36,
+        "focusOnSelected": 6.52,
+        "unreadOnList": 4.77,
+        "unreadOnSelected": 3.72,
+        "unreadOnHover": 4.17,
+        "mutedOnSelected": 5.58,
+        "textOnSelected": 11.8
+      },
+      "light": {
+        "accent": "#0969da",
+        "whiteOnFill": 5.18,
+        "whiteOnHover": 7.5,
+        "accentTextOnList": 5.18,
+        "focusOnList": 5.18,
+        "focusOnSelected": 4.65,
+        "unreadOnList": 5.18,
+        "unreadOnSelected": 4.65,
+        "unreadOnHover": 4.65,
+        "mutedOnSelected": 4.07,
+        "textOnSelected": 14.3
+      }
+    },
+    "indigo": {
+      "dark": {
+        "accent": "#4d5ad5",
+        "whiteOnFill": 5.57,
+        "whiteOnHover": 4.83,
+        "accentTextOnList": 8.22,
+        "focusOnList": 8.22,
+        "focusOnSelected": 5.91,
+        "unreadOnList": 4.81,
+        "unreadOnSelected": 3.46,
+        "unreadOnHover": 4.21,
+        "mutedOnSelected": 5.14,
+        "textOnSelected": 10.89
+      },
+      "light": {
+        "accent": "#4d5ad5",
+        "whiteOnFill": 5.57,
+        "whiteOnHover": 8.4,
+        "accentTextOnList": 5.57,
+        "focusOnList": 5.57,
+        "focusOnSelected": 5,
+        "unreadOnList": 5.57,
+        "unreadOnSelected": 5,
+        "unreadOnHover": 5,
+        "mutedOnSelected": 4.07,
+        "textOnSelected": 14.3
+      }
+    },
+    "violet": {
+      "dark": {
+        "accent": "#7b4bcf",
+        "whiteOnFill": 5.59,
+        "whiteOnHover": 4.85,
+        "accentTextOnList": 8.2,
+        "focusOnList": 8.2,
+        "focusOnSelected": 5.97,
+        "unreadOnList": 4.79,
+        "unreadOnSelected": 3.49,
+        "unreadOnHover": 4.19,
+        "mutedOnSelected": 5.21,
+        "textOnSelected": 11.03
+      },
+      "light": {
+        "accent": "#7b4bcf",
+        "whiteOnFill": 5.59,
+        "whiteOnHover": 8.36,
+        "accentTextOnList": 5.59,
+        "focusOnList": 5.59,
+        "focusOnSelected": 5.01,
+        "unreadOnList": 5.59,
+        "unreadOnSelected": 5.01,
+        "unreadOnHover": 5.01,
+        "mutedOnSelected": 4.07,
+        "textOnSelected": 14.3
+      }
+    },
+    "teal": {
+      "dark": {
+        "accent": "#137370",
+        "whiteOnFill": 5.7,
+        "whiteOnHover": 4.81,
+        "accentTextOnList": 8.26,
+        "focusOnList": 8.26,
+        "focusOnSelected": 5.96,
+        "unreadOnList": 4.85,
+        "unreadOnSelected": 3.51,
+        "unreadOnHover": 4.25,
+        "mutedOnSelected": 5.17,
+        "textOnSelected": 10.94
+      },
+      "light": {
+        "accent": "#137370",
+        "whiteOnFill": 5.7,
+        "whiteOnHover": 8.34,
+        "accentTextOnList": 5.7,
+        "focusOnList": 5.7,
+        "focusOnSelected": 5.12,
+        "unreadOnList": 5.7,
+        "unreadOnSelected": 5.12,
+        "unreadOnHover": 5.12,
+        "mutedOnSelected": 4.07,
+        "textOnSelected": 14.3
+      }
+    },
+    "emerald": {
+      "dark": {
+        "accent": "#1f7550",
+        "whiteOnFill": 5.63,
+        "whiteOnHover": 4.87,
+        "accentTextOnList": 8.25,
+        "focusOnList": 8.25,
+        "focusOnSelected": 6.04,
+        "unreadOnList": 4.81,
+        "unreadOnSelected": 3.52,
+        "unreadOnHover": 4.21,
+        "mutedOnSelected": 5.24,
+        "textOnSelected": 11.08
+      },
+      "light": {
+        "accent": "#1f7550",
+        "whiteOnFill": 5.63,
+        "whiteOnHover": 8.41,
+        "accentTextOnList": 5.63,
+        "focusOnList": 5.63,
+        "focusOnSelected": 5.05,
+        "unreadOnList": 5.63,
+        "unreadOnSelected": 5.05,
+        "unreadOnHover": 5.05,
+        "mutedOnSelected": 4.07,
+        "textOnSelected": 14.3
+      }
+    },
+    "orange": {
+      "dark": {
+        "accent": "#ac4a11",
+        "whiteOnFill": 5.56,
+        "whiteOnHover": 4.82,
+        "accentTextOnList": 8.2,
+        "focusOnList": 8.2,
+        "focusOnSelected": 5.99,
+        "unreadOnList": 4.85,
+        "unreadOnSelected": 3.54,
+        "unreadOnHover": 4.25,
+        "mutedOnSelected": 5.23,
+        "textOnSelected": 11.06
+      },
+      "light": {
+        "accent": "#ac4a11",
+        "whiteOnFill": 5.56,
+        "whiteOnHover": 8.33,
+        "accentTextOnList": 5.56,
+        "focusOnList": 5.56,
+        "focusOnSelected": 4.99,
+        "unreadOnList": 5.56,
+        "unreadOnSelected": 4.99,
+        "unreadOnHover": 4.99,
+        "mutedOnSelected": 4.07,
+        "textOnSelected": 14.3
+      }
+    },
+    "graphite": {
+      "dark": {
+        "accent": "#5d6877",
+        "whiteOnFill": 5.64,
+        "whiteOnHover": 4.83,
+        "accentTextOnList": 8.21,
+        "focusOnList": 8.21,
+        "focusOnSelected": 5.92,
+        "unreadOnList": 4.78,
+        "unreadOnSelected": 3.45,
+        "unreadOnHover": 4.19,
+        "mutedOnSelected": 5.16,
+        "textOnSelected": 10.93
+      },
+      "light": {
+        "accent": "#5d6877",
+        "whiteOnFill": 5.64,
+        "whiteOnHover": 8.42,
+        "accentTextOnList": 5.64,
+        "focusOnList": 5.64,
+        "focusOnSelected": 5.06,
+        "unreadOnList": 5.64,
+        "unreadOnSelected": 5.06,
+        "unreadOnHover": 5.06,
+        "mutedOnSelected": 4.07,
+        "textOnSelected": 14.3
+      }
+    }
+  },
+  "linesSet": {
+    "density": 200,
+    "appearance": 200
+  },
+  "compactThreeLarge": {
+    "fontSize": "18px",
+    "heights": [
+      110
+    ],
+    "clippedRows": 0,
+    "previewLines": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "senderClipped": 0
+  },
+  "bottomSet": {
+    "appearance": 200
+  },
+  "bottom": {
+    "now": "320",
+    "afterKeys": "352"
+  },
+  "hiddenSet": {
+    "appearance": 200
+  },
+  "hidden": {
+    "path": "/email/e09",
+    "composer": "popup"
+  },
+  "logosOffSet": {
+    "appearance": 200
+  },
+  "logoRequestsOff": 0,
+  "logoRequestsOn": 29,
+  "avatarsOffSet": {
+    "appearance": 200
+  },
+  "logoRequestsAvatarsOff": 0,
+  "avatarsOffRow": {
+    "inset": "3rem",
+    "divider": "none",
+    "avatarImgs": 0
+  },
+  "sampleState": {
+    "inert": true,
+    "accent": "teal",
+    "lines": "2",
+    "cls": "theme-scope-dark density-comfortable text-scope-default rounded-[var(--radius-button)] overflow-hidden border border-border bg-bg text-text",
+    "rows": 4,
+    "rowHeight": 82
+  },
+  "realState": {
+    "accent": "teal",
+    "lines": "2",
+    "rowHeight": 82,
+    "bottom": true
+  },
+  "beforeReset": {
+    "signatures": 1,
+    "rules": 0
+  },
+  "resetNote": "Appearance is back to its defaults.",
+  "afterReset": {
+    "signatures": 1,
+    "rules": 0
+  },
+  "afterResetChoices": {
+    "Theme": "Dark",
+    "Accent": "Zajel Blue",
+    "Density": "Standard",
+    "Preview lines": "Automatic",
+    "Reading pane": "Right",
+    "Text size": "Default",
+    "Motion": "Full"
+  },
+  "narrowStacked": {
+    "previewBelowForm": true
+  },
+  "zoomOverflow": false
+}

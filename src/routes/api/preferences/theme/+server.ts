@@ -10,8 +10,8 @@ import { writePreferences } from '$lib/server/preferences';
 export const POST: RequestHandler = async ({ request, cookies, locals }) => {
 	if (!locals.user) error(401, 'Not signed in');
 	const { value } = (await request.json()) as { value?: string };
-	if (value !== 'dark' && value !== 'light') {
-		return json({ error: 'value must be dark or light' }, { status: 400 });
+	if (value !== 'dark' && value !== 'light' && value !== 'system') {
+		return json({ error: 'value must be system, light or dark' }, { status: 400 });
 	}
 	writePreferences(locals.user.id, { theme: value }, cookies);
 	return json({ success: true });

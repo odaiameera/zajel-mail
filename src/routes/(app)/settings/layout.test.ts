@@ -121,13 +121,13 @@ describe('the settings Save bar', () => {
 		await rerender({ page: Appearance, data } as never);
 		expect(barShown()).toBe(false);
 		expect(screen.queryByText('Saved')).toBeNull();
-		await fireEvent.click(screen.getByRole('switch', { name: 'Reading pane' }));
+		await fireEvent.click(screen.getByRole('switch', { name: 'Sender pictures' }));
 		await fireEvent.click(saveButton()!);
 		expect(await screen.findByText('Saved')).toBeTruthy();
 
 		expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
 			'/api/preferences/calendar',
-			'/api/preferences/reading-pane'
+			'/api/preferences/appearance'
 		]);
 	});
 
@@ -137,11 +137,11 @@ describe('the settings Save bar', () => {
 		// menu does it: the new page is there before the old one is taken down.
 		await rerender({ page: Appearance, data } as never);
 		expect(barShown()).toBe(false);
-		await fireEvent.click(screen.getByRole('switch', { name: 'Reading pane' }));
+		await fireEvent.click(screen.getByRole('switch', { name: 'Sender pictures' }));
 		expect(barShown()).toBe(true);
 		await fireEvent.click(saveButton()!);
 		expect(await screen.findByText('Saved')).toBeTruthy();
-		expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/preferences/reading-pane']);
+		expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/preferences/appearance']);
 
 		// And back again.
 		await rerender({ page: Calendar, data } as never);

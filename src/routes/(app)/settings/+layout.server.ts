@@ -5,6 +5,7 @@ import { getDisplayName } from '$lib/server/db/queries/app-prefs';
 import { parseTrashRetentionDays } from '$lib/constants/trash-retention';
 import { parseUndoSendSeconds } from '$lib/server/compose-input';
 import { parseDensity, parseMailSort, parseMarkReadDelay } from '$lib/mail-prefs';
+import { readAppearance } from '$lib/appearance';
 import { notifiedFolders } from '$lib/settings/notification-folders';
 
 function num(value: string | undefined, fallback: number): number {
@@ -45,6 +46,7 @@ export const load: LayoutServerLoad = async ({ cookies, locals, parent }) => {
 		displayName: getDisplayName(locals.user.id) ?? '',
 		// Appearance
 		theme: prefs.theme ?? 'dark',
+		appearance: readAppearance(prefs),
 		density: parseDensity(prefs.density),
 		readingPane: prefs.reading_pane ?? 'on',
 		// Composer

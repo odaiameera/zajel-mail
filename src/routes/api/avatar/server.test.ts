@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ getAvatar: vi.fn() }));
+const mocks = vi.hoisted(() => ({ getAvatar: vi.fn(), logos: vi.fn(() => true) }));
 vi.mock('$lib/server/avatars', () => ({ getAvatar: mocks.getAvatar }));
+vi.mock('$lib/server/preferences', () => ({ externalLogosAllowed: mocks.logos }));
 
 import { GET } from './+server';
 
@@ -19,6 +20,7 @@ function call(email: string | null, signedIn = true, headers: Record<string, str
 
 beforeEach(() => {
 	mocks.getAvatar.mockReset();
+	mocks.logos.mockReset().mockReturnValue(true);
 });
 
 describe('GET /api/avatar', () => {
@@ -48,5 +50,12 @@ describe('GET /api/avatar', () => {
 		const again = await call('a@brand.test', true, { 'if-none-match': etag });
 		expect(again.status).toBe(304);
 		expect(again.headers.get('content-security-policy')).toContain('sandbox');
+	});
+
+	it('looks nothing up when sender logos are switched off', async () => {
+		mocks.logos.mockReturnValue(false);
+		const res = await call('someone@example.test');
+		expect(res.status).toBe(204);
+		expect(mocks.getAvatar).not.toHaveBeenCalled();
 	});
 });

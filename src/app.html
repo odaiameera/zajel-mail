@@ -22,7 +22,7 @@
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 		<meta name="apple-mobile-web-app-title" content="Zajel Mail" />
 		<script nonce="%sveltekit.nonce%">
-			try{if(document.cookie.match(/theme=([^;]+)/)?.[1]==='light'){document.documentElement.classList.add('light');document.querySelector('meta[name=theme-color]')?.setAttribute('content','#f6f8fa')}}catch(e){}
+			try{var c=document.cookie,t=c.match(/(?:^|; )theme=([^;]+)/)?.[1];if(t==='light'||(t==='system'&&matchMedia('(prefers-color-scheme: light)').matches)){document.documentElement.classList.add('light');document.querySelector('meta[name=theme-color]')?.setAttribute('content','#f6f8fa')}var l=c.match(/(?:^|; )look=([^;]+)/)?.[1];if(l){var p=new URLSearchParams(decodeURIComponent(l)),d=document.documentElement.dataset,a=p.get('a'),s=p.get('t'),m=p.get('m');if(a)d.accent=a;if(s)d.textSize=s;if(m)d.motion=m;else if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.motion='reduced'}}catch(e){}
 		</script>
 		%sveltekit.head%
 	</head>

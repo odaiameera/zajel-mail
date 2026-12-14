@@ -18,12 +18,17 @@ export interface PaneLimits {
 
 export const SIDEBAR_WIDTH: PaneLimits = { min: 180, max: 400, fallback: 224 };
 export const LIST_WIDTH: PaneLimits = { min: 280, max: 900, fallback: 420 };
+/** The list's height when the reading pane sits below it (Appearance → Bottom). */
+export const LIST_HEIGHT: PaneLimits = { min: 160, max: 1200, fallback: 320 };
+/** The reading pane never gets shorter than this when the list is dragged down. */
+export const MIN_READING_PANE_HEIGHT = 240;
 
 /** The reading pane never gets narrower than this when the list is dragged. */
 export const MIN_READING_PANE = 360;
 
 export const SIDEBAR_COOKIE = 'pane_sidebar_width';
 export const LIST_COOKIE = 'pane_list_width';
+export const LIST_HEIGHT_COOKIE = 'pane_list_height';
 
 /** What the shell's left column is showing: Mail's folders, another app's panel, or nothing. */
 export type PanelKind = 'mail' | 'app' | 'none';
@@ -86,6 +91,7 @@ function paneWidth(cookie: string, limits: PaneLimits): PaneWidth {
 
 export const sidebarWidth = paneWidth(SIDEBAR_COOKIE, SIDEBAR_WIDTH);
 export const listWidth = paneWidth(LIST_COOKIE, LIST_WIDTH);
+export const listHeight = paneWidth(LIST_HEIGHT_COOKIE, LIST_HEIGHT);
 
 /**
  * Drag a divider: the width follows the pointer from where the drag began,
@@ -96,23 +102,24 @@ export const listWidth = paneWidth(LIST_COOKIE, LIST_WIDTH);
 export function startWidthDrag(
 	e: PointerEvent,
 	width: PaneWidth,
-	opts: { max?: () => number; onDragging?: (dragging: boolean) => void } = {}
+	opts: { max?: () => number; onDragging?: (dragging: boolean) => void; axis?: 'x' | 'y' } = {}
 ): void {
 	if (e.button !== 0) return;
 	e.preventDefault();
 	const handle = e.currentTarget as HTMLElement;
 	handle.setPointerCapture?.(e.pointerId);
-	const startX = e.clientX;
+	const vertical = opts.axis === 'y';
+	const startX = vertical ? e.clientY : e.clientX;
 	let start = 0;
 	width.subscribe((v) => (start = v))();
 	const body = document.body.style;
 	const saved = { cursor: body.cursor, userSelect: body.userSelect };
-	body.cursor = 'col-resize';
+	body.cursor = vertical ? 'row-resize' : 'col-resize';
 	body.userSelect = 'none';
 	opts.onDragging?.(true);
 
 	const move = (ev: PointerEvent) => {
-		const next = start + (ev.clientX - startX);
+		const next = start + ((vertical ? ev.clientY : ev.clientX) - startX);
 		width.set(Math.min(next, opts.max?.() ?? Infinity));
 	};
 	const end = () => {
@@ -134,8 +141,8 @@ export function nudgeWidth(e: KeyboardEvent, width: PaneWidth, limits: PaneLimit
 	const step = e.shiftKey ? 64 : 16;
 	const cap = (v: number) => Math.min(v, max);
 	let handled = true;
-	if (e.key === 'ArrowLeft') width.update((v) => cap(v - step));
-	else if (e.key === 'ArrowRight') width.update((v) => cap(v + step));
+	if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') width.update((v) => cap(v - step));
+	else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') width.update((v) => cap(v + step));
 	else if (e.key === 'Home') width.set(limits.min);
 	else if (e.key === 'End') width.set(cap(limits.max));
 	else handled = false;

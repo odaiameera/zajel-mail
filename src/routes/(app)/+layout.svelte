@@ -17,7 +17,8 @@
 	import { onMount, setContext, untrack, type Snippet } from 'svelte';
 	import { APP_PANEL, type AppPanelContext } from '$lib/app-panel';
 	import { createReadingPaneStore } from '$lib/stores/readingPane';
-	import { applyTheme } from '$lib/theme';
+	import { applyLook, applyTheme, watchSystemTheme } from '$lib/theme';
+	import { externalLogos } from '$lib/stores/appearance';
 	import { profilePhoto } from '$lib/stores/profilePhoto';
 	import { realtime } from '$lib/stores/realtime';
 	import { calendarNotify } from '$lib/stores/calendarNotify';
@@ -30,6 +31,7 @@
 		SIDEBAR_WIDTH,
 		leftColumnWidth,
 		listWidth as listPane,
+		listHeight as listHeightPane,
 		nudgeWidth,
 		sidebarWidth as sidebarPane,
 		startWidthDrag
@@ -57,6 +59,14 @@
 	// Settings before Save isn't taken back by new mail arriving.
 	const savedTheme = $derived(data.theme);
 	$effect(() => applyTheme(savedTheme));
+	// System follows the operating system's setting as it changes.
+	$effect(() => watchSystemTheme(savedTheme));
+	// The rest of the look on <html> (accent, text size, motion), and whether
+	// avatars may show logos from other servers. The first paint takes the
+	// first three from a cookie too (see app.html).
+	const look = $derived(data.appearance);
+	$effect(() => applyLook({ accent: look.accent, textSize: look.textSize, motion: look.motion }));
+	$effect(() => externalLogos.set(look.externalLogos));
 	// Signatures, sending addresses and the per-account settings are loaded
 	// into a store when the app opens. They belong to the account in use, so
 	// switching account fetches them again: the composer went on offering
@@ -168,6 +178,7 @@
 		untrack(() => {
 			sidebarPane.set(data.paneSidebarWidth);
 			listPane.set(data.paneListWidth);
+			listHeightPane.set(data.paneListHeight);
 		});
 	}
 	const sidebarPx = $derived(browser ? $sidebarPane : data.paneSidebarWidth);
@@ -552,6 +563,9 @@
 	class="app-shell h-[var(--app-height)] overflow-hidden bg-surface grid grid-cols-1 grid-rows-[auto_1fr_auto] md:grid-rows-[auto_1fr] md:[grid-template-columns:8px_minmax(0,1fr)_0px_52px] lg:[grid-template-columns:var(--shell-cols)]
 		pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:pb-[env(safe-area-inset-bottom)]
 		density-{data.density}"
+	data-preview-lines={data.appearance.previewLines ?? undefined}
+	data-avatars={data.appearance.avatars ? undefined : 'off'}
+	data-separators={data.appearance.separators ? undefined : 'off'}
 	style="--shell-cols: {sidebarWidth} minmax(0, 1fr) 0px 52px;
 		transition: {resizingSidebar ? 'none' : 'grid-template-columns 0.3s ease'};"
 >
@@ -690,7 +704,7 @@
 						tabindex="0"
 						class="max-lg:hidden absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize touch-none outline-none focus-visible:bg-accent/40"
 						onpointerdown={(e) => startWidthDrag(e, sidebarPane, { max: sidebarMax, onDragging: (d) => (resizingSidebar = d) })}
-						onkeydown={(e) => nudgeWidth(e, sidebarPane, SIDEBAR_WIDTH, sidebarMax())}
+						onkeydown={(e) => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) nudgeWidth(e, sidebarPane, SIDEBAR_WIDTH, sidebarMax()); }}
 						ondblclick={() => sidebarPane.reset()}
 					></div>
 				{/if}
