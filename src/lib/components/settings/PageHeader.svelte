@@ -10,7 +10,7 @@
 </script>
 
 <header class="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-	<h1 tabindex="-1" class="text-[1.75rem] leading-9 font-semibold tracking-tight text-text outline-none">{title}</h1>
+	<h1 tabindex="-1" class="type-page-heading leading-9 text-text outline-none">{title}</h1>
 	{#if actions}
 		<div class="flex items-center gap-2">{@render actions()}</div>
 	{/if}

@@ -8,6 +8,7 @@
 	import { useDraft } from '$lib/settings/draft.svelte';
 	import { sendJson } from '$lib/settings/send';
 	import { AUTOSAVE_PRESETS, CUSTOM, autosavePreset, autosaveSeconds } from '$lib/settings/timing-presets';
+	import WithPreview from '$lib/components/settings/WithPreview.svelte';
 	import type { LayoutData } from '../$types';
 
 	/**
@@ -65,65 +66,93 @@
 		}
 	});
 
+	/** The family as the composer writes it, with the same fallbacks (see ComposerShell). */
+	function fontStack(name: string): string {
+		return `'${name}', 'Segoe UI', Arial, sans-serif`;
+	}
+
 	const fonts = [
 		'Calibri', 'Segoe UI', 'Arial', 'Helvetica', 'Georgia', 'Times New Roman',
 		'Courier New', 'Verdana', 'Tahoma', 'Trebuchet MS'
 	];
 </script>
 
-<Section title="Composer" id="composer">
-	<SettingRow title="Font">
-		{#snippet control()}
-			<Select
-				value={draft.value.font}
-				ariaLabel="Default font"
-				onchange={(v) => (draft.value.font = v)}
-				options={fonts.map((f) => ({ value: f, label: f }))}
-			/>
-			<Select
-				value={draft.value.fontSize}
-				ariaLabel="Default font size"
-				onchange={(v) => (draft.value.fontSize = v)}
-				options={['8', '9', '10', '11', '12', '14', '16', '18', '20', '24'].map((v) => ({ value: v, label: `${v} pt` }))}
-			/>
-		{/snippet}
-	</SettingRow>
-
-	<SettingRow title="Undo send">
-		{#snippet control()}
-			<Select
-				value={draft.value.undoSendSeconds}
-				ariaLabel="Undo send"
-				onchange={(v) => (draft.value.undoSendSeconds = v)}
-				options={[
-					{ value: '0', label: 'Off' },
-					{ value: '5', label: '5 seconds' },
-					{ value: '10', label: '10 seconds' },
-					{ value: '20', label: '20 seconds' },
-					{ value: '30', label: '30 seconds' }
-				]}
-			/>
-		{/snippet}
-	</SettingRow>
-
-	<SettingRow title="Save drafts every" description="How often a message being written is saved to Drafts.">
-		{#snippet control()}
-			<Select
-				value={draft.value.autoSavePreset}
-				ariaLabel="Save drafts every"
-				onchange={(v) => (draft.value.autoSavePreset = v)}
-				options={[...AUTOSAVE_PRESETS.map((s) => ({ value: String(s), label: `${s} seconds` })), { value: CUSTOM, label: 'Custom' }]}
-			/>
-			{#if draft.value.autoSavePreset === CUSTOM}
-				<NumberInput
-					bind:value={draft.value.autoSaveInterval}
-					min={AUTO_SAVE_MIN}
-					max={AUTO_SAVE_MAX}
-					ariaLabel="Save drafts every (seconds)"
-					width="80px"
-				/>
-				<span class="text-sm text-text-tertiary">seconds</span>
-			{/if}
-		{/snippet}
-	</SettingRow>
-</Section>
+<!-- The composer's defaults, beside a made-up message drawn with them: it
+     follows the choices as they are made, before Save, and sends nothing. -->
+<WithPreview label="Composer example" title="Example">
+	{#snippet form()}
+		<Section title="Composer" id="composer">
+			<SettingRow title="Font">
+				{#snippet control()}
+					<Select
+						value={draft.value.font}
+						ariaLabel="Default font"
+						onchange={(v) => (draft.value.font = v)}
+						options={fonts.map((f) => ({ value: f, label: f }))}
+					/>
+					<Select
+						value={draft.value.fontSize}
+						ariaLabel="Default font size"
+						onchange={(v) => (draft.value.fontSize = v)}
+						options={['8', '9', '10', '11', '12', '14', '16', '18', '20', '24'].map((v) => ({ value: v, label: `${v} pt` }))}
+					/>
+				{/snippet}
+			</SettingRow>
+		
+			<SettingRow title="Undo send">
+				{#snippet control()}
+					<Select
+						value={draft.value.undoSendSeconds}
+						ariaLabel="Undo send"
+						onchange={(v) => (draft.value.undoSendSeconds = v)}
+						options={[
+							{ value: '0', label: 'Off' },
+							{ value: '5', label: '5 seconds' },
+							{ value: '10', label: '10 seconds' },
+							{ value: '20', label: '20 seconds' },
+							{ value: '30', label: '30 seconds' }
+						]}
+					/>
+				{/snippet}
+			</SettingRow>
+		
+			<SettingRow title="Save drafts every" description="How often a message being written is saved to Drafts.">
+				{#snippet control()}
+					<Select
+						value={draft.value.autoSavePreset}
+						ariaLabel="Save drafts every"
+						onchange={(v) => (draft.value.autoSavePreset = v)}
+						options={[...AUTOSAVE_PRESETS.map((s) => ({ value: String(s), label: `${s} seconds` })), { value: CUSTOM, label: 'Custom' }]}
+					/>
+					{#if draft.value.autoSavePreset === CUSTOM}
+						<NumberInput
+							bind:value={draft.value.autoSaveInterval}
+							min={AUTO_SAVE_MIN}
+							max={AUTO_SAVE_MAX}
+							ariaLabel="Save drafts every (seconds)"
+							width="80px"
+						/>
+						<span class="text-sm text-text-tertiary">seconds</span>
+					{/if}
+				{/snippet}
+			</SettingRow>
+		</Section>
+	{/snippet}
+	{#snippet preview()}
+		<div class="rounded-[var(--radius-button)] border border-border bg-bg overflow-hidden text-[0.8125rem]">
+			<div class="px-3 py-2 border-b border-border text-text font-medium">New message</div>
+			<div class="px-3 py-1.5 border-b border-border/60 flex gap-2"><span class="w-12 text-text-tertiary">To</span><span class="text-text-secondary">Mira Sato</span></div>
+			<div class="px-3 py-1.5 border-b border-border/60 flex gap-2"><span class="w-12 text-text-tertiary">Subject</span><span class="text-text font-semibold">Notes from Friday</span></div>
+			<div class="px-3 py-3 text-text leading-relaxed" data-composer-sample style="font-family: {fontStack(draft.value.font)}; font-size: {draft.value.fontSize}pt;">
+				Hi Mira, here are the notes from Friday’s review. The two open questions are at the end.
+				<p class="mt-3 opacity-70">Your signature goes here</p>
+			</div>
+		</div>
+		<dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[0.8125rem]">
+			<dt class="text-text-tertiary">Undo send</dt>
+			<dd class="text-text-secondary">{draft.value.undoSendSeconds === '0' ? 'Off' : `${draft.value.undoSendSeconds} seconds`}</dd>
+			<dt class="text-text-tertiary">Drafts saved</dt>
+			<dd class="text-text-secondary">every {autosaveSeconds(draft.value.autoSavePreset, draft.value.autoSaveInterval) ?? '…'} seconds</dd>
+		</dl>
+	{/snippet}
+</WithPreview>

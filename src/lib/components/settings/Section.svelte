@@ -33,10 +33,10 @@
 
 <section {id} class="mb-8 scroll-mt-6" aria-labelledby={title ? labelId : undefined}>
 	{#if title || action}
-		<div class="flex items-center justify-between gap-3 min-h-8 mb-1.5">
+		<div class="flex items-center justify-between gap-3 min-h-8 mb-2">
 			{#if title}
 				<!-- Focusable by script: a page sends focus here when what had it is gone. -->
-				<h2 id={labelId} tabindex="-1" class="text-[0.8125rem] font-semibold text-text-tertiary outline-none">{title}</h2>
+				<h2 id={labelId} tabindex="-1" class="type-section-heading text-text outline-none">{title}</h2>
 			{/if}
 			{#if action}
 				<div class="flex items-center gap-2 ml-auto">{@render action()}</div>
