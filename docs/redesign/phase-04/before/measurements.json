@@ -1,0 +1,236 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T04:16:35.918Z",
+  "engine": "Chrome/159.0.8154.59",
+  "signatureCreated": 201,
+  "openMode": {
+    "mode": "popup",
+    "rect": {
+      "x": 880,
+      "y": 224,
+      "w": 480,
+      "h": 640
+    },
+    "html": "<div><br></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "Layla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "",
+    "recipients": [],
+    "attachments": [],
+    "status": "Save draft",
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Full screen",
+      "Save draft and close"
+    ]
+  },
+  "filled": {
+    "mode": "popup",
+    "rect": {
+      "x": 880,
+      "y": 224,
+      "w": 480,
+      "h": 640
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": "Save draft",
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Full screen",
+      "Save draft and close"
+    ]
+  },
+  "focusMode": {
+    "mode": "fullscreen",
+    "rect": {
+      "x": 170,
+      "y": 72,
+      "w": 1100,
+      "h": 756
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": "Save draft",
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Exit full screen",
+      "Save draft and close"
+    ]
+  },
+  "failedSave": {
+    "mode": "popup",
+    "rect": {
+      "x": 880,
+      "y": 224,
+      "w": 480,
+      "h": 640
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": "Save draft",
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Full screen",
+      "Save draft and close"
+    ]
+  },
+  "draftsWhileFailing": 0,
+  "retryShown": false,
+  "afterRetry": {
+    "mode": "popup",
+    "rect": {
+      "x": 880,
+      "y": 224,
+      "w": 480,
+      "h": 640
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": "Save draft",
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Full screen",
+      "Save draft and close"
+    ]
+  },
+  "draftsAfterRetry": 0,
+  "toolbarDefault": {
+    "mode": "popup",
+    "rect": {
+      "x": 880,
+      "y": 224,
+      "w": 480,
+      "h": 640
+    },
+    "html": "<div><br></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "Layla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "",
+    "recipients": [],
+    "attachments": [],
+    "status": "Save draft",
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Full screen",
+      "Save draft and close"
+    ]
+  },
+  "fromRevealed": false,
+  "rtl": {
+    "rtlBlocks": 1
+  },
+  "settingsRows": [
+    {
+      "label": "Default sort",
+      "value": "date_desc"
+    },
+    {
+      "label": "Conversation view",
+      "value": ""
+    },
+    {
+      "label": "Messages per page",
+      "value": "50"
+    },
+    {
+      "label": "Auto-load remote images",
+      "value": "contacts_only"
+    },
+    {
+      "label": "Empty Trash automatically",
+      "value": "0"
+    },
+    {
+      "label": "Trash sign-in codes after copying",
+      "value": ""
+    },
+    {
+      "label": "Default font",
+      "value": "Calibri"
+    },
+    {
+      "label": "Default font size",
+      "value": "12"
+    },
+    {
+      "label": "Undo send",
+      "value": "10"
+    }
+  ],
+  "phone": {
+    "mode": "popup",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844
+    },
+    "html": "<div><br></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "Layla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "",
+    "recipients": [],
+    "attachments": [],
+    "status": "Save draft",
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Full screen",
+      "Save draft and close"
+    ]
+  }
+}

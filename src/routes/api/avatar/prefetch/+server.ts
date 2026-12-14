@@ -1,5 +1,6 @@
 import type { RequestHandler } from './$types';
 import { enqueuePrefetch } from '$lib/server/avatars';
+import { externalLogosAllowed } from '$lib/server/preferences';
 
 /**
  * POST /api/avatar/prefetch  { emails: string[] }
@@ -23,8 +24,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const raw = (body as { emails?: unknown })?.emails;
 	if (!Array.isArray(raw)) return new Response(null, { status: 400 });
 
-	const emails = raw.filter((e): e is string => typeof e === 'string').slice(0, MAX_BATCH);
-	enqueuePrefetch(emails);
+	// Sender logos switched off: nothing is looked up, now or later.
+	const emails = externalLogosAllowed(locals.user.id)
+		? raw.filter((e): e is string => typeof e === 'string').slice(0, MAX_BATCH)
+		: [];
+	if (emails.length > 0) enqueuePrefetch(emails);
 
 	return new Response(JSON.stringify({ queued: emails.length }), {
 		status: 202,

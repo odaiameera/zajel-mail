@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
-  "theme_color": "#010409",
-  "background_color": "#010409",
+  "theme_color": "#080b10",
+  "background_color": "#080b10",
   "categories": ["productivity", "email"],
   "icons": [
     { "src": "/favicon-32.png", "type": "image/png", "sizes": "32x32", "purpose": "any" },

@@ -1,20 +1,28 @@
 <script lang="ts">
 	import { avatarColor, initial, normalizeEmail } from '$lib/utils/avatar';
+	import { externalLogos } from '$lib/stores/appearance';
 
 	let {
 		email,
 		name = '',
-		size = 32
+		size = 32,
+		allowLogo
 	}: {
 		email: string | null | undefined;
 		name?: string | null;
 		size?: number;
+		/**
+		 * Whether to ask for a logo or photo at all. Defaults to Settings →
+		 * Appearance → Sender logos; off, it is the initials and no request.
+		 */
+		allowLogo?: boolean;
 	} = $props();
 
 	const normalized = $derived(normalizeEmail(email));
 	const letter = $derived(initial(name, normalized));
 	const bg = $derived(avatarColor(normalized || letter));
-	const src = $derived(normalized ? `/api/avatar?email=${encodeURIComponent(normalized)}` : '');
+	const logos = $derived(allowLogo ?? $externalLogos);
+	const src = $derived(normalized && logos ? `/api/avatar?email=${encodeURIComponent(normalized)}` : '');
 
 	/**
 	 * The plate a transparent mark sits on. White suits the overwhelming

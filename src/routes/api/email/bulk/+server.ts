@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { createClient } from '$lib/jmap/auth';
-import { markEmails, destroyEmails, emailsInMailbox, EmailUpdateError } from '$lib/jmap/email';
+import { markEmails, flagEmails, destroyEmails, emailsInMailbox, EmailUpdateError } from '$lib/jmap/email';
 import { getMailboxes } from '$lib/jmap/mailbox';
 import { isInboxCategory } from '$lib/types/categories';
 import { FilingError, fileInto, markNotSpam, markSpam, moveToArchive, moveToTrash } from '$lib/server/filing';
@@ -112,6 +112,12 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			// In batches, like the moves: the messages the server refused are
 			// named, and the rest are written whatever happens to those.
 			return report(ids, await refusedIds(() => markEmails(client, accountId, ids, action === 'markRead')));
+		}
+
+		// Star on a conversation row reaches its newest message, Unstar every
+		// starred one: neither need be the message the row is built on.
+		if (action === 'flag' || action === 'unflag') {
+			return report(ids, await refusedIds(() => flagEmails(client, accountId, ids, action === 'flag')));
 		}
 
 		return json({ error: `Unknown action: ${action}` }, { status: 400 });

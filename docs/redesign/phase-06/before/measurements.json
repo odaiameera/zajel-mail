@@ -1,0 +1,71 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T05:00:31.565Z",
+  "engine": "Chrome/159.0.8154.59",
+  "controls": [
+    "Theme",
+    "Density",
+    "Reading pane"
+  ],
+  "migrationSet": {
+    "theme": 200,
+    "density": 200
+  },
+  "migrationPane": 200,
+  "previousProfile": {
+    "Theme": "Light",
+    "Density": "Compact"
+  },
+  "previousProfileInbox": {
+    "light": true,
+    "density": "density-compact",
+    "paneSeparator": false
+  },
+  "newProfileReset": 404,
+  "newProfile": {
+    "Theme": "Light",
+    "Density": "Compact"
+  },
+  "logosOffSet": {
+    "appearance": 404
+  },
+  "logoRequestsOff": 40,
+  "logoRequestsOn": 40,
+  "avatarsOffSet": {
+    "appearance": 404
+  },
+  "logoRequestsAvatarsOff": 40,
+  "avatarsOffRow": {
+    "inset": "3.75rem",
+    "divider": "block",
+    "avatarImgs": 50
+  },
+  "linesSet": {
+    "density": 200,
+    "appearance": 404
+  },
+  "compactThreeLarge": {
+    "fontSize": "16px",
+    "heights": [
+      50
+    ],
+    "clippedRows": 0,
+    "previewLines": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "senderClipped": 0
+  },
+  "narrowStacked": null,
+  "zoomOverflow": false
+}

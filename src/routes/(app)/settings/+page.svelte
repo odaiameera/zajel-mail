@@ -2,17 +2,17 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { clusteredSettingsNav, searchSettings } from '$lib/config/settings-nav';
+	import { groupedSettingsNav, searchSettings, settingsHref } from '$lib/config/settings-nav';
 	import { PHONE_QUERY } from '$lib/stores/viewport';
 	import { profilePhoto } from '$lib/stores/profilePhoto';
 	import type { LayoutData } from './$types';
 
 	let { data }: { data: LayoutData } = $props();
 
-	// Accounts is the row with your face on it; the rest are the clusters.
-	const clusters = clusteredSettingsNav()
-		.map((cluster) => cluster.filter((item) => item.slug !== 'accounts'))
-		.filter((cluster) => cluster.length > 0);
+	// Accounts is the row with your face on it; the rest are the groups.
+	const groups = groupedSettingsNav()
+		.map((g) => ({ ...g, items: g.items.filter((item) => item.slug !== 'accounts') }))
+		.filter((g) => g.items.length > 0);
 
 	const accountCount = $derived((data.accounts ?? []).length);
 	const name = $derived(data.displayName || 'Accounts');
@@ -55,7 +55,7 @@
 		{#if query.trim()}
 			<div class="rounded-xl border border-border bg-bg divide-y divide-border overflow-hidden">
 				{#each results as result (result.href + result.label)}
-					{@render row(result.href, result.label, result.page)}
+					{@render row(result.href, result.label, result.page && (result.alias ? `${result.page} · was “${result.alias}”` : result.page))}
 				{:else}
 					<p class="px-4 py-3.5 text-base text-text-tertiary">No settings found</p>
 				{/each}
@@ -85,12 +85,15 @@
 				</a>
 			</div>
 
-			{#each clusters as cluster, i (i)}
-				<div class="rounded-xl border border-border bg-bg divide-y divide-border overflow-hidden">
-					{#each cluster as item (item.slug)}
-						{@render row(`/settings/${item.slug}`, item.label)}
-					{/each}
-				</div>
+			{#each groups as group (group.id)}
+				<section aria-labelledby="settings-index-{group.id}" class="flex flex-col gap-1.5">
+					<h2 id="settings-index-{group.id}" class="px-1 type-category-heading text-text-tertiary">{group.label}</h2>
+					<div class="rounded-xl border border-border bg-bg divide-y divide-border overflow-hidden">
+						{#each group.items as item (item.slug)}
+							{@render row(settingsHref(item), item.label)}
+						{/each}
+					</div>
+				</section>
 			{/each}
 		{/if}
 	</nav>

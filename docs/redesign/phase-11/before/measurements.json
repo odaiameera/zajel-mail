@@ -1,0 +1,104 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T06:10:06.809Z",
+  "engine": "Chrome/159.0.8154.59",
+  "afterFilterOpen": {
+    "menus": [
+      "Filter messages"
+    ],
+    "inAx": true
+  },
+  "afterEscape": {
+    "menus": [],
+    "focus": "Filter messages",
+    "inAx": false
+  },
+  "afterChevron": {
+    "menus": [
+      "Create"
+    ],
+    "focus": "New message"
+  },
+  "afterSecondEscape": {
+    "menus": [],
+    "focus": "More things to create"
+  },
+  "outsideClick": {
+    "menus": [],
+    "focus": "Search mail"
+  },
+  "keyboard": {
+    "reached": true,
+    "first": "All",
+    "second": "Unread",
+    "back": "Filter messages",
+    "menus": []
+  },
+  "undoTarget": "/email/e01",
+  "afterArchive": {
+    "toasts": [],
+    "stillListed": false
+  },
+  "afterUndo": {
+    "toasts": [],
+    "backInList": false
+  },
+  "helpOpen": false,
+  "helpFiltered": [],
+  "helpClosed": true,
+  "questionMarkWhileTyping": {
+    "value": "?",
+    "help": false
+  },
+  "commands": [],
+  "filteredEmpty": {
+    "title": null,
+    "clear": false
+  },
+  "draftsEmpty": "No drafts",
+  "errorPage": {
+    "kind": null,
+    "shell": true,
+    "text": "Unknown This folder is empty Select a message to read Search with / or ⌘K"
+  },
+  "motionFull": {
+    "row": "0.15s cubic-bezier(0.4, 0, 0.2, 1)",
+    "button": null,
+    "tokens": [
+      "",
+      "",
+      "",
+      ""
+    ]
+  },
+  "menuAnimation": "none 0s",
+  "menuAnimationReduced": "none 1e-05s",
+  "rowOff": "none 0s",
+  "identity": {
+    "wordmark": "zajel.",
+    "rail": true,
+    "roundedWorkspace": "20px",
+    "accent": "#2563c7",
+    "customFolders": [
+      "Clients",
+      "Travel",
+      "Receipts"
+    ],
+    "assistant": true,
+    "separators": 2,
+    "panes": {
+      "list": true,
+      "reading": true
+    }
+  },
+  "freshCleared": [
+    "pane_sidebar_width",
+    "pane_list_width"
+  ],
+  "fresh": {
+    "url": "/inbox",
+    "theme": "",
+    "signedIn": true
+  },
+  "zoomOverflow": false
+}

@@ -13,6 +13,7 @@
 	import { useDraft } from '$lib/settings/draft.svelte';
 	import { saveEach, sendJson, type SaveStep } from '$lib/settings/send';
 	import { MAX_MARK_READ_DELAY, PAGE_SIZES, parsePageSize } from '$lib/mail-prefs';
+	import { CUSTOM, MARK_READ_PRESETS, markReadMs, markReadPreset } from '$lib/settings/timing-presets';
 	import ComposerSection from './ComposerSection.svelte';
 	import type { LayoutData } from '../$types';
 
@@ -31,6 +32,8 @@
 
 	type Values = {
 		defaultSort: string;
+		/** A preset from MARK_READ_PRESETS, or Custom with markReadSeconds. */
+		markReadPreset: string;
 		markReadSeconds: number | null;
 		autoLoadImages: string;
 		trashRetentionDays: string;
@@ -39,14 +42,25 @@
 		pageSize: string;
 	};
 
+	// The account's own name for its deleted-mail folder ("Deleted Items",
+	// "Trash", "Bin"): what the rows about it say.
+	const trashName = $derived(
+		(data.mailboxes as { role?: string | null; name: string }[] | undefined)?.find((m) => m.role === 'trash')?.name ?? 'Trash'
+	);
+
 	// The rows' titles, to say which of them didn't save.
 	const TITLES: Record<keyof Values, string> = {
 		defaultSort: 'Sort',
+		markReadPreset: 'Mark as read',
 		markReadSeconds: 'Mark as read after',
 		autoLoadImages: 'Remote images',
-		trashRetentionDays: 'Empty Trash',
-		otpTrashAfterCopy: 'Trash sign-in codes after copying',
-		conversations: 'Conversation view',
+		get trashRetentionDays() {
+			return `Empty ${trashName}`;
+		},
+		get otpTrashAfterCopy() {
+			return `Move sign-in codes to ${trashName} after copying`;
+		},
+		conversations: 'Group related emails into a single conversation',
 		pageSize: 'Messages per page'
 	};
 
@@ -55,7 +69,8 @@
 		// What the page opened with; later reloads of `data` leave the form alone.
 		initial: untrack(() => ({
 			defaultSort: data.defaultSort,
-			markReadSeconds: data.markReadDelay / 1000,
+			markReadPreset: markReadPreset(data.markReadDelay),
+			markReadSeconds: data.markReadDelay >= 0 ? data.markReadDelay / 1000 : null,
 			autoLoadImages: data.autoLoadImages,
 			trashRetentionDays: String(data.trashRetentionDays),
 			otpTrashAfterCopy: data.otpTrashAfterCopy,
@@ -63,18 +78,23 @@
 			pageSize: storedPageSize($userState.settings)
 		})),
 		// Only a value typed here is held to the limits, as for the composer below.
-		check: ({ markReadSeconds: s }, changed) =>
-			changed('markReadSeconds') && (s === null || s < 0 || s > MAX_MARK_READ_SECONDS)
-				? `“Mark as read after” takes 0 to ${MAX_MARK_READ_SECONDS} seconds.`
+		check: ({ markReadPreset: preset, markReadSeconds: s }, changed) =>
+			preset === CUSTOM &&
+			(changed('markReadSeconds') || changed('markReadPreset')) &&
+			(s === null || s < 0 || s > MAX_MARK_READ_SECONDS)
+				? `A custom “Mark as read” time takes 0 to ${MAX_MARK_READ_SECONDS} seconds.`
 				: '',
 		async persist(changed, _all, stored) {
 			const mail: Record<string, unknown> = {};
 			const mailValues: Partial<Values> = {};
-			// The field takes tenths of a second; anything finer is rounded to that.
-			if (changed.markReadSeconds !== undefined) {
-				const seconds = Math.round((changed.markReadSeconds ?? 0) * 10) / 10;
-				mail.markReadDelay = Math.round(seconds * 1000);
-				mailValues.markReadSeconds = seconds;
+			// A preset, or Custom's seconds to the tenth. Only sent when changed,
+			// so a stored value opened here goes back exactly as it was.
+			if (changed.markReadPreset !== undefined || changed.markReadSeconds !== undefined) {
+				const preset = changed.markReadPreset ?? _all.markReadPreset;
+				const ms = markReadMs(preset, changed.markReadSeconds ?? _all.markReadSeconds);
+				mail.markReadDelay = ms;
+				mailValues.markReadPreset = preset;
+				mailValues.markReadSeconds = ms >= 0 ? ms / 1000 : _all.markReadSeconds;
 			}
 			for (const key of ['defaultSort', 'autoLoadImages', 'otpTrashAfterCopy', 'conversations'] as const) {
 				if (changed[key] === undefined) continue;
@@ -143,11 +163,11 @@
 		{/snippet}
 	</SettingRow>
 
-	<SettingRow title="Conversation view" description="Replies are listed and read with the message they answer, as one conversation.">
+	<SettingRow title="Group related emails into a single conversation" description="Replies are listed and read with the message they answer.">
 		{#snippet control()}
 			<Toggle
 				checked={draft.value.conversations}
-				ariaLabel="Conversation view"
+				ariaLabel="Group related emails into a single conversation"
 				onChange={(v) => (draft.value.conversations = v)}
 			/>
 		{/snippet}
@@ -166,17 +186,25 @@
 </Section>
 
 <Section title="Opening mail" id="opening-mail">
-	<SettingRow title="Mark as read after">
+	<SettingRow title="Mark as read" description="When an open message counts as read.">
 		{#snippet control()}
-			<NumberInput
-				bind:value={draft.value.markReadSeconds}
-				min={0}
-				max={MAX_MARK_READ_SECONDS}
-				step={0.1}
-				ariaLabel="Mark as read after (seconds)"
-				width="80px"
+			<Select
+				value={draft.value.markReadPreset}
+				ariaLabel="Mark as read"
+				onchange={(v) => (draft.value.markReadPreset = v)}
+				options={[...MARK_READ_PRESETS.map((p) => ({ value: p.value, label: p.label })), { value: CUSTOM, label: 'Custom' }]}
 			/>
-			<span class="text-sm text-text-tertiary">seconds</span>
+			{#if draft.value.markReadPreset === CUSTOM}
+				<NumberInput
+					bind:value={draft.value.markReadSeconds}
+					min={0}
+					max={MAX_MARK_READ_SECONDS}
+					step={0.1}
+					ariaLabel="Mark as read after (seconds)"
+					width="80px"
+				/>
+				<span class="text-sm text-text-tertiary">seconds</span>
+			{/if}
 		{/snippet}
 	</SettingRow>
 
@@ -196,12 +224,12 @@
 	</SettingRow>
 </Section>
 
-<Section title="Trash" id="trash">
-	<SettingRow title="Empty Trash">
+<Section title={trashName} id="trash">
+	<SettingRow title="Empty {trashName}">
 		{#snippet control()}
 			<Select
 				value={draft.value.trashRetentionDays}
-				ariaLabel="Empty Trash automatically"
+				ariaLabel="Empty {trashName} automatically"
 				onchange={(v) => (draft.value.trashRetentionDays = v)}
 				options={[
 					{ value: '0', label: 'Never' },
@@ -212,11 +240,11 @@
 		{/snippet}
 	</SettingRow>
 
-	<SettingRow title="Trash sign-in codes after copying">
+	<SettingRow title="Move sign-in codes to {trashName} after copying">
 		{#snippet control()}
 			<Toggle
 				checked={draft.value.otpTrashAfterCopy}
-				ariaLabel="Trash sign-in codes after copying"
+				ariaLabel="Move sign-in codes to {trashName} after copying"
 				onChange={(v) => (draft.value.otpTrashAfterCopy = v)}
 			/>
 		{/snippet}

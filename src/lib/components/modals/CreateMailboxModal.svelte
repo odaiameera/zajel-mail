@@ -5,7 +5,7 @@
 	import { LABELS_CONTEXT, type Label, type LabelsContext } from '$lib/types/labels';
 	import type { Mailbox } from '$lib/jmap/types';
 	import {
-		DEFAULT_LABEL_COLOR,
+		DEFAULT_FOLDER_COLOR,
 		autoLabelColor,
 		colorByHex,
 		type LabelColor
@@ -29,12 +29,15 @@
 		open,
 		mailboxes,
 		editing = null,
+		parentId: presetParentId = null,
 		onClose
 	}: {
 		kind: 'folder' | 'label';
 		open: boolean;
 		mailboxes: Mailbox[];
 		editing?: EditingMailbox | null;
+		/** For a new folder: where it goes (New subfolder from the sidebar). */
+		parentId?: string | null;
 		onClose: () => void;
 	} = $props();
 
@@ -43,7 +46,7 @@
 
 	let name = $state('');
 	/** null: no colour of its own (a folder's plain icon, a label's automatic colour). */
-	let color = $state<LabelColor | null>(DEFAULT_LABEL_COLOR);
+	let color = $state<LabelColor | null>(DEFAULT_FOLDER_COLOR);
 	let icon = $state<string | null>(null);
 	let parentId = $state<string | null>(null);
 	let saving = $state(false);
@@ -80,9 +83,9 @@
 				color =
 					kind === 'label'
 						? autoLabelColor('', new Set(existingLabels.map((l) => l.color.toLowerCase())))
-						: DEFAULT_LABEL_COLOR;
+						: DEFAULT_FOLDER_COLOR;
 				icon = null;
-				parentId = null;
+				parentId = kind === 'folder' ? presetParentId : null;
 			}
 			error = null;
 			setTimeout(() => inputEl?.focus(), 0);
@@ -264,7 +267,7 @@
 							No color
 						</button>
 					</div>
-					<ColorGrid value={color} onChange={(c) => (color = c)} />
+					<ColorGrid muted value={color} onChange={(c) => (color = c)} />
 				</div>
 
 				<div>

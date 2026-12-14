@@ -6,17 +6,28 @@ import { pageCount, pageParams } from '$lib/server/list-page';
 import { parseSearch } from '$lib/search/parse';
 import { buildJmapFilter, type FilterContext } from '$lib/search/build-filter';
 import { findLabelsParentId, isLabelMailbox, isLabelsParent } from '$lib/types/labels';
+import { interpret, knownZone, type WeekStart } from '$lib/search/interpret';
+import { readPreferences } from '$lib/server/preferences';
 
-export const load: PageServerLoad = async ({ locals, url, parent }) => {
+export const load: PageServerLoad = async ({ locals, url, parent, cookies }) => {
 	if (!locals.auth) redirect(303, '/login');
 
 	const raw = url.searchParams.get('q')?.trim() ?? '';
+	/** The query as first searched, kept while its filters are edited, so it can be brought back. */
+	const original = url.searchParams.get('orig')?.trim() || null;
 	const { page, pageSize } = pageParams(url, locals.user?.id ?? '');
 
-	const tokens = parseSearch(raw);
+	// Plain-language parts are read here, locally and exactly; the query in
+	// the address stays as typed.
+	const timeZone = knownZone(cookies.get('calendar_tz'));
+	const prefs = locals.user ? readPreferences(locals.user.id, cookies) : {};
+	const weekStart = (prefs.calendar_week_start === '0' ? 0 : prefs.calendar_week_start === '6' ? 6 : 1) as WeekStart;
+	const reading = interpret(raw, { now: new Date(), timeZone, weekStart });
+	const tokens = parseSearch(reading.query);
+	const meta = { original, timeZone, inferred: reading.inferred, unsupported: reading.unsupported, interpreted: reading.query };
 
-	if (!raw) {
-		return { raw, tokens, emails: [], total: 0, page, pageSize, totalPages: 1, ranked: false };
+	if (!raw || !reading.query) {
+		return { raw, tokens, ...meta, emails: [], total: 0, page, pageSize, totalPages: 1, ranked: false };
 	}
 
 	const { mailboxes } = await parent();
@@ -34,12 +45,13 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 			mailboxes
 				.filter((m) => !m.role && !isLabelMailbox(m, labelsParentId) && !isLabelsParent(m, labelsParentId))
 				.map((m) => [m.name.toLowerCase(), m.id])
-		)
+		),
+		timeZone
 	};
 
 	const filter = buildJmapFilter(tokens, ctx);
 	if (!filter) {
-		return { raw, tokens, emails: [], total: 0, page, pageSize, totalPages: 1, ranked: false };
+		return { raw, tokens, ...meta, emails: [], total: 0, page, pageSize, totalPages: 1, ranked: false };
 	}
 
 	const client = createClient(locals.auth);
@@ -57,6 +69,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	return {
 		raw,
 		tokens,
+		...meta,
 		emails: result.emails,
 		total: result.total,
 		page,

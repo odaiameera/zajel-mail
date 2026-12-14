@@ -22,7 +22,7 @@
 		type ReorderRequest
 	} from '$lib/utils/folder-tree';
 	import { reordered, sortable, type SortMove } from '$lib/actions/sortable';
-	import { hasRowNote, rowNote, ruleSummary } from '$lib/rules/describe';
+	import { conditionsText, destinationOf, hasRowNote, missingConditions, rowNote, ruleState, ruleSummary, shortId } from '$lib/rules/describe';
 	import { needsRewrite, RULE_ROLES, type Rule, type RuleRole, type RuleTarget } from '$lib/types/rules';
 	import type { Mailbox } from '$lib/jmap/types';
 	import type { Label } from '$lib/types/labels';
@@ -43,7 +43,14 @@
 	const attentionRules = $derived(rules.filter((r) => needsRewrite(r)));
 	const mainRules = $derived(rules.filter((r) => !needsRewrite(r)));
 
-	const summary = (rule: Rule) => ruleSummary(rule, data.mailboxes, data.labels);
+	const destination = (rule: Rule) => destinationOf(rule, data.mailboxes, data.labels);
+	const stateOf = (rule: Rule) => ruleState(rule, data.mailboxes, data.labels);
+	const STATE_CHIP: Record<string, { label: string; style: string }> = {
+		on: { label: 'On', style: 'text-success border-success/40 bg-success/10' },
+		off: { label: 'Off', style: 'text-text-tertiary border-border' },
+		blocked: { label: 'Switched off', style: 'text-warning border-warning/40 bg-warning/10' },
+		'missing-destination': { label: 'Destination missing', style: 'text-danger border-danger/40 bg-danger/10' }
+	};
 
 	// --- Folders, labels, system folders ---
 
@@ -332,23 +339,35 @@
 	<Section title="Needs your attention" id="attention" bare>
 		<p class="text-[0.8125rem] text-text-tertiary -mt-1 mb-2">An upgrade switched these rules off.</p>
 		{@render alert(errors.attention)}
+		<!-- Two rules can share a name: each says where it files mail, what kind
+		     of place that is, and a short id of its own, so "Review rule" is
+		     clearly for this one. Opening one only shows it: nothing runs,
+		     saves or moves until a button in it is pressed. -->
 		<ul class="rounded-xl border border-border divide-y divide-border">
 			{#each attentionRules as rule (rule.id)}
-				<li>
+				{@const dest = destination(rule)}
+				{@const missing = missingConditions(rule)}
+				<li class="flex items-start gap-3 px-5 max-md:px-4 py-3" data-rule={rule.id}>
+					<span class="shrink-0 mt-0.5 text-warning" title="Switched off until you rewrite it">
+						<Icon name="error" size={14} aria-label="Switched off until you rewrite it" />
+					</span>
+					<div class="flex-1 min-w-0">
+						<p class="text-sm font-medium text-text truncate">
+							{rule.name || 'Untitled rule'} <span class="text-text-tertiary font-normal tabular-nums">{shortId(rule)}</span>
+						</p>
+						<p class="type-settings-description text-text-tertiary">
+							{dest.kind}{dest.where ? `: ${dest.where}` : dest.where === null ? ': no longer exists' : ''} · {conditionsText(rule)}
+						</p>
+						{#if missing.length > 0}
+							<p class="type-settings-description text-warning">Also needed, and no longer supported: {missing.join('; ')}</p>
+						{/if}
+					</div>
 					<button
 						type="button"
 						onclick={(e) => openRule(rule, e.currentTarget)}
-						class="w-full flex items-center gap-3 min-h-14 px-5 max-md:px-4 py-2 text-left cursor-pointer group"
-					>
-						<span class="shrink-0 text-warning" title="Switched off until you rewrite it">
-							<Icon name="error" size={14} aria-label="Switched off until you rewrite it" />
-						</span>
-						<span class="flex-1 min-w-0">
-							<span class="block truncate text-sm font-medium text-text group-hover:text-accent-fg transition-colors">{rule.name || 'Untitled rule'}</span>
-							<span class="block truncate text-[0.8125rem] text-text-tertiary">{summary(rule)}</span>
-						</span>
-						<Icon name="next" size={16} class="text-text-tertiary -mr-1" />
-					</button>
+						aria-label="Review rule {rule.name || 'Untitled rule'} {shortId(rule)}, filing into {dest.where ?? 'a missing place'}"
+						class="shrink-0 btn btn-secondary btn-sm"
+					>Review rule</button>
 				</li>
 			{/each}
 		</ul>
@@ -425,14 +444,17 @@
 		{#if rulesOpen}
 			<!-- Kept: why the order matters is the point of the list. -->
 			<p class="px-5 max-md:px-4 py-2.5 text-[0.8125rem] text-text-tertiary">
-				Top first. Labels add up; the first rule that moves a message decides its folder.
+				<span>Top first. Labels add up; the first rule that moves a message decides its folder.</span>
+				<span class="block">When each rule last ran isn’t recorded.</span>
 			</p>
 			{#if errors.rules}
 				<div class="px-5 max-md:px-4 pt-2">{@render alert(errors.rules)}</div>
 			{/if}
 			{#if mainRules.length > 0}
 				<ul class="divide-y divide-border" use:sortable={{ onMove: moveRule, disabled: busy || mainRules.length < 2 }}>
-					{#each mainRules as rule (rule.id)}
+					{#each mainRules as rule, index (rule.id)}
+						{@const st = stateOf(rule)}
+						{@const dest = destination(rule)}
 						<li data-sort-id={rule.id} class="flex items-center gap-2 min-h-14 pl-2 pr-5 max-md:pr-4 py-2">
 							<button
 								type="button"
@@ -443,10 +465,20 @@
 							>
 								<Icon name="reorder" size={16} />
 							</button>
-							<div class="flex-1 min-w-0 px-1.5">
+							<span class="w-6 shrink-0 text-right text-xs tabular-nums text-text-tertiary" title="Runs number {index + 1}">{index + 1}</span>
+							<div class="flex-1 min-w-0 px-1.5" data-rule={rule.id} data-rule-state={st.kind}>
 								<button type="button" class="block w-full min-w-0 text-left cursor-pointer group" onclick={(e) => openRule(rule, e.currentTarget)}>
-									<span class="block truncate text-sm font-medium text-text group-hover:text-accent-fg transition-colors">{rule.name || 'Untitled rule'}</span>
-									<span class="block truncate text-[0.8125rem] text-text-tertiary">{summary(rule)}</span>
+									<span class="flex items-center gap-2 min-w-0">
+										<span class="truncate text-sm font-medium text-text group-hover:text-accent-fg transition-colors">{rule.name || 'Untitled rule'}</span>
+										<span class="shrink-0 rounded-full border px-1.5 py-px text-2xs font-medium {STATE_CHIP[st.kind].style}">{STATE_CHIP[st.kind].label}</span>
+									</span>
+									<span class="flex gap-1.5 min-w-0 text-[0.8125rem] text-text-tertiary">
+										<span class="shrink-0 rounded px-1 text-2xs leading-5 bg-surface-hover">{dest.kind}</span>
+										<span class="truncate">{ruleSummary(rule, data.mailboxes, data.labels)}</span>
+									</span>
+									{#if st.kind === 'missing-destination' || st.kind === 'blocked'}
+										<span class="block text-2xs {st.kind === 'blocked' ? 'text-warning' : 'text-danger'}">{st.reason}</span>
+									{/if}
 								</button>
 								{#if hasRowNote(rule)}
 									<!-- A note on a rule that runs: said where it runs, until it is read. -->

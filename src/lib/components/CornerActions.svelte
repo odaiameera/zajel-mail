@@ -1,17 +1,19 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
 	import Icon from '$lib/components/Icon.svelte';
 	import type { IconName } from '$lib/icons';
-	import { composer, openCompose, requestCloseCompose } from '$lib/stores/compose';
-	import { newRequest, type NewKind } from '$lib/stores/create';
-	import { canLeaveSettings } from '$lib/settings/leave';
+	import { composer, requestCloseCompose } from '$lib/stores/compose';
+	import type { NewKind } from '$lib/stores/create';
+	import { startCreate } from '$lib/create-actions';
 
 	/**
 	 * The two things you can start from anywhere, in the bottom-right corner:
 	 * + (a new message, event or contact) and Zajel, the AI mail agent. Their
 	 * windows open above them. While a message is being written, + is × and
 	 * closes it (saved as a draft if it has anything in it).
+	 *
+	 * Phones and tablets only. On a desktop (lg and up) the left column has
+	 * the Create button and the rail has Ask Zajel, so the corner is empty;
+	 * from md up the rail has Ask Zajel, so only + stays here.
 	 */
 	let {
 		assistantOpen,
@@ -44,16 +46,7 @@
 
 	async function create(kind: 'message' | NewKind) {
 		menuOpen = false;
-		if (kind === 'message') {
-			openCompose();
-			return;
-		}
-		// An event or contact is made on its own page: settle unsaved settings
-		// before asking for one, so a "stay" leaves no request behind.
-		if (!(await canLeaveSettings())) return;
-		newRequest.set(kind);
-		const home = kind === 'event' ? '/calendar' : '/contacts';
-		if (!page.url.pathname.startsWith(home)) void goto(home);
+		await startCreate(kind);
 	}
 
 	function onWindowPointerDown(e: PointerEvent) {
@@ -72,7 +65,7 @@
 
 <div
 	data-corner-actions
-	class="fixed z-[36] flex items-center gap-2.5
+	class="fixed z-[36] flex items-center gap-2.5 lg:hidden
 		md:right-[var(--corner-buttons-right)] md:bottom-[var(--corner-buttons-bottom)]
 		max-md:right-4 max-md:bottom-[calc(6.5rem+env(safe-area-inset-bottom)-var(--app-under))]
 		{readingOnPhone ? 'max-md:hidden' : ''}"
@@ -116,7 +109,7 @@
 		aria-label={assistantOpen ? 'Close Zajel' : 'Open Zajel'}
 		aria-pressed={assistantOpen}
 		title="Zajel"
-		class="agent h-12 w-12 grid place-items-center rounded-full text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer transition-[filter] hover:brightness-110"
+		class="agent md:hidden h-12 w-12 grid place-items-center rounded-full text-white shadow-[0_8px_24px_rgba(0,0,0,0.35)] cursor-pointer transition-[filter] hover:brightness-110"
 	>
 		<Icon name="assistant" size={20} />
 	</button>

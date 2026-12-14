@@ -1,0 +1,67 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T05:53:55.705Z",
+  "engine": "Chrome/159.0.8154.59",
+  "headings": [
+    "Show tabs",
+    "Automatic inbox sorting",
+    "Pinned senders",
+    "Spam checks"
+  ],
+  "sortingSection": "Automatic inbox sorting layla@zajel.test Off. Nothing sorted this month · not sorted yet. Mock mode (JEV_MOCK): tabs are worked out on this server and nothing is sent to TypeSafe. Showing tabs, pins and the mail you move happen on this server. Only sorting asks an outside service. How many you moved isn’t a measure of accuracy: mail left where Jev put it may simply not have been looked at.",
+  "usageDetails": "Usage and model details Model mock (this server) Rate $0.042 per million input tokens layla@zajel.test No usage this month",
+  "previewButton": "Preview sorting for 54 emails",
+  "consent": "Mock mode: your newest 54 Inbox emails from layla@zajel.test are judged on this server. Nothing is sent anywhere. Continue Cancel",
+  "requestsAfterCancel": [],
+  "previewSummary": "54 emails judged. Mock answers: nothing was sent. Low-confidence picks count as Important.",
+  "applyNote": "Nothing was moved. Applying a preview isn’t available yet: to sort the mail already in your Inbox, use “Sort the mail already in your Inbox” above, which asks Jev again as it sorts.",
+  "requestsAfterPreview": [
+    "POST /api/jev/preview"
+  ],
+  "inboxChips": [
+    "Summarize today",
+    "Show important updates"
+  ],
+  "inboxContext": "For your inbox · nothing is sent until you choose",
+  "requestsOnOpen": [
+    "GET /api/ai/conversations"
+  ],
+  "messageChips": [
+    "Summarize",
+    "Extract actions",
+    "Draft a reply",
+    "Translate"
+  ],
+  "requestsOnMessageOpen": [],
+  "calendarChips": [
+    "Prepare for today",
+    "Find available time",
+    "Summarize tomorrow"
+  ],
+  "askZajelPage": {
+    "title": "Ask Zajel · Settings — Zajel Mail",
+    "h1": "zajel.",
+    "h2": [
+      "Provider and model",
+      "Automations",
+      "Intelligent search",
+      "Activity history"
+    ],
+    "menu": [
+      "Inbox",
+      "Accounts",
+      "Appearance",
+      "Messages & composer",
+      "Notifications",
+      "Folders & labels",
+      "Inbox tabs",
+      "Calendar",
+      "Ask Zajel",
+      "Automations",
+      "Connectors",
+      "Security",
+      "Backup & reset"
+    ]
+  },
+  "zoomOverflow": false
+}

@@ -6,6 +6,7 @@
 	import Section from '$lib/components/settings/Section.svelte';
 	import SettingRow from '$lib/components/settings/SettingRow.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
+	import LinkRow from '$lib/components/settings/LinkRow.svelte';
 	import { useDraft } from '$lib/settings/draft.svelte';
 	import { sendJson } from '$lib/settings/send';
 	import type { LayoutData } from '../$types';
@@ -42,4 +43,13 @@
 			/>
 		{/snippet}
 	</SettingRow>
+</Section>
+
+<!-- Calendar alerts are set with the other notifications; this is the way there. -->
+<Section title="Notifications">
+	<LinkRow
+		title="Event notifications"
+		href="/settings/notifications#calendar"
+		value={data.notificationsEnabled ? (data.notifyEventReminders ? 'Reminders on' : 'Reminders off') : 'Off'}
+	/>
 </Section>

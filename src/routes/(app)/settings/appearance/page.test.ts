@@ -47,8 +47,11 @@ beforeEach(() => {
 	fetchMock.mockReset().mockImplementation(async () => Response.json({ success: true }));
 	vi.stubGlobal('fetch', fetchMock);
 	// What app.html gives the page: the theme-color meta, and the app shell.
-	document.head.innerHTML = '<meta name="theme-color" content="#010409">';
+	document.head.innerHTML = '<meta name="theme-color" content="#080b10">';
 	document.documentElement.classList.remove('light');
+	delete document.documentElement.dataset.accent;
+	delete document.documentElement.dataset.textSize;
+	delete document.documentElement.dataset.motion;
 });
 
 afterEach(() => {
@@ -73,7 +76,7 @@ describe('Settings → Appearance', () => {
 		await fireEvent.click(discardButton()!);
 
 		expect(isLight()).toBe(false);
-		expect(themeColor()).toBe('#010409');
+		expect(themeColor()).toBe('#080b10');
 		expect(chosen('Theme')).toBe('dark');
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
@@ -88,7 +91,7 @@ describe('Settings → Appearance', () => {
 
 		expect(cancel).not.toHaveBeenCalled();
 		expect(isLight()).toBe(false);
-		expect(themeColor()).toBe('#010409');
+		expect(themeColor()).toBe('#080b10');
 	});
 
 	it('keeps the preview when leaving is called off', async () => {
@@ -108,7 +111,7 @@ describe('Settings → Appearance', () => {
 		async function leaveWhileSaving() {
 			let answer!: (res: Response) => void;
 			fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => (answer = resolve)));
-			const confirm = vi.fn(() => true);
+			const confirm = vi.fn((_message: string) => true);
 			vi.stubGlobal('confirm', confirm);
 			mocks.goto.mockClear();
 			open();
@@ -162,16 +165,33 @@ describe('Settings → Appearance', () => {
 		}
 	});
 
+	it('offers Standard and previews it as one class at a time', async () => {
+		const shell = document.createElement('div');
+		shell.className = 'app-shell density-comfortable';
+		document.body.append(shell);
+		try {
+			open();
+			await pick('Density', 'Standard');
+			expect([...shell.classList].filter((c) => c.startsWith('density-'))).toEqual(['density-standard']);
+			await pick('Density', 'Compact');
+			expect([...shell.classList].filter((c) => c.startsWith('density-'))).toEqual(['density-compact']);
+			await fireEvent.click(discardButton()!);
+			expect([...shell.classList].filter((c) => c.startsWith('density-'))).toEqual(['density-comfortable']);
+		} finally {
+			shell.remove();
+		}
+	});
+
 	it('saves only what changed, each to its own endpoint, and keeps the theme', async () => {
 		open();
 		await pick('Theme', 'Light');
-		await fireEvent.click(screen.getByRole('switch', { name: 'Reading pane' }));
+		await pick('Reading pane', 'Hidden');
 		await fireEvent.click(saveButton());
 		expect(await screen.findByText('Saved')).toBeTruthy();
 
 		expect(sent()).toEqual([
 			{ url: '/api/preferences/theme', body: { value: 'light' } },
-			{ url: '/api/preferences/reading-pane', body: { value: 'off' } }
+			{ url: '/api/preferences/appearance', body: { pane: 'hidden' } }
 		]);
 		expect(mocks.invalidateAll).toHaveBeenCalled();
 		expect(isLight()).toBe(true);
@@ -184,7 +204,7 @@ describe('Settings → Appearance', () => {
 		);
 		open();
 		await pick('Theme', 'Light');
-		await fireEvent.click(screen.getByRole('switch', { name: 'Reading pane' }));
+		await pick('Reading pane', 'Hidden');
 		await fireEvent.click(saveButton());
 
 		expect(await screen.findByText('Theme wasn’t saved: No')).toBeTruthy();
@@ -209,7 +229,82 @@ describe('Settings → Appearance', () => {
 
 	it('names each switch for what it does, with its state in aria-checked', () => {
 		open();
-		const pane = screen.getByRole('switch', { name: 'Reading pane' });
-		expect(pane.getAttribute('aria-checked')).toBe('true');
+		expect(screen.getByRole('switch', { name: 'Sender pictures' }).getAttribute('aria-checked')).toBe('true');
+		expect(screen.getByRole('switch', { name: 'Logos from other servers' }).getAttribute('aria-checked')).toBe('true');
+		expect(chosen('Reading pane')).toBe('right');
+	});
+
+	it('maps a previous profile: pane off is Hidden, its theme and density kept', () => {
+		render(Harness, { props: { page: Page, data: { theme: 'light', density: 'compact', readingPane: 'off' } } as never });
+		expect(chosen('Reading pane')).toBe('hidden');
+		expect(chosen('Theme')).toBe('light');
+		expect(chosen('Density')).toBe('compact');
+		expect(chosen('Accent')).toBe('zajel blue');
+	});
+
+	it('offers System, and saves it through the theme endpoint', async () => {
+		open();
+		await pick('Theme', 'System');
+		await fireEvent.click(saveButton());
+		expect(await screen.findByText('Saved')).toBeTruthy();
+		expect(sent()).toEqual([{ url: '/api/preferences/theme', body: { value: 'system' } }]);
+	});
+
+	it('sends the finer choices together, preview lines as a number or null', async () => {
+		open();
+		await pick('Accent', 'Teal');
+		await pick('Preview lines', '3');
+		await pick('Text size', 'Large');
+		await pick('Motion', 'Reduced');
+		await fireEvent.click(screen.getByRole('switch', { name: 'Logos from other servers' }));
+		await fireEvent.click(saveButton());
+		expect(await screen.findByText('Saved')).toBeTruthy();
+		expect(sent()).toEqual([
+			{
+				url: '/api/preferences/appearance',
+				body: { accent: 'teal', previewLines: 3, externalLogos: false, textSize: 'large', motion: 'reduced' }
+			}
+		]);
+	});
+
+	it('previews the accent and text size on the page before Save, and takes them back on Discard', async () => {
+		open();
+		await pick('Accent', 'Violet');
+		await pick('Text size', 'Small');
+		expect(document.documentElement.dataset.accent).toBe('violet');
+		expect(document.documentElement.dataset.textSize).toBe('small');
+		await fireEvent.click(discardButton()!);
+		expect(document.documentElement.dataset.accent).toBeUndefined();
+		expect(document.documentElement.dataset.textSize).toBeUndefined();
+	});
+
+	it('draws the sample with made-up mail, inert, asking no server for a logo', async () => {
+		const { container } = open();
+		const sample = container.querySelector('[data-appearance-sample]')!;
+		expect(sample.hasAttribute('inert')).toBe(true);
+		expect(sample.querySelectorAll('a.email-row')).toHaveLength(4);
+		expect(sample.querySelector('img')).toBeNull();
+		await pick('Preview lines', '2');
+		expect(sample.getAttribute('data-preview-lines')).toBe('2');
+		await fireEvent.click(screen.getByRole('switch', { name: 'Sender pictures' }));
+		expect(sample.getAttribute('data-avatars')).toBe('off');
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it('resets only Appearance, after asking, and says what stays', async () => {
+		const confirm = vi.fn((_message: string) => true);
+		vi.stubGlobal('confirm', confirm);
+		open();
+		await fireEvent.click(screen.getByRole('button', { name: 'Reset appearance' }));
+		expect(confirm.mock.calls[0][0]).toContain('Signatures, rules, accounts and every other setting stay as they are.');
+		await screen.findByText('Appearance is back to its defaults.');
+		expect(sent()).toEqual([{ url: '/api/preferences/appearance/reset', body: {} }]);
+	});
+
+	it('does nothing when the reset is cancelled', async () => {
+		vi.stubGlobal('confirm', vi.fn(() => false));
+		open();
+		await fireEvent.click(screen.getByRole('button', { name: 'Reset appearance' }));
+		expect(fetchMock).not.toHaveBeenCalled();
 	});
 });

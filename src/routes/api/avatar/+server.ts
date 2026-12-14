@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { RequestHandler } from './$types';
 import { getAvatar, type AvatarOut } from '$lib/server/avatars';
 import { imageResponseHeaders } from '$lib/server/avatars/headers';
+import { externalLogosAllowed } from '$lib/server/preferences';
 
 /**
  * GET /api/avatar?email=<sender>
@@ -57,6 +58,11 @@ export const GET: RequestHandler = async ({ url, locals, request }) => {
 	const email = url.searchParams.get('email');
 	if (!email || !email.includes('@') || email.length > 320) {
 		return new Response(null, { status: 400 });
+	}
+
+	// Sender logos switched off: no lookup on any other server, initials instead.
+	if (!externalLogosAllowed(locals.user.id)) {
+		return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 	}
 
 	const result = await withTimeout(getAvatar(email), RESOLVE_BUDGET_MS);

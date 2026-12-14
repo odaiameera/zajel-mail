@@ -1,0 +1,39 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T05:24:01.456Z",
+  "engine": "Chrome/159.0.8154.59",
+  "attention": "Needs your attention | An upgrade switched these rules off. | Travel receipts #a7k2 | Folder: Travel · From contains “sahil-air.example” | Also needed, and no longer supported: Jev judged: “is a booking confirmation” | Review rule | Travel receipts #q9m4 | Folder: Receipts · From contains “sahil-air.example” | Also needed, and no longer supported: Jev judged: “is a receipt for a paid fare” (strict) | Review rule",
+  "allRules": [
+    "1 Invoices from Ortega On Folder From contains “ortega-studio.example” and Subject contains “Invoice” → Contracts",
+    "2 Old newsletter folder Destination missing Folder From ends with “@brightline.example” → target missing The folder it files into no longer exists, so it moves nothing.",
+    "3 Archive parcel updates Off System folder From is exactly “no-reply@parcelpost.example” → Archive"
+  ],
+  "ruleStates": [
+    "on",
+    "missing-destination",
+    "off"
+  ],
+  "reviewButtons": [
+    "Review rule Travel receipts #a7k2, filing into Travel",
+    "Review rule Travel receipts #q9m4, filing into Receipts"
+  ],
+  "openedFirst": {
+    "destination": "from",
+    "jev": "Jev judged: “is a booking confirmation”",
+    "effect": "What it does Mail where from contains “sahil-air.example” is moved to Travel. Saving as an exact rule switches it on. Plain Save keeps it switched off."
+  },
+  "openedSecond": {
+    "destination": "from",
+    "jev": "Jev judged: “is a receipt for a paid fare”",
+    "effect": "What it does Mail where from contains “sahil-air.example” is moved to Receipts and is marked read. Saving as an exact rule switches it on. Plain Save keeps it switched off."
+  },
+  "ruleWritesWhileInspecting": [],
+  "protection": {
+    "two-factor": "Off",
+    "recovery": "Not available while two-factor is off",
+    "passkeys": "None set up",
+    "devices": "163 devices"
+  },
+  "recoveryCodesVisible": false,
+  "zoomOverflow": false
+}

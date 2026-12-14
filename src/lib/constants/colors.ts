@@ -38,6 +38,24 @@ export const LABEL_COLORS: LabelColor[] = [
 export const DEFAULT_LABEL_COLOR: LabelColor = LABEL_COLORS[5];
 
 /**
+ * Muted colours for folders and labels (review §8): quiet enough not to
+ * compete with the mail beside them in the sidebar, and still told apart
+ * on both themes. Offered first in the folder and label dialogs; a new
+ * folder starts on the first. Colours people already chose are kept.
+ */
+export const MUTED_COLORS: LabelColor[] = [
+	{ name: 'Mist', hex: '#6EA8FE' },
+	{ name: 'Lavender', hex: '#A78BFA' },
+	{ name: 'Mint', hex: '#50C9A3' },
+	{ name: 'Honey', hex: '#E6B566' },
+	{ name: 'Blush', hex: '#E8879C' },
+	{ name: 'Lagoon', hex: '#62BED0' },
+	{ name: 'Slate', hex: '#93A1B5' }
+];
+
+export const DEFAULT_FOLDER_COLOR: LabelColor = MUTED_COLORS[0];
+
+/**
  * The colours handed out when nobody has picked one: the saturated mid-tones
  * that still read as a dot or a chip on both themes (no pastels, which wash
  * out on white, and no near-blacks, which vanish on the dark theme). Ordered
@@ -65,6 +83,6 @@ export function autoLabelColor(seed: string, taken: ReadonlySet<string> = new Se
 }
 
 export function colorByHex(hex: string): LabelColor {
-	const match = LABEL_COLORS.find((c) => c.hex.toLowerCase() === hex.toLowerCase());
+	const match = [...MUTED_COLORS, ...LABEL_COLORS].find((c) => c.hex.toLowerCase() === hex.toLowerCase());
 	return match ?? { name: 'Custom', hex };
 }

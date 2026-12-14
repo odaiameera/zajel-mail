@@ -4,10 +4,11 @@
 
 	/**
 	 * Every icon in the app goes through here: named by job (see $lib/icons),
-	 * at one stroke weight and one of four sizes: 12 for the smallest controls
+	 * at one stroke weight and one of five sizes: 12 for the smallest controls
 	 * (a chip's ×, a section header's chevron), 14 inline (menus, badges), 16
-	 * for buttons, toolbars and the sidebar, 20 for the app rail and empty
-	 * panes. Decorative (aria-hidden) unless given an aria-label.
+	 * for buttons, toolbars and the sidebar, 18 for the app rail, 20 for empty
+	 * panes and the phone's tab bar. Decorative (aria-hidden) unless given an
+	 * aria-label.
 	 */
 	let {
 		name,
@@ -16,7 +17,7 @@
 		...rest
 	}: {
 		name: IconName;
-		size?: 12 | 14 | 16 | 20;
+		size?: 12 | 14 | 16 | 18 | 20;
 		class?: string;
 	} & Omit<LucideProps, 'class' | 'name' | 'size' | 'strokeWidth' | 'children'> = $props();
 

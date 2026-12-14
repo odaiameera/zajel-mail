@@ -1,4 +1,7 @@
 <script lang="ts">
+	import ZajelBird from './ZajelBird.svelte';
+	import { asReaderSlot } from '$lib/stores/reader-slot';
+	import { shortcutLabel } from '$lib/utils/platform';
 	import Icon from '$lib/components/Icon.svelte';
 	import EmailListItem from './EmailListItem.svelte';
 	import EmailDetail from './EmailDetail.svelte';
@@ -7,12 +10,23 @@
 	import type { OpenThread } from '$lib/jmap/threads';
 	import MailboxPicker from './MailboxPicker.svelte';
 	import ListFilterBar from './ListFilterBar.svelte';
+	import { doneText, offerUndo, undoOrigin, type UndoableAction } from '$lib/undo/mail-undo';
+	import { LIST_FILTERS, parseListFilter } from '$lib/email-filters';
 	import InboxTabs from './InboxTabs.svelte';
 	import CategoryPicker from './CategoryPicker.svelte';
 	import { moveToCategory } from '$lib/categories/api';
 	import { INBOX_CATEGORIES, type InboxCategory, type InboxTabsState } from '$lib/types/categories';
 	import { tabContentIn } from '$lib/transitions';
-	import { LIST_WIDTH, MIN_READING_PANE, listWidth, nudgeWidth, startWidthDrag } from '$lib/stores/paneWidths';
+	import {
+		LIST_HEIGHT,
+		LIST_WIDTH,
+		MIN_READING_PANE,
+		MIN_READING_PANE_HEIGHT,
+		listHeight,
+		listWidth,
+		nudgeWidth,
+		startWidthDrag
+	} from '$lib/stores/paneWidths';
 	import { invalidateAll, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getContext, setContext, untrack } from 'svelte';
@@ -160,6 +174,14 @@
 	// No cap until the row has been measured (0 before the first layout).
 	const listRoom = () => (rowWidth > 0 ? Math.max(LIST_WIDTH.min, rowWidth - MIN_READING_PANE - DIVIDER_PX) : Infinity);
 	const listPx = $derived(rowWidth > 0 ? Math.min(savedListPx, listRoom()) : savedListPx);
+	// Appearance → Reading pane: Right (beside the list) or Bottom (under it).
+	// Below, the list keeps a height you can drag, and the pane at least
+	// MIN_READING_PANE_HEIGHT.
+	const paneBelow = $derived(page.data.appearance?.pane === 'bottom');
+	const savedListHeight = $derived(browser ? $listHeight : ((page.data.paneListHeight as number | undefined) ?? LIST_HEIGHT.fallback));
+	let rowHeight = $state(0);
+	const listHeightRoom = () => (rowHeight > 0 ? Math.max(LIST_HEIGHT.min, rowHeight - MIN_READING_PANE_HEIGHT - DIVIDER_PX) : Infinity);
+	const listHeightPx = $derived(rowHeight > 0 ? Math.min(savedListHeight, listHeightRoom()) : savedListHeight);
 	let dragging = $state(false);
 	let loadingPreview = $state(false);
 	let showMovePicker = $state(false);
@@ -269,7 +291,8 @@
 		showMovePicker = false;
 		bulkLoading = 'moveTo';
 		try {
-			await sendBulk({ ids: reach('moveTo', [...selectedIds]), action: 'moveTo', targetMailboxId });
+			const payload = { ids: reach('moveTo', [...selectedIds]), action: 'moveTo', targetMailboxId };
+			undoAfterBulk(payload, await sendBulk(payload));
 			selectedIds = new Set();
 			await invalidateAll();
 		} finally {
@@ -294,7 +317,7 @@
 	 * messages it couldn't change (`failed`); say how many, in the usual
 	 * notice. The caller refreshes the list either way.
 	 */
-	async function sendBulk(payload: { ids: string[]; action: string; [key: string]: unknown }): Promise<void> {
+	async function sendBulk(payload: { ids: string[]; action: string; [key: string]: unknown }): Promise<string[] | null> {
 		const res = await fetch('/api/email/bulk', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -302,15 +325,42 @@
 		}).catch(() => null);
 		if (!res) {
 			showToast({ message: 'Network error' });
-			return;
+			return null;
 		}
 		const data = (await res.json().catch(() => ({}))) as { failed?: unknown; error?: string };
-		const failed = Array.isArray(data.failed) ? data.failed.length : 0;
+		const failedIds = Array.isArray(data.failed) ? (data.failed as string[]) : [];
+		const failed = failedIds.length;
 		if (failed > 0) {
 			showToast({ message: `${failed} message${failed === 1 ? '' : 's'} couldn’t be ${failedVerb(payload)}` });
 		} else if (!res.ok) {
 			showToast({ message: data.error ?? 'That didn’t work. Try again.' });
+			return null;
 		}
+		return failedIds;
+	}
+
+	/**
+	 * After a bulk Archive, Trash or Move: Undo for the messages that moved,
+	 * when the list is a folder they were all in (see undoOrigin).
+	 */
+	function undoAfterBulk(payload: { ids: string[]; action: string; [key: string]: unknown }, failed: string[] | null) {
+		if (failed === null || failed.length > 0) return;
+		const filedIn = payload.ids.map((id) => emails.find((e) => e.id === id)?.mailboxIds ?? {});
+		const origin = undoOrigin({
+			action: payload.action,
+			permanent: payload.permanent === true,
+			targetMailboxId: payload.targetMailboxId as string | undefined,
+			sourceMailboxId: mailboxId,
+			mailboxes,
+			filedIn
+		});
+		if (!origin) return;
+		const plan = { ids: payload.ids, action: payload.action as UndoableAction, origin };
+		offerUndo(plan, {
+			message: doneText(plan, mailboxes.find((m) => m.id === payload.targetMailboxId)?.name),
+			originName: mailboxes.find((m) => m.id === origin)?.name ?? 'the folder',
+			refresh: invalidateAll
+		});
 	}
 
 	function startDrag(e: PointerEvent) {
@@ -322,24 +372,40 @@
 
 	const allSelected = $derived(emails.length > 0 && selectedIds.size === emails.length);
 
-	// What an empty list says, per place: a title, no explaining.
+	// A quick filter (Unread, Starred, Has attachment) that hides messages:
+	// the list says so and offers to clear it, never that the folder is empty.
+	const activeFilter = $derived(LIST_FILTERS.find((f) => f.key === parseListFilter(page.url.searchParams.get('filter')) && f.key !== 'all') ?? null);
+	function clearFilter() {
+		const url = new URL(page.url);
+		url.searchParams.delete('filter');
+		url.searchParams.delete('page');
+		goto(url.pathname + url.search, { keepFocus: true, noScroll: true });
+	}
+
+	// What an empty list says, per place: a title, no explaining. The
+	// account's own folder name where it has one (Deleted Items, say).
 	const emptyTitle = $derived.by<string>(() => {
+		if (activeFilter) {
+			const what = { unread: 'unread messages', flagged: 'starred messages', attachments: 'messages with attachments' }[activeFilter.key as string] ?? 'messages';
+			return `No ${what} here`;
+		}
 		if (inboxTabs) {
 			const label = INBOX_CATEGORIES.find((c) => c.key === inboxTabs.active)?.label;
-			return inboxTabs.active === 'important' ? "You're all caught up" : `Nothing in ${label}`;
+			return inboxTabs.active === 'important' ? 'You’re all caught up' : `Nothing in ${label}`;
 		}
-		if (title === 'Starred') return 'No starred messages';
-		if (title === 'Search results') return 'No matches';
+		if (title === 'Starred') return 'Star messages to find them here';
+		if (title === 'Search results') return 'No messages match your search';
+		const listMailbox = mailboxes.find((m) => m.id === mailboxId);
 		switch (listRole) {
-			case 'drafts': return 'No drafts';
+			case 'inbox': return 'You’re all caught up';
+			case 'drafts': return 'No unfinished messages';
 			case 'sent': return 'Nothing sent yet';
 			case 'junk': return 'No junk mail';
-			case 'trash': return 'Trash is empty';
+			case 'trash': return `${listMailbox?.name || 'Deleted Items'} is empty`;
 			case 'archive': return 'Nothing archived';
 		}
-		const listMailbox = mailboxes.find((m) => m.id === mailboxId);
 		if (listMailbox && isRemindMeLaterMailbox(listMailbox)) return 'Nothing snoozed';
-		if (listIsScheduled) return 'Nothing scheduled';
+		if (listIsScheduled) return 'No scheduled messages';
 		return 'This folder is empty';
 	});
 
@@ -365,12 +431,13 @@
 				selectedIds = new Set();
 				return;
 			}
-			await sendBulk({
+			const payload = {
 				ids,
 				action,
 				// Delete for good only in the Trash list itself.
 				...(action === 'trash' && listIsTrash ? { permanent: true } : {})
-			});
+			};
+			undoAfterBulk(payload, await sendBulk(payload));
 			selectedIds = new Set();
 			await invalidateAll();
 		} finally { bulkLoading = ''; }
@@ -526,6 +593,8 @@
 	const prefetchedSenders = new Set<string>();
 	$effect(() => {
 		if (!browser) return;
+		// No logos from other servers, no warming them up either.
+		if (page.data.appearance?.externalLogos === false || page.data.appearance?.avatars === false) return;
 		const fresh: string[] = [];
 		for (const e of emails) {
 			const addr = e.from?.[0]?.email?.trim().toLowerCase();
@@ -543,10 +612,10 @@
 	});
 </script>
 
-<div class="h-full flex overflow-hidden" bind:clientWidth={rowWidth}>
+<div class="h-full flex {paneOpen && paneBelow ? 'flex-col' : ''} overflow-hidden" bind:clientWidth={rowWidth} bind:clientHeight={rowHeight}>
 	<!-- Email list column -->
-	<div class="flex flex-col shrink-0 min-w-0 overflow-hidden max-md:w-full! max-md:flex-1"
-		style={paneOpen ? `width: ${listPx}px` : 'flex: 1 1 0%; min-width: 0'}>
+	<div class="flex flex-col shrink-0 min-w-0 min-h-0 overflow-hidden max-md:w-full! max-md:flex-1"
+		style={!paneOpen ? 'flex: 1 1 0%; min-width: 0' : paneBelow ? `height: ${listHeightPx}px; width: 100%` : `width: ${listPx}px`}>
 		<!-- 48px, the height of every pane's top bar, so this lines up with the
 		     reading pane's toolbar across the divider. -->
 		<header class="@container ribbon h-12 px-4 border-b border-border flex items-center gap-2 shrink-0">
@@ -681,7 +750,10 @@
 							<div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-surface-hover grid place-items-center text-text-tertiary">
 								<Icon name="inbox" size={20} />
 							</div>
-							<p class="text-sm font-medium text-text">{emptyTitle}</p>
+							<p class="text-sm font-medium text-text" data-empty-title>{emptyTitle}</p>
+							{#if activeFilter}
+								<button type="button" onclick={clearFilter} class="btn btn-secondary btn-sm mt-3">Show all messages</button>
+							{/if}
 						</div>
 					</div>
 				{:else}
@@ -731,7 +803,32 @@
 		{/if}
 	</div>
 
-	{#if paneOpen}
+	{#if paneOpen && paneBelow}
+		<!-- The same splitter, lying down: drag or Up/Down to share the height. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+		<div
+			role="separator"
+			aria-orientation="horizontal"
+			aria-label="Resize the message list"
+			aria-valuemin={LIST_HEIGHT.min}
+			aria-valuemax={LIST_HEIGHT.max}
+			aria-valuenow={listHeightPx}
+			tabindex="0"
+			class="max-md:hidden relative z-10 h-px w-full shrink-0 outline-none cursor-row-resize touch-none transition-colors
+				before:absolute before:inset-x-0 before:-top-1 before:-bottom-1 before:content-['']
+				{dragging ? 'bg-accent' : 'bg-border hover:bg-accent/70 focus-visible:bg-accent'}"
+			onpointerdown={(e) => {
+				listHeight.set(listHeightPx);
+				startWidthDrag(e, listHeight, { axis: 'y', max: listHeightRoom, onDragging: (d) => (dragging = d) });
+			}}
+			onkeydown={(e) => {
+				if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+				listHeight.set(listHeightPx);
+				nudgeWidth(e, listHeight, LIST_HEIGHT, listHeightRoom());
+			}}
+			ondblclick={() => listHeight.reset()}
+		></div>
+	{:else if paneOpen}
 		<!-- Drag to share the room between the list and the reading pane;
 		     arrow keys when focused, a double-click for the default. A hairline,
 		     with a wider grab area (the ::before) over both sides. -->
@@ -757,7 +854,14 @@
 			ondblclick={() => listWidth.reset()}
 		></div>
 
-		<div class="max-md:hidden flex-1 overflow-hidden min-w-0 flex flex-col relative">
+	{/if}
+
+	{#if paneOpen}
+		<!-- The reader is its own place, one step lighter than the list. It also
+		     stands in for the content ground (--color-bg) inside it, so the
+		     conversation's sticky header and message cards, which are drawn on
+		     bg-bg, match the pane instead of the list. -->
+		<div class="max-md:hidden flex-1 overflow-hidden min-w-0 min-h-0 flex flex-col relative bg-reading-pane [--color-bg:var(--color-reading-pane)]">
 			{#if loadingPreview}
 				<!-- Thin indeterminate bar — the current message stays visible
 				     underneath while the next one loads. -->
@@ -790,12 +894,16 @@
 			{:else if loadingPreview}
 				<div class="flex items-center justify-center h-full text-text-tertiary text-sm">Loading…</div>
 			{:else}
-				<div class="h-full grid place-items-center px-6 text-center">
-					<div>
-						<div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-surface-hover grid place-items-center text-text-tertiary">
-							<Icon name="mail" size={20} />
-						</div>
-						<p class="text-sm font-medium text-text">No message selected</p>
+				<div use:asReaderSlot class="h-full grid place-items-center px-6 text-center">
+					<!-- Quiet on purpose (review §6): the pigeon, one line, and only
+					     shortcuts that exist. Search (/ or ⌘K) is the one there is;
+					     nothing here asks the assistant anything. -->
+					<div class="flex flex-col items-center gap-3">
+						<ZajelBird size={56} class="opacity-80" />
+						<p class="text-sm font-medium text-text-secondary">Select a message to read</p>
+						<p class="text-xs text-text-tertiary">
+							Search with <kbd class="kbd">/</kbd> or <kbd class="kbd">{shortcutLabel('K')}</kbd>
+						</p>
 					</div>
 				</div>
 			{/if}

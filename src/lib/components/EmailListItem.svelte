@@ -13,6 +13,7 @@
 	import { page } from '$app/state';
 	import { userState } from '$lib/stores/userState';
 	import { participantLine, type ThreadSummary } from '$lib/threads';
+	import { cleanPreview } from '$lib/utils/preview-clean';
 
 	const labelsContext = getContext<LabelsContext | undefined>(LABELS_CONTEXT);
 	const allLabels: Label[] = $derived(labelsContext?.current ?? []);
@@ -24,6 +25,13 @@
 	const getReminderAt = getContext<(() => Map<string, string>) | undefined>('reminderAt');
 	const getInboxTabs = getContext<(() => InboxTabsState | null) | undefined>('inboxTabs');
 	const getShowRecipients = getContext<(() => boolean) | undefined>('showRecipients');
+	/**
+	 * Appearance as it is being tried out in Settings, before Save (the
+	 * preview there draws real rows); otherwise the saved choices.
+	 */
+	const getLookOverride = getContext<(() => { avatars?: boolean; externalLogos?: boolean } | undefined) | undefined>('lookOverride');
+	const showAvatar = $derived(getLookOverride?.()?.avatars ?? page.data.appearance?.avatars ?? true);
+	const allowLogo = $derived(getLookOverride?.()?.externalLogos ?? page.data.appearance?.externalLogos ?? true);
 	const getScheduledSends = getContext<
 		(() => Map<string, { sendAt: string; status: string; error: string | null }>) | undefined
 	>('scheduledSends');
@@ -81,9 +89,12 @@
 
 	const senderName = $derived(showRecipients ? recipientLine() : personName || 'Unknown');
 	const senderEmail = $derived(person?.email ?? '');
+	// The server's own plain-text preview, tidied for the row only (padding,
+	// leaked CSS, a repeated subject): the message itself is never changed.
 	const preview = $derived(
-		!email.preview || /^[A-Z_]+$/.test(email.preview.trim()) ? '' : email.preview
+		!email.preview || /^[A-Z_]+$/.test(email.preview.trim()) ? '' : cleanPreview(email.preview, email.subject)
 	);
+	const isFlagged = $derived(thread ? thread.flaggedIds.length > 0 : '$flagged' in email.keywords);
 	// A conversation wears every label any of its messages has.
 	const appliedLabels = $derived(
 		allLabels.filter((l) => (thread?.mailboxIds ?? email.mailboxIds)[l.id] === true)
@@ -177,6 +188,13 @@
      once, a row at a time) against a server that takes four requests at
      once. With the reading pane the click fetches it itself; without, it
      starts loading as the button goes down. -->
+<!-- Each state has one signal of its own (review §3): the open message
+     takes the selected ground, unread takes the dot and the subject's
+     weight, keyboard focus takes the ring, and the pointer's hover tint only
+     shows on rows that have no ground of their own, so it never hides the
+     other three. The grounds, the divider and the density's padding are in
+     layout.css (.email-row), so the hover toolbar can share the row's
+     colour. -->
 <a
 	href={openHref}
 	data-sveltekit-preload-data={onClick ? 'off' : 'tap'}
@@ -184,20 +202,29 @@
 	ondblclick={handleRowDblClick}
 	draggable="true"
 	ondragstart={(e) => onDragStart?.(email, e)}
-	class="email-row group relative flex items-center gap-3 px-4 py-3 border-b border-border hover:bg-surface-hover transition-colors cursor-pointer no-underline
-		{selected ? 'bg-accent/10 border-l-2 border-l-accent' : ''} {active ? 'bg-surface-hover' : ''}"
+	data-active={active || undefined}
+	data-selected={selected || undefined}
+	class="email-row group relative flex items-center gap-3 px-4 transition-colors cursor-pointer no-underline"
 >
+	<!-- The unread dot sits in the row's leading padding, outside the text
+	     column, so reading a message changes nothing else in the row: the
+	     name, subject and preview stay exactly where they were. -->
+	{#if !isRead}
+		<span class="absolute start-[5px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-unread" title="Unread"></span>
+	{/if}
 	<!-- Leading slot: sender avatar by default, swapping to a selection
 	     checkbox on row hover (or whenever the row is selected, so the
 	     selection stays visible after the pointer leaves). -->
-	<div class="relative w-8 h-8 shrink-0">
+	<div class="relative {showAvatar ? 'w-8' : 'w-5'} h-8 shrink-0">
 		<!-- Avatar layer. Also hides on keyboard focus-within so the checkbox
 		     can take its place for keyboard users, not just on pointer hover. -->
 		<div
 			class="absolute inset-0 flex items-center justify-center transition-opacity
 				{selected ? 'opacity-0 pointer-events-none' : 'group-hover:opacity-0 group-hover:pointer-events-none group-focus-within:opacity-0 group-focus-within:pointer-events-none'}"
 		>
-			<SenderAvatar email={senderEmail} name={personName || '?'} size={32} />
+			{#if showAvatar}
+				<SenderAvatar email={senderEmail} name={personName || '?'} size={32} {allowLogo} />
+			{/if}
 		</div>
 		<!-- Checkbox layer (on top so it catches the click when visible).
 		     Revealed on hover OR keyboard focus so it's never an invisible
@@ -207,7 +234,7 @@
 				{selected ? 'opacity-100' : 'opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto'}"
 		>
 			<div
-				class="w-5 h-5 rounded-md border-2 flex items-center justify-center cursor-pointer transition-colors bg-surface outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-surface
+				class="w-5 h-5 rounded-md border-2 flex items-center justify-center cursor-pointer transition-colors bg-surface outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 focus-visible:ring-offset-surface
 					{selected ? 'bg-accent border-accent' : 'border-text-tertiary hover:border-text-secondary'}"
 				onclick={(e) => { e.preventDefault(); e.stopPropagation(); onSelect?.(email.id, !selected); }}
 				onkeydown={(e) => { if (e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSelect?.(email.id, !selected); } }}
@@ -232,17 +259,15 @@
 		     only truncates when it's wider than the line by itself. -->
 		<div class="relative">
 			<div class="flex flex-wrap items-baseline justify-between gap-x-2 h-5 overflow-hidden">
-				<span class="min-w-0 max-w-full flex items-center gap-2 text-sm leading-5 {isRead ? 'text-text-secondary font-normal' : 'text-text font-semibold'}">
-					{#if !isRead}
-						<span class="w-2 h-2 rounded-full bg-unread shrink-0" title="Unread"></span>
-					{/if}
+				<span class="min-w-0 max-w-full flex items-center gap-2 type-sender leading-5 {isRead ? 'text-text-secondary' : 'text-text'}">
 					{#if writers}
-						<!-- Each name by itself, so only those with something unread are bold. -->
-						<span class="truncate font-normal">
-							{#each writers as writer, i}{#if i > 0}<span class="mr-1 text-text-tertiary">,</span>{/if}<span class={writer.unread ? 'font-semibold text-text' : 'text-text-secondary'}>{writer.text}</span>{/each}
+						<!-- Each name by itself, so only those with something unread are brighter. -->
+						<span class="truncate">
+							{#each writers as writer, i}{#if i > 0}<span class="mr-1 text-text-tertiary">,</span>{/if}<span class={writer.unread ? 'text-text' : 'text-text-secondary'}>{writer.text}</span>{/each}
 						</span>
 					{:else}
-						<span class="truncate">{senderName}</span>
+						<!-- dir="auto": an Arabic name truncates at its own end, not its start. -->
+						<span class="truncate" dir="auto">{senderName}</span>
 					{/if}
 					{#if messageCount > 1}
 						<span class="shrink-0 text-xs font-normal tabular-nums text-text-tertiary" title="{messageCount} messages" aria-label="{messageCount} messages">{messageCount}</span>
@@ -260,22 +285,22 @@
 				{:else}
 					<time
 						datetime={new Date(email.receivedAt).toISOString()}
-						class="text-xs leading-5 text-text-tertiary whitespace-nowrap tabular-nums group-hover:invisible"
+						class="type-timestamp leading-5 text-text-tertiary whitespace-nowrap group-hover:invisible"
 						title={formatFullDate(email.receivedAt)}
 					>
 						{formatListDate(email.receivedAt, $now)}
 					</time>
 				{/if}
 			</div>
-			<EmailRowActions emailId={email.id} {isUnread} {sourceMailboxId} hasReminder={!!reminderAt} {category} trashIsPermanent={listIsTrash} {thread} />
+			<EmailRowActions emailId={email.id} {isUnread} {isFlagged} mailboxIds={thread?.mailboxIds ?? email.mailboxIds} {sourceMailboxId} hasReminder={!!reminderAt} {category} trashIsPermanent={listIsTrash} {thread} />
 		</div>
-		<div class="email-subject truncate text-sm {isRead ? 'text-text-secondary' : 'text-text font-medium'} mt-0.5 flex items-center gap-1.5">
+		<div class="email-subject truncate leading-5 text-text {isRead ? 'type-subject' : 'type-subject-unread'} flex items-center gap-1.5">
 			{#if wasReminded}
 				<span class="inline-flex items-center text-accent-fg shrink-0" title="Returned from Tasks">
 					<Icon name="remind-later" size={14} />
 				</span>
 			{/if}
-			<span class="truncate">{email.subject || '(no subject)'}</span>
+			<span class="truncate" dir="auto">{email.subject || '(no subject)'}</span>
 			{#if reminderAt}
 				<span
 					class="inline-flex items-center gap-1 shrink-0 rounded-full bg-accent/15 text-accent-fg text-3xs font-medium px-1.5 py-0.5"
@@ -287,6 +312,9 @@
 			{/if}
 			{#if hasAttachment}
 				<Icon name="attachment" size={12} class="text-text-tertiary" aria-label="Has attachment" />
+			{/if}
+			{#if isFlagged}
+				<span data-starred class="inline-flex shrink-0 text-warning"><Icon name="star" size={12} fill="currentColor" aria-label="Starred" /></span>
 			{/if}
 		</div>
 		{#if appliedLabels.length > 0}
@@ -300,7 +328,9 @@
 				{/if}
 			</div>
 		{/if}
-		<div class="email-preview truncate text-xs text-text-tertiary mt-0.5">
+		<!-- text-left keeps a short Arabic preview in line with the rest; a
+		     long one fills the line either way and truncates at its own end. -->
+		<div class="email-preview truncate type-preview leading-4 text-left text-text-tertiary" dir="auto">
 			{preview}
 		</div>
 	</div>

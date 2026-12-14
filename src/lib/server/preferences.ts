@@ -2,6 +2,7 @@ import type { Cookies } from '@sveltejs/kit';
 import { getPrefs, patchPrefs, clearPrefs } from './db/queries/app-prefs';
 import { PREF_COOKIE_OPTIONS } from './prefs';
 import { PREFERENCES, type PrefKey } from '$lib/preference-keys';
+import { lookHint, readAppearance } from '$lib/appearance';
 
 export type { PrefKey };
 
@@ -50,6 +51,21 @@ const LEGACY_ENCODED: ReadonlySet<string> = new Set([
  */
 export const RENDER_HINT_COOKIE = 'theme';
 
+/**
+ * The second render hint: accent, text size and motion, which the first
+ * paint needs too (see lookHint). Empty when all are default.
+ */
+export const LOOK_HINT_COOKIE = 'look';
+
+function syncLookHint(prefs: Record<string, string>, cookies: Cookies): void {
+	const look = lookHint(readAppearance(prefs));
+	if (look) {
+		if (cookies.get(LOOK_HINT_COOKIE) !== look) cookies.set(LOOK_HINT_COOKIE, look, PREF_COOKIE_OPTIONS);
+	} else if (cookies.get(LOOK_HINT_COOKIE) !== undefined) {
+		cookies.delete(LOOK_HINT_COOKIE, { path: '/' });
+	}
+}
+
 function importLegacyCookies(cookies: Cookies): Record<string, string> {
 	const imported: Record<string, string> = {};
 	for (const key of PREF_KEYS) {
@@ -97,10 +113,15 @@ export function readPreferences(userId: string, cookies: Cookies): Record<string
 	}
 
 	// Keep the pre-paint theme hint honest on whatever browser this is.
+	// No stored theme (Reset appearance on another browser) means the default:
+	// a hint left over here would paint the old theme first, then flip.
 	const theme = prefs[RENDER_HINT_COOKIE];
-	if (theme && cookies.get(RENDER_HINT_COOKIE) !== theme) {
-		cookies.set(RENDER_HINT_COOKIE, theme, PREF_COOKIE_OPTIONS);
+	if (theme) {
+		if (cookies.get(RENDER_HINT_COOKIE) !== theme) cookies.set(RENDER_HINT_COOKIE, theme, PREF_COOKIE_OPTIONS);
+	} else if (cookies.get(RENDER_HINT_COOKIE) !== undefined) {
+		cookies.delete(RENDER_HINT_COOKIE, { path: '/' });
 	}
+	syncLookHint(prefs, cookies);
 
 	return prefs;
 }
@@ -112,9 +133,23 @@ export function writePreferences(
 	cookies?: Cookies
 ): void {
 	patchPrefs(userId, patch);
+	if (!cookies) return;
 	const theme = patch[RENDER_HINT_COOKIE];
-	if (cookies && typeof theme === 'string') {
-		cookies.set(RENDER_HINT_COOKIE, theme, PREF_COOKIE_OPTIONS);
+	if (typeof theme === 'string') cookies.set(RENDER_HINT_COOKIE, theme, PREF_COOKIE_OPTIONS);
+	else if (RENDER_HINT_COOKIE in patch) cookies.delete(RENDER_HINT_COOKIE, { path: '/' });
+	if ('accent' in patch || 'text_size' in patch || 'motion' in patch) syncLookHint(getPrefs(userId), cookies);
+}
+
+/**
+ * Whether sender logos may be looked up on other servers (Gravatar, BIMI)
+ * for this login: Settings → Appearance → Sender logos. On unless switched
+ * off; a store that can't be read doesn't stop pictures.
+ */
+export function externalLogosAllowed(userId: string): boolean {
+	try {
+		return getPrefs(userId).external_logos !== 'off';
+	} catch {
+		return true;
 	}
 }
 
@@ -122,6 +157,7 @@ export function writePreferences(
 export function resetPreferences(userId: string, cookies: Cookies): void {
 	clearPrefs(userId);
 	for (const key of PREF_KEYS) cookies.delete(key, { path: '/' });
+	cookies.delete(LOOK_HINT_COOKIE, { path: '/' });
 }
 
 /**

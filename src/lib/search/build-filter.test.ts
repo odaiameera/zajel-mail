@@ -49,3 +49,35 @@ describe('dates that don’t exist', () => {
 		expect(() => buildJmapFilter(parseSearch('before:2026-13-01 hello'), ctx)).not.toThrow();
 	});
 });
+
+import { zonedMidnight } from './build-filter';
+
+describe('days in the person’s time zone', () => {
+	const ctx = { mailboxesByRole: {}, labelsByName: {}, foldersByName: {} };
+	const tokens = (q: string) => parseSearch(q);
+
+	it('keeps UTC days when no zone is known, as before', () => {
+		expect(buildJmapFilter(tokens('after:2026-12-01'), ctx)).toEqual({ after: '2026-12-01T00:00:00Z' });
+		expect(buildJmapFilter(tokens('before:2026-12-01'), ctx)).toEqual({ before: '2026-12-02T00:00:00Z' });
+	});
+
+	it('starts and ends a day at the person’s midnight', () => {
+		const dubai = { ...ctx, timeZone: 'Asia/Dubai' };
+		expect(buildJmapFilter(tokens('after:2026-12-01'), dubai)).toEqual({ after: '2026-11-30T20:00:00Z' });
+		expect(buildJmapFilter(tokens('before:2026-12-01'), dubai)).toEqual({ before: '2026-12-01T20:00:00Z' });
+	});
+
+	it('gets both Europe/Dublin clock changes right', () => {
+		// Winter time (GMT) until 29 March 2026, summer time (IST, +1) until 25 October.
+		expect(zonedMidnight('2026-03-29', 'Europe/Dublin').toISOString()).toBe('2026-03-29T00:00:00.000Z');
+		expect(zonedMidnight('2026-03-30', 'Europe/Dublin').toISOString()).toBe('2026-03-29T23:00:00.000Z');
+		expect(zonedMidnight('2026-10-25', 'Europe/Dublin').toISOString()).toBe('2026-10-24T23:00:00.000Z');
+		expect(zonedMidnight('2026-10-26', 'Europe/Dublin').toISOString()).toBe('2026-10-26T00:00:00.000Z');
+		// A day that spans the spring change is 23 hours long, and the search covers exactly it.
+		const dublin = { ...ctx, timeZone: 'Europe/Dublin' };
+		expect(buildJmapFilter(tokens('after:2026-03-29 before:2026-03-29'), dublin)).toEqual({
+			operator: 'AND',
+			conditions: [{ after: '2026-03-29T00:00:00Z' }, { before: '2026-03-29T23:00:00Z' }]
+		});
+	});
+});

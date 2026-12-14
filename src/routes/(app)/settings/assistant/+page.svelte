@@ -190,9 +190,9 @@
 	onMount(load);
 </script>
 
-<svelte:head><title>{pageTitle({ page: 'Assistant', subtitle: 'Settings' })}</title></svelte:head>
+<svelte:head><title>{pageTitle({ page: 'Ask Zajel', subtitle: 'Settings' })}</title></svelte:head>
 
-<PageHeader title="Assistant" />
+<PageHeader title="Ask Zajel" />
 
 {#if assistant}
 	<Section title="Provider and model" id="assistant">
@@ -258,7 +258,7 @@
 	</Section>
 {/if}
 
-<Section title="Scheduled jobs" id="jobs">
+<Section title="Automations" id="jobs">
 	<SettingRow title="Pause all jobs">
 		{#snippet control()}
 			<Toggle checked={paused} ariaLabel="Pause all jobs" onChange={(next) => patch({ paused: next })} />
@@ -285,7 +285,7 @@
 
 <SearchSection />
 
-<Section title="Activity" id="activity">
+<Section title="Activity history" id="activity">
 	{#if loaded && activity.length === 0}
 		<p class="px-5 max-md:px-4 py-4 text-sm text-text-tertiary">Nothing yet</p>
 	{/if}

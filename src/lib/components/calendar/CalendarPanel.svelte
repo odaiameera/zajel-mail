@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CreateButton from '$lib/components/CreateButton.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { CalendarInfo } from '$lib/calendar/types';
@@ -49,10 +50,11 @@
 <svelte:window onclick={closeMenus} />
 
 <!-- Rendered in the shell's left column, so it sits on the chrome like the
-     mail sidebar. New event is in the corner's + menu; Import sits where
-     Contacts keeps its own. -->
+     mail sidebar, and starts with the same Create button (a new event here,
+     the rest from its chevron). Import sits where Contacts keeps its own. -->
 <div class="h-full w-full flex flex-col overflow-y-auto">
-	<div class="px-3 pt-1.5 pb-1 shrink-0">
+	<div class="px-3 pt-1.5 pb-1 shrink-0 flex flex-col gap-2">
+		<CreateButton primary="event" />
 		<button type="button" class="btn btn-secondary w-full" onclick={onImport}>Import</button>
 	</div>
 

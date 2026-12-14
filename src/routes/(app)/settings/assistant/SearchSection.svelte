@@ -97,7 +97,7 @@
 </script>
 
 {#if loaded}
-	<Section title="Semantic search" id="search">
+	<Section title="Intelligent search" id="search">
 		<!-- Kept: where the text of the mail goes is not something its name says. -->
 		<SettingRow title="Ollama endpoint" description="It receives the text of every message it indexes.">
 			{#snippet control()}

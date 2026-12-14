@@ -1,0 +1,19 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T05:23:34.826Z",
+  "engine": "Chrome/159.0.8154.59",
+  "attention": "Needs your attention | An upgrade switched these rules off. | Travel receipts | From contains “sahil-air.example” → Travel | Travel receipts | From contains “sahil-air.example” → Receipts",
+  "allRules": [
+    "Invoices from Ortega From contains “ortega-studio.example” and Subject contains “Invoice” → Contracts",
+    "Old newsletter folder From ends with “@brightline.example” → target missing",
+    "Archive parcel updates From is exactly “no-reply@parcelpost.example” → Archive"
+  ],
+  "ruleStates": [],
+  "reviewButtons": [],
+  "protection": {},
+  "recoveryCodesVisible": false,
+  "zoomOverflow": false,
+  "notes": {
+    "recovery": "No Review rule buttons before this phase: rows opened on a click on the name, and look-alikes differed only by their summary text."
+  }
+}

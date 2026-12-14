@@ -1,0 +1,67 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T05:53:02.657Z",
+  "engine": "Chrome/159.0.8154.59",
+  "headings": [
+    "Show tabs",
+    "Let Jev sort new mail",
+    "Pinned senders",
+    "Spam checks"
+  ],
+  "sortingSection": "Let Jev sort new mail Mock mode (JEV_MOCK): answers are worked out on this server and nothing is sent to TypeSafe. layla@zajel.test Nothing sorted yet this month.",
+  "usageDetails": null,
+  "previewButton": "Try it",
+  "consent": null,
+  "requestsAfterCancel": [
+    "POST /api/jev/preview"
+  ],
+  "previewSummary": null,
+  "applyNote": null,
+  "requestsAfterPreview": [
+    "POST /api/jev/preview"
+  ],
+  "inboxChips": [
+    "Summarize today",
+    "Tomorrow’s schedule"
+  ],
+  "inboxContext": null,
+  "requestsOnOpen": [
+    "GET /api/ai/conversations"
+  ],
+  "messageChips": [
+    "Summarize today",
+    "Tomorrow’s schedule",
+    "Summarize this email"
+  ],
+  "requestsOnMessageOpen": [],
+  "calendarChips": [
+    "Summarize today",
+    "Tomorrow’s schedule"
+  ],
+  "askZajelPage": {
+    "title": "Assistant · Settings — Zajel Mail",
+    "h1": "zajel.",
+    "h2": [
+      "Provider and model",
+      "Scheduled jobs",
+      "Semantic search",
+      "Activity"
+    ],
+    "menu": [
+      "Inbox",
+      "Accounts",
+      "Appearance",
+      "Messages & composer",
+      "Notifications",
+      "Folders & labels",
+      "Inbox tabs",
+      "Calendar",
+      "Assistant",
+      "Automations",
+      "Connectors",
+      "Security",
+      "Backup & reset"
+    ]
+  },
+  "zoomOverflow": false
+}

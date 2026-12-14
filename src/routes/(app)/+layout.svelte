@@ -8,6 +8,7 @@
 	import ProfileCard from '$lib/components/ProfileCard.svelte';
 	import ToastContainer from '$lib/components/ToastContainer.svelte';
 	import StepUpDialog from '$lib/components/StepUpDialog.svelte';
+	import ShortcutHelp from '$lib/components/ShortcutHelp.svelte';
 	import SearchInput from '$lib/components/SearchInput.svelte';
 	import { goto, afterNavigate, invalidateAll, onNavigate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
@@ -17,7 +18,8 @@
 	import { onMount, setContext, untrack, type Snippet } from 'svelte';
 	import { APP_PANEL, type AppPanelContext } from '$lib/app-panel';
 	import { createReadingPaneStore } from '$lib/stores/readingPane';
-	import { applyTheme } from '$lib/theme';
+	import { applyLook, applyTheme, watchSystemTheme } from '$lib/theme';
+	import { externalLogos } from '$lib/stores/appearance';
 	import { profilePhoto } from '$lib/stores/profilePhoto';
 	import { realtime } from '$lib/stores/realtime';
 	import { calendarNotify } from '$lib/stores/calendarNotify';
@@ -30,6 +32,7 @@
 		SIDEBAR_WIDTH,
 		leftColumnWidth,
 		listWidth as listPane,
+		listHeight as listHeightPane,
 		nudgeWidth,
 		sidebarWidth as sidebarPane,
 		startWidthDrag
@@ -57,6 +60,20 @@
 	// Settings before Save isn't taken back by new mail arriving.
 	const savedTheme = $derived(data.theme);
 	$effect(() => applyTheme(savedTheme));
+	// System follows the operating system's setting as it changes.
+	$effect(() => watchSystemTheme(savedTheme));
+	// The rest of the look on <html> (accent, text size, motion), and whether
+	// avatars may show logos from other servers. The first paint takes the
+	// first three from a cookie too (see app.html).
+	// Each a plain value, as the theme is: every reload (new mail) brings a
+	// new appearance object, and re-applying it would take back an accent or
+	// text size being tried out in Settings before Save.
+	const savedAccent = $derived(data.appearance.accent);
+	const savedTextSize = $derived(data.appearance.textSize);
+	const savedMotion = $derived(data.appearance.motion);
+	const savedExternalLogos = $derived(data.appearance.externalLogos);
+	$effect(() => applyLook({ accent: savedAccent, textSize: savedTextSize, motion: savedMotion }));
+	$effect(() => externalLogos.set(savedExternalLogos));
 	// Signatures, sending addresses and the per-account settings are loaded
 	// into a store when the app opens. They belong to the account in use, so
 	// switching account fetches them again: the composer went on offering
@@ -101,12 +118,12 @@
 	// message being written down to its bar, and bringing the composer up
 	// (or starting a new message) closes the agent.
 	function openAssistant() {
-		if ($composer.mode === 'popup' || $composer.mode === 'fullscreen') setMode('minimized');
+		if ($composer.mode === 'popup' || $composer.mode === 'fullscreen' || $composer.mode === 'integrated') setMode('minimized');
 		assistantOpen = true;
 	}
 	$effect(() => {
 		const mode = $composer.mode;
-		if (mode === 'popup' || mode === 'fullscreen') untrack(() => { assistantOpen = false; });
+		if (mode === 'popup' || mode === 'fullscreen' || mode === 'integrated') untrack(() => { assistantOpen = false; });
 	});
 
 	setContext<AIAssistantContext>(AI_ASSISTANT_CONTEXT, {
@@ -168,6 +185,7 @@
 		untrack(() => {
 			sidebarPane.set(data.paneSidebarWidth);
 			listPane.set(data.paneListWidth);
+			listHeightPane.set(data.paneListHeight);
 		});
 	}
 	const sidebarPx = $derived(browser ? $sidebarPane : data.paneSidebarWidth);
@@ -550,8 +568,11 @@
 ></div>
 <div
 	class="app-shell h-[var(--app-height)] overflow-hidden bg-surface grid grid-cols-1 grid-rows-[auto_1fr_auto] md:grid-rows-[auto_1fr] md:[grid-template-columns:8px_minmax(0,1fr)_0px_52px] lg:[grid-template-columns:var(--shell-cols)]
-		pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:pb-[env(safe-area-inset-bottom)]"
-	class:density-compact={data.density === 'compact'}
+		pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:pb-[env(safe-area-inset-bottom)]
+		density-{data.density}"
+	data-preview-lines={data.appearance.previewLines ?? undefined}
+	data-avatars={data.appearance.avatars ? undefined : 'off'}
+	data-separators={data.appearance.separators ? undefined : 'off'}
 	style="--shell-cols: {sidebarWidth} minmax(0, 1fr) 0px 52px;
 		transition: {resizingSidebar ? 'none' : 'grid-template-columns 0.3s ease'};"
 >
@@ -572,7 +593,7 @@
 			>
 				<Icon name="menu" size={20} />
 			</button>
-			<h1 class="max-md:hidden text-lg font-bold text-text tracking-tight leading-none shrink-0 overflow-hidden whitespace-nowrap">
+			<h1 class="max-md:hidden font-wordmark text-lg font-bold text-text tracking-tight leading-none shrink-0 overflow-hidden whitespace-nowrap">
 				{railCollapsed ? '' : 'zajel.'}
 			</h1>
 		</div>
@@ -612,9 +633,9 @@
 		shows beneath. The chrome around it (sidebar, app rail, header) stays on
 		--color-surface and runs to the window edge.
 
-		Note the direction: under the Primer palette the CHROME is the recessed
-		tone and the CONTENT is the raised one — #010409 chrome under a #0d1117
-		tray in dark, #f6f8fa chrome under a #ffffff tray in light. That is
+		Note the direction: the CHROME is the recessed tone and the CONTENT is
+		the raised one — #080b10 chrome under a #10151e tray in dark, #f6f8fa
+		chrome under a #ffffff tray in light. That is
 		GitHub's own model, where the global header and sidebars sit behind the
 		page rather than above it, and it holds in both themes. (It is the
 		reverse of what this app did before, when the content was the darker
@@ -660,7 +681,7 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
 			bind:this={drawerEl}
-			class="lg:contents max-lg:fixed max-lg:inset-y-0 max-lg:-bottom-[var(--app-under)] max-lg:left-0 max-lg:z-50 max-lg:w-[280px] max-lg:max-w-[85vw] max-lg:bg-surface
+			class="lg:contents max-lg:fixed max-lg:inset-y-0 max-lg:-bottom-[var(--app-under)] max-lg:left-0 max-lg:z-50 max-lg:w-[280px] max-lg:max-w-[85vw] max-lg:bg-sidebar
 				max-lg:transition-[translate,visibility,box-shadow] max-lg:ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none
 				max-lg:touch-pan-y max-lg:[&_*]:touch-pan-y
 				max-lg:pt-[env(safe-area-inset-top)] max-lg:pb-[env(safe-area-inset-bottom)] max-lg:pl-[env(safe-area-inset-left)]
@@ -690,7 +711,7 @@
 						tabindex="0"
 						class="max-lg:hidden absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize touch-none outline-none focus-visible:bg-accent/40"
 						onpointerdown={(e) => startWidthDrag(e, sidebarPane, { max: sidebarMax, onDragging: (d) => (resizingSidebar = d) })}
-						onkeydown={(e) => nudgeWidth(e, sidebarPane, SIDEBAR_WIDTH, sidebarMax())}
+						onkeydown={(e) => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) nudgeWidth(e, sidebarPane, SIDEBAR_WIDTH, sidebarMax()); }}
 						ondblclick={() => sidebarPane.reset()}
 					></div>
 				{/if}
@@ -707,9 +728,9 @@
 						}}
 					/>
 				{:else if appPanel}
-					<div class="h-full flex flex-col bg-surface">
+					<div class="h-full flex flex-col bg-sidebar">
 						{#if $sidebarIsDrawer}
-							<div class="px-4 py-3"><span class="text-lg font-bold text-text tracking-tight leading-none">zajel.</span></div>
+							<div class="px-4 py-3"><span class="font-wordmark text-lg font-bold text-text tracking-tight leading-none">zajel.</span></div>
 						{/if}
 						{@render appPanel()}
 					</div>
@@ -719,12 +740,16 @@
 	{/if}
 
 	<!-- Row 2, Col 4: App rail (row 3 — the bottom tab bar — on phones) -->
-	<AppRail />
+	<AppRail
+		{assistantOpen}
+		onToggleAssistant={() => { if (assistantOpen) assistantOpen = false; else openAssistant(); }}
+	/>
 </div>
 
-<!-- + (new message, event or contact) and Zajel, the AI mail agent: bottom-right, beside the app
-     rail on desktop and above the tab bar on phones. The agent opens as a
-     card above them. -->
+<!-- + (new message, event or contact) and Zajel, the AI mail agent: bottom-right,
+     above the tab bar on phones; tablets keep only +, and desktops neither
+     (the left column has Create, the rail has Ask Zajel). The agent opens as
+     a card in that corner. -->
 <CornerActions
 	{assistantOpen}
 	onToggleAssistant={() => { if (assistantOpen) assistantOpen = false; else openAssistant(); }}
@@ -755,3 +780,4 @@
 <ComposerShell />
 <ToastContainer />
 <StepUpDialog />
+<ShortcutHelp />

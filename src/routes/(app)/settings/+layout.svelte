@@ -2,7 +2,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { page } from '$app/state';
 	import { pageTitle } from '$lib/utils/title';
-	import { clusteredSettingsNav, searchSettings, settingsPageFor } from '$lib/config/settings-nav';
+	import { groupedSettingsNav, isCurrentSettingsItem, searchSettings, settingsHref, settingsPageFor } from '$lib/config/settings-nav';
 	import { hostAppPanel } from '$lib/app-panel';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { provideSaveHost } from '$lib/settings/draft.svelte';
@@ -12,7 +12,7 @@
 
 	let { children, data }: { children: Snippet; data?: { activeAccountId?: string | null } } = $props();
 
-	const clusters = clusteredSettingsNav();
+	const groups = groupedSettingsNav();
 	// /settings itself is the section list phones open on (see its page).
 	const onIndex = $derived(page.url.pathname === '/settings');
 	// The page that is open, or the one a page under it hangs off
@@ -107,8 +107,10 @@
 			<span>Inbox</span>
 		</a>
 
-		<!-- The icon lies over the field's own padding, so the field is one
-		     box and its focus ring goes round all of it. -->
+		<!-- Searches these pages only, so it looks like part of this menu rather
+		     than the mail search in the header: a filled field, smaller, in
+		     the column. The icon lies over the field's own padding, so the
+		     field is one box and its focus ring goes round all of it. -->
 		<div class="relative mt-2">
 			<Icon name="search" size={14} class="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary pointer-events-none" />
 			<input
@@ -117,7 +119,7 @@
 				onkeydown={onSearchKeydown}
 				placeholder="Search settings"
 				aria-label="Search settings"
-				class="w-full h-9 pl-[2.125rem] pr-3 rounded-lg border border-border bg-bg text-sm text-text placeholder-text-tertiary outline-none focus:border-accent transition-colors"
+				class="w-full h-9 pl-[2.125rem] pr-3 rounded-[var(--radius-menu)] bg-surface-hover text-sm text-text placeholder-text-tertiary outline-none border border-transparent focus:border-accent transition-colors"
 			/>
 		</div>
 
@@ -133,7 +135,9 @@
 						>
 							<span class="truncate">{result.label}</span>
 							{#if result.page}
-								<span class="text-2xs text-text-tertiary truncate">{result.page}</span>
+								<span class="text-2xs text-text-tertiary truncate">
+									{result.page}{result.alias ? ` · was “${result.alias}”` : ''}
+								</span>
 							{/if}
 						</a>
 					</li>
@@ -142,19 +146,21 @@
 				{/each}
 			</ul>
 		{:else}
-			<!-- No headings: pages that belong together sit together, and the
-			     space between the clusters does the rest. -->
-			{#each clusters as cluster, i (i)}
-				<div class="mt-4 flex flex-col gap-0.5">
-					{#each cluster as item (item.slug)}
-						{@const active = current?.slug === item.slug}
+			<!-- Four groups under their labels (review §11), in the order the Tab
+			     key takes them. Labels, not headings: the page beside the menu
+			     has the headings, from its own title down. -->
+			{#each groups as group (group.id)}
+				<div class="mt-4 flex flex-col gap-0.5" role="group" aria-labelledby="settings-group-{group.id}">
+					<p id="settings-group-{group.id}" class="px-3 pb-1 type-category-heading text-text-tertiary">{group.label}</p>
+					{#each group.items as item (item.slug)}
+						{@const active = isCurrentSettingsItem(item, page.url.pathname, page.url.hash)}
 						<a
-							href="/settings/{item.slug}"
+							href={settingsHref(item)}
 							aria-current={active ? 'page' : undefined}
-							class="flex items-center h-[34px] px-3 rounded-lg text-sm transition-colors
+							class="flex items-center h-[34px] px-3 rounded-lg leading-5 transition-colors
 								{active
-									? 'bg-accent/10 text-accent-fg font-medium'
-									: 'text-text-secondary hover:bg-surface-hover hover:text-text'}"
+									? 'bg-sidebar-selected text-accent-fg type-sidebar-item-selected'
+									: 'text-text-secondary type-sidebar-item hover:bg-surface-hover hover:text-text'}"
 						>
 							<span class="flex-1 truncate">{item.label}</span>
 						</a>
@@ -175,7 +181,8 @@
 		<div class="min-h-full flex flex-col">
 			<!-- The bottom padding plus the bar's strip keep the last row clear
 			     of the round corner buttons on a phone, as pb-28 did alone. -->
-			<div class="flex-1 w-full max-w-3xl px-8 pt-10 pb-6 max-md:px-4 max-md:pt-4 max-md:pb-16">
+			<!-- Pages with a preview column (data-settings-preview) get room for it. -->
+			<div class="flex-1 w-full max-w-3xl has-[[data-settings-preview]]:max-w-5xl px-8 pt-10 pb-6 max-md:px-4 max-md:pt-4 max-md:pb-16">
 				{#if !onIndex}
 					<!-- On a phone: up to the list. A page under another (Signatures)
 					     shows the way up on a wide window too, where the menu marks

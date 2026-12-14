@@ -14,6 +14,7 @@
 		type RuleTarget
 	} from '$lib/types/rules';
 	import { folderOptions as listFolders } from '$lib/mailboxes';
+	import { effectText } from '$lib/rules/describe';
 
 	/**
 	 * One rule, being written: its name, its conditions, and what it does
@@ -367,6 +368,24 @@
 	{#if error}
 		<p class="px-3 py-2 rounded-lg bg-danger/10 border border-danger/20 text-danger text-xs" role="alert">{error}</p>
 	{/if}
+
+	<!-- What saving will do, in words, before anything is saved; and whether
+	     it will run at all. -->
+	<div class="rounded-xl border border-border p-4 flex flex-col gap-1" data-rule-effect>
+		<p class="text-xs font-semibold text-text-tertiary">What it does</p>
+		<p class="text-sm text-text">{effectText(draft, mailboxes, labels)}</p>
+		<p class="text-xs text-text-tertiary">
+			{#if rewriting}
+				Saving as an exact rule switches it on. Plain Save keeps it switched off.
+			{:else if rule && !rule.enabled}
+				It is switched off: saving keeps it off. Switch it on in the list when you’re ready.
+			{:else if rule}
+				It runs on new mail from now on, as it reads above.
+			{:else}
+				It runs on new mail once saved. Save &amp; apply also runs it on your Inbox now.
+			{/if}
+		</p>
+	</div>
 
 	<!-- Match count + buttons -->
 	<div class="rounded-xl border border-border bg-surface-hover/40 p-4 flex items-center gap-3 flex-wrap">

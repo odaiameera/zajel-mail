@@ -108,7 +108,7 @@
 				</p>
 			{/if}
 			{#if status && !status.ready}
-				<p class="text-xs text-warning mt-1">Turn on Inbox tabs and “Let Jev read new mail” first.</p>
+				<p class="text-xs text-warning mt-1">Turn on Inbox tabs and automatic sorting for this account first.</p>
 			{/if}
 		</div>
 		{#if running}

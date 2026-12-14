@@ -8,6 +8,7 @@
 	import { browserSupportsWebAuthn, startRegistration } from '@simplewebauthn/browser';
 	import { fetchWithStepUp } from '$lib/auth/step-up';
 	import { describeDevice, relativeTime } from '$lib/devices';
+	import { checking, known, summary, unknown, type Fact } from '$lib/security/overview';
 
 	interface PasskeyInfo {
 		id: string;
@@ -51,14 +52,30 @@
 	// --- Sessions ---
 	let sessions = $state<SessionInfo[]>([]);
 
+	// --- What the summary at the top knows: Checking until each answer
+	//     arrives, Unknown if it failed. The page starts again for each mail
+	//     account (the settings layout keys it), so nothing carries over.
+	let totpFact = $state<Fact<{ enabled: boolean; recoveryCodesLeft: number }>>(checking());
+	let passkeysFact = $state<Fact<number>>(checking());
+	let sessionsFact = $state<Fact<number>>(checking());
+	const overview = $derived(summary({ totp: totpFact, passkeys: passkeysFact, passkeySupported, sessions: sessionsFact }));
+	const TONE: Record<string, string> = {
+		good: 'text-success',
+		attention: 'text-warning',
+		neutral: 'text-text-secondary'
+	};
+
 	onMount(async () => {
 		passkeySupported = browserSupportsWebAuthn();
 		await Promise.all([loadPasskeys(), loadSessions(), loadTotp()]);
 	});
 
 	async function loadTotp() {
-		const res = await fetch('/api/auth/totp');
-		if (res.ok) totp = await res.json();
+		const res = await fetch('/api/auth/totp').catch(() => null);
+		if (res?.ok) {
+			totp = await res.json();
+			totpFact = totp && typeof totp.enabled === 'boolean' ? known({ enabled: totp.enabled, recoveryCodesLeft: totp.recoveryCodesLeft ?? 0 }) : unknown();
+		} else totpFact = unknown();
 	}
 
 	async function totpAction(action: string, extra: Record<string, unknown> = {}) {
@@ -124,13 +141,19 @@
 	}
 
 	async function loadPasskeys() {
-		const res = await fetch('/api/auth/passkeys');
-		if (res.ok) passkeys = (await res.json()).passkeys;
+		const res = await fetch('/api/auth/passkeys').catch(() => null);
+		if (res?.ok) {
+			passkeys = (await res.json()).passkeys;
+			passkeysFact = Array.isArray(passkeys) ? known(passkeys.length) : unknown();
+		} else passkeysFact = unknown();
 	}
 
 	async function loadSessions() {
-		const res = await fetch('/api/auth/sessions');
-		if (res.ok) sessions = (await res.json()).sessions;
+		const res = await fetch('/api/auth/sessions').catch(() => null);
+		if (res?.ok) {
+			sessions = (await res.json()).sessions;
+			sessionsFact = Array.isArray(sessions) ? known(sessions.length) : unknown();
+		} else sessionsFact = unknown();
 	}
 
 	async function changePassword() {
@@ -240,6 +263,25 @@
 
 <PageHeader title="Security" />
 
+<!-- What protects this sign-in, from what the server reports: Checking
+     until it answers, Unknown if it can't, never On without evidence.
+     Recovery codes are counted here, never shown. Each line leads to the
+     section that changes it. -->
+<Section title="Account protection" id="overview">
+	<p class="px-5 max-md:px-4 pt-3 type-settings-description text-text-tertiary">
+		These protect your sign-in to Zajel Mail, and with it every mail account linked to it.
+	</p>
+	<dl class="divide-y divide-border" aria-live="polite">
+		{#each overview as row (row.id)}
+			<div class="flex items-center gap-3 min-h-12 px-5 max-md:px-4 py-2" data-protection={row.id}>
+				<dt class="flex-1 min-w-0 type-settings-label text-text">{row.label}</dt>
+				<dd class="text-sm text-right {TONE[row.tone]}">{row.value}</dd>
+				<a href={row.href} class="shrink-0 text-xs text-accent-fg" aria-label="Go to {row.label}">Manage</a>
+			</div>
+		{/each}
+	</dl>
+</Section>
+
 <!-- The sign-in to this webmail; each mail account keeps its own password. -->
 <Section title="Password" bare>
 	<div class="max-w-sm space-y-3">
@@ -266,7 +308,7 @@
 </Section>
 
 <!-- Authenticator app: the second step after the password -->
-<Section title="Authenticator app" bare>
+<Section title="Authenticator app" id="authenticator" bare>
 	{#if totpError}
 		<div class="bg-danger/10 border border-danger/20 text-danger text-sm rounded-lg px-3 py-2 mb-3">{totpError}</div>
 	{/if}
@@ -317,7 +359,9 @@
 				</div>
 				{#if totp.enabled}
 					<button type="button" onclick={newRecoveryCodes} disabled={totpBusy} class="btn btn-ghost btn-sm">New recovery codes</button>
-					<button type="button" onclick={disableTotp} disabled={totpBusy} class="btn btn-ghost btn-sm hover:text-danger">Turn off</button>
+					<!-- Set apart: it takes a protection away. -->
+					<span class="w-px h-5 bg-border" aria-hidden="true"></span>
+					<button type="button" onclick={disableTotp} disabled={totpBusy} class="btn btn-ghost btn-sm text-danger">Turn off</button>
 				{:else}
 					<button type="button" onclick={beginTotp} disabled={totpBusy} class="btn btn-secondary btn-sm">Set up</button>
 				{/if}
@@ -327,7 +371,7 @@
 </Section>
 
 <!-- Passkeys: Touch ID, Face ID or a security key in place of the password -->
-<Section title="Passkeys" bare>
+<Section title="Passkeys" id="passkeys" bare>
 	{#snippet action()}
 		{#if passkeySupported}
 			<button type="button" onclick={registerPasskey} disabled={pkBusy} class="btn btn-secondary btn-sm">
@@ -383,7 +427,7 @@
 </Section>
 
 <!-- Sessions: the one in use carries a check mark -->
-<Section title="Signed-in devices">
+<Section title="Signed-in devices" id="sessions">
 	{#each sessions as s (s.id)}
 		<div class="flex items-center gap-3 min-h-14 pl-5 pr-3 max-md:pl-4 max-md:pr-2 py-2.5">
 			<div class="flex-1 min-w-0">
@@ -395,7 +439,7 @@
 			{#if s.current}
 				<Icon name="check" size={16} class="text-accent-fg mr-2" aria-label="This device" />
 			{:else}
-				<button type="button" onclick={() => revokeSession(s.id)} class="btn btn-ghost btn-sm hover:text-danger">Sign out</button>
+				<button type="button" onclick={() => revokeSession(s.id)} class="btn btn-ghost btn-sm text-danger">Sign out</button>
 			{/if}
 		</div>
 	{/each}

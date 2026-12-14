@@ -1,0 +1,187 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T03:51:14.109Z",
+  "engine": "Chrome/159.0.8154.59",
+  "colourSetup": [
+    200,
+    200
+  ],
+  "corner": {
+    "visible": false,
+    "buttons": []
+  },
+  "readerWidthShare": 0.52,
+  "createEntry": "split button",
+  "composersAfterClick": 1,
+  "composersAfterSecondClick": 1,
+  "createMenu": [
+    {
+      "label": "Create",
+      "items": [
+        "New message",
+        "New calendar event",
+        "New contact"
+      ]
+    }
+  ],
+  "createMenuEscape": {
+    "open": false,
+    "focus": "More things to create"
+  },
+  "rail": [
+    {
+      "label": "Mail",
+      "icon": "18"
+    },
+    {
+      "label": "Calendar",
+      "icon": "18"
+    },
+    {
+      "label": "Contacts",
+      "icon": "18"
+    },
+    {
+      "label": "Ask Zajel",
+      "icon": "18"
+    },
+    {
+      "label": "Settings",
+      "icon": "18"
+    }
+  ],
+  "assistantOpened": true,
+  "assistantAutoRequests": [],
+  "collapsedCreate": {
+    "width": 48,
+    "create": [
+      "New message",
+      "More things to create"
+    ]
+  },
+  "tree": [
+    {
+      "name": "Clients",
+      "textLeft": 44,
+      "iconLeft": 20,
+      "colour": "rgb(110, 168, 254)",
+      "dir": "auto"
+    },
+    {
+      "name": "Harbour & Co",
+      "textLeft": 60,
+      "iconLeft": 36,
+      "colour": null,
+      "dir": "auto"
+    },
+    {
+      "name": "Contracts",
+      "textLeft": 76,
+      "iconLeft": 52,
+      "colour": null,
+      "dir": "auto"
+    },
+    {
+      "name": "أرشيف ٢٠٢٥",
+      "textLeft": 92,
+      "iconLeft": 68,
+      "colour": null,
+      "dir": "auto"
+    },
+    {
+      "name": "Travel",
+      "textLeft": 44,
+      "iconLeft": 20,
+      "colour": "rgb(230, 181, 102)",
+      "dir": "auto"
+    },
+    {
+      "name": "Receipts",
+      "textLeft": 44,
+      "iconLeft": 20,
+      "colour": null,
+      "dir": "auto"
+    }
+  ],
+  "folderHoverControls": [
+    "Collapse",
+    "More actions for Harbour & Co"
+  ],
+  "folderMenu": [
+    {
+      "label": "Folder actions",
+      "items": [
+        "Rename…",
+        "Colour and icon…",
+        "New subfolder…",
+        "Manage rules",
+        "Delete…"
+      ]
+    }
+  ],
+  "folderMenuEscape": {
+    "open": false,
+    "focus": "More actions for Harbour & Co"
+  },
+  "systemFolderControls": [],
+  "folderKeyboard": "More actions for Travel",
+  "emptyReader": {
+    "text": [
+      "Select a message to read",
+      "Search with / or ⌘K"
+    ],
+    "images": 1
+  },
+  "create_calendar": {
+    "split": [
+      "New calendar event"
+    ],
+    "corner": false
+  },
+  "create_contacts": {
+    "split": [
+      "New contact"
+    ],
+    "corner": false
+  },
+  "create_settings": {
+    "split": [],
+    "corner": false
+  },
+  "newEventDialog": true,
+  "newContactDialog": true,
+  "filterOpen": [
+    {
+      "label": "Filter messages",
+      "items": [
+        "All",
+        "Unread",
+        "Starred",
+        "Has attachment"
+      ]
+    }
+  ],
+  "afterFilterEscape": {
+    "menus": [],
+    "focus": "Filter messages"
+  },
+  "afterNewOpen": [
+    {
+      "label": "Create",
+      "items": [
+        "New message",
+        "New calendar event",
+        "New contact"
+      ]
+    }
+  ],
+  "filterMenuInAxTree": false,
+  "phoneCorner": [
+    "New",
+    "Open Zajel"
+  ],
+  "phoneDrawerCreate": [
+    "New message",
+    "More things to create"
+  ]
+}

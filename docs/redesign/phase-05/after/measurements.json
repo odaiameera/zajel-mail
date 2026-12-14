@@ -1,0 +1,221 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T04:41:59.384Z",
+  "engine": "Chrome/159.0.8154.59",
+  "nav": {
+    "headings": [
+      "Personal",
+      "Organization",
+      "Intelligence",
+      "Privacy & data"
+    ],
+    "links": [
+      {
+        "label": "Inbox",
+        "href": "/inbox",
+        "current": null
+      },
+      {
+        "label": "Accounts",
+        "href": "/settings/accounts",
+        "current": "page"
+      },
+      {
+        "label": "Appearance",
+        "href": "/settings/appearance",
+        "current": null
+      },
+      {
+        "label": "Messages & composer",
+        "href": "/settings/messages",
+        "current": null
+      },
+      {
+        "label": "Notifications",
+        "href": "/settings/notifications",
+        "current": null
+      },
+      {
+        "label": "Folders & labels",
+        "href": "/settings/folders-labels",
+        "current": null
+      },
+      {
+        "label": "Inbox tabs",
+        "href": "/settings/inbox-tabs",
+        "current": null
+      },
+      {
+        "label": "Calendar",
+        "href": "/settings/calendar",
+        "current": null
+      },
+      {
+        "label": "Assistant",
+        "href": "/settings/assistant",
+        "current": null
+      },
+      {
+        "label": "Automations",
+        "href": "/settings/assistant#jobs",
+        "current": null
+      },
+      {
+        "label": "Connectors",
+        "href": "/settings/connectors",
+        "current": null
+      },
+      {
+        "label": "Security",
+        "href": "/settings/security",
+        "current": null
+      },
+      {
+        "label": "Backup & reset",
+        "href": "/settings/backup",
+        "current": null
+      }
+    ]
+  },
+  "tabOrder": [
+    "Accounts",
+    "Appearance",
+    "Messages & composer",
+    "Notifications",
+    "Folders & labels",
+    "Inbox tabs",
+    "Calendar",
+    "Assistant",
+    "Automations",
+    "Connectors",
+    "Security",
+    "Backup & reset"
+  ],
+  "routes": {
+    "accounts": {
+      "path": "/settings/accounts",
+      "title": "Accounts",
+      "current": "Accounts"
+    },
+    "appearance": {
+      "path": "/settings/appearance",
+      "title": "Appearance",
+      "current": "Appearance"
+    },
+    "messages": {
+      "path": "/settings/messages",
+      "title": "Messages & composer",
+      "current": "Messages & composer"
+    },
+    "notifications": {
+      "path": "/settings/notifications",
+      "title": "Notifications",
+      "current": "Notifications"
+    },
+    "calendar": {
+      "path": "/settings/calendar",
+      "title": "Calendar",
+      "current": "Calendar"
+    },
+    "folders-labels": {
+      "path": "/settings/folders-labels",
+      "title": "Folders & labels",
+      "current": "Folders & labels"
+    },
+    "inbox-tabs": {
+      "path": "/settings/inbox-tabs",
+      "title": "Inbox tabs",
+      "current": "Inbox tabs"
+    },
+    "assistant": {
+      "path": "/settings/assistant",
+      "title": "Assistant",
+      "current": "Assistant"
+    },
+    "connectors": {
+      "path": "/settings/connectors",
+      "title": "Connectors",
+      "current": "Connectors"
+    },
+    "security": {
+      "path": "/settings/security",
+      "title": "Security",
+      "current": "Security"
+    },
+    "backup": {
+      "path": "/settings/backup",
+      "title": "Backup & reset",
+      "current": "Backup & reset"
+    }
+  },
+  "beforeBack": "/settings/backup",
+  "back": {
+    "path": "/settings/messages",
+    "current": "Messages & composer",
+    "title": "Messages & composer"
+  },
+  "automationsDirect": {
+    "path": "/settings/assistant",
+    "hash": "#jobs",
+    "title": "Assistant",
+    "jobsInView": true
+  },
+  "search": {
+    "conversation view": [
+      "Group related emails into a single conversation Messages & composer · was “Conversation view” → /settings/messages#inbox"
+    ],
+    "group related": [
+      "Group related emails into a single conversation Messages & composer → /settings/messages#inbox"
+    ],
+    "scheduled jobs": [
+      "Scheduled jobs Automations → /settings/assistant#jobs"
+    ],
+    "automations": [
+      "Automations → /settings/assistant#jobs",
+      "Scheduled jobs Automations · was “Automations” → /settings/assistant#jobs"
+    ],
+    "trash": [
+      "Empty Deleted Items Messages & composer · was “Empty Trash” → /settings/messages#trash",
+      "Move sign-in codes after copying Messages & composer · was “Trash sign-in codes” → /settings/messages#trash"
+    ],
+    "deleted items": [
+      "Empty Deleted Items Messages & composer → /settings/messages#trash"
+    ],
+    "density": [
+      "Density Appearance → /settings/appearance"
+    ],
+    "two-factor": [
+      "Authenticator app Security · was “Two-factor” → /settings/security"
+    ],
+    "filters": [
+      "Rules Folders & labels · was “Filters” → /settings/folders-labels#rules"
+    ]
+  },
+  "preview": {
+    "label": "Composer example",
+    "focusables": 0,
+    "text": "Example\n\nNew message\nTo\nMira Sato\nSubject\nNotes from Friday\nHi Mira, here are the notes from Friday’s review. The two open questions are at the end.\n\nYour signature goes here\n\nUndo send\n10 seconds\nDrafts saved\nevery 10 seconds"
+  },
+  "previewLive": "Georgia, \"Segoe UI\", Arial, sans-serif",
+  "previewRequests": 0,
+  "backupPreview": "In a backup file\n\nAppearance\n\nLight or dark theme · Row density · Reading pane on or off\n\nReading and lists\n\nList order · Messages per page · Group related emails into a single conversation · Mark as read: when, or never · Remote images\n\nComposer\n\nComposer font · Composer font size · Draft auto-save interval, seconds · Undo send window, seconds\n\nDeleted mail\n\nEmpty deleted mail after, days (0 = never) · Move sign-in code emails to deleted mail after copying\n\nNotifications\n\nBrowser notifications on or off · Folders that notify · Notify for new and changed events · Event reminders\n\nCalendar\n\nFir",
+  "phoneIndex": [
+    "A Accounts 1 account",
+    "Appearance",
+    "Messages & composer",
+    "Notifications",
+    "Folders & labels",
+    "Inbox tabs",
+    "Calendar",
+    "Assistant",
+    "Automations",
+    "Connectors",
+    "Security",
+    "Backup & reset"
+  ],
+  "zoomOverflow": false,
+  "saveBarVisible": {
+    "inView": true,
+    "unobscured": true
+  }
+}

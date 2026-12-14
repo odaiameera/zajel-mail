@@ -15,8 +15,9 @@ import { getDisplayName } from '$lib/server/db/queries/app-prefs';
 import { getJevSettings } from '$lib/server/db/queries/jev-settings';
 import { applyInboxHold, inboxHoldSince, knownInboxId, readInboxHold } from '$lib/server/mail-pipeline/hold';
 import { INBOX_HOLD_MS } from '$lib/inbox-hold';
-import { parseMarkReadDelay } from '$lib/mail-prefs';
-import { LIST_COOKIE, LIST_WIDTH, SIDEBAR_COOKIE, SIDEBAR_WIDTH, parseWidth } from '$lib/stores/paneWidths';
+import { parseDensity, parseMarkReadDelay } from '$lib/mail-prefs';
+import { readAppearance } from '$lib/appearance';
+import { LIST_COOKIE, LIST_HEIGHT, LIST_HEIGHT_COOKIE, LIST_WIDTH, SIDEBAR_COOKIE, SIDEBAR_WIDTH, parseWidth } from '$lib/stores/paneWidths';
 
 export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 	if (!locals.user) {
@@ -42,7 +43,7 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 
 		const readingPane = prefs.reading_pane ?? 'on';
 		const theme = prefs.theme ?? 'dark';
-		const density = prefs.density ?? 'comfortable';
+		const density = parseDensity(prefs.density);
 		// The person's own name wins; the active account's name and finally the
 		// local-part stand in for it until they set one.
 		const displayName =
@@ -154,8 +155,11 @@ export const load: LayoutServerLoad = async ({ locals, cookies }) => {
 			// page is drawn at those widths from the start.
 			paneSidebarWidth: parseWidth(cookies.get(SIDEBAR_COOKIE), SIDEBAR_WIDTH),
 			paneListWidth: parseWidth(cookies.get(LIST_COOKIE), LIST_WIDTH),
+			paneListHeight: parseWidth(cookies.get(LIST_HEIGHT_COOKIE), LIST_HEIGHT),
 			theme,
 			density,
+			// Every Appearance choice, read once (see $lib/appearance).
+			appearance: readAppearance(prefs),
 			displayName,
 			labels,
 			// Colour, icon and display name of the active account's folders and

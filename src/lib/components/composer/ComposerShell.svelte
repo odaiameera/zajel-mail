@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
 	import { onDestroy, untrack } from 'svelte';
-	import { expoOut } from 'svelte/easing';
 	import { cornerWindow } from '$lib/transitions';
+	import { DURATION, EASE } from '$lib/motion';
 	import { MailEditor, NO_FORMAT, type FormatFlags } from '$lib/editor/mail-editor';
 	import {
 		applySignature,
@@ -42,6 +42,16 @@
 	import RecipientInput from './RecipientInput.svelte';
 	import { page } from '$app/state';
 	import { shortcutLabel } from '$lib/utils/platform';
+	import { SaveQueue, saveStatusText, type SaveQueueState } from '$lib/composer/save-queue';
+	import { now } from '$lib/stores/now';
+	import { readerSlot, slotUsable } from '$lib/stores/reader-slot';
+	import {
+		readFormattingOpen,
+		rememberFormattingOpen,
+		rememberMode,
+		type WritingMode
+	} from '$lib/composer/modes';
+	import type { ComposerMode } from '$lib/stores/compose';
 
 	let to = $state('');
 	let cc = $state('');
@@ -62,11 +72,23 @@
 	let confirmingDiscard = $state(false);
 
 	// --- Draft saving ---
-	// What was last written to the server (or loaded from it), as a snapshot
-	// string; the composer is "dirty" when the current snapshot differs.
-	let lastSavedSnapshot = $state('');
-	let saveStatus = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
-	let savedAt = $state<Date | null>(null);
+	// One save at a time, through the queue (see $lib/composer/save-queue):
+	// it remembers what was last written to the server (or loaded from it) as
+	// a snapshot string, and the composer is "dirty" when the current snapshot
+	// differs. A save only ever counts the content it carried as saved.
+	let saveState = $state<SaveQueueState>({ status: 'idle', savedAt: null, savedSnapshot: '', generation: 0 });
+	const queue = new SaveQueue<Record<string, unknown>>({
+		write: async (payload) => {
+			// The message this save belongs to: called right after `take`, so
+			// it is the one that was open when the save started.
+			const gen = messageGen;
+			const result = await postApi('/api/draft', payload);
+			if (result.ok && result.draftId) savedDraftIds.set(gen, result.draftId);
+			if (result.ok && gen === messageGen) draftId = result.draftId;
+			return result;
+		},
+		onChange: (state) => (saveState = state)
+	});
 	let lastSession = 0;
 
 	// --- Attachments ---
@@ -117,7 +139,7 @@
 	// What the toolbar shows as pressed, for the text at the cursor. Set on
 	// every change of content or selection.
 	let fmt = $state<FormatFlags>(NO_FORMAT);
-	let lastMode: 'popup' | 'fullscreen' | 'minimized' | 'closed' = 'closed';
+	let lastMode: ComposerMode = 'closed';
 	// The signature the body holds now: 'unset' until the first one is put in,
 	// 'kept' for a draft or an undone send, whose own signature stays.
 	let lastAppliedSignatureId: number | null | 'unset' | 'kept' = 'unset';
@@ -405,7 +427,7 @@
 		return JSON.stringify([to, cc, bcc, subject, body, importance, attachments.map((a) => a.blobId), $composer.fromIdentityId]);
 	}
 
-	const isDirty = $derived(snapshot() !== lastSavedSnapshot);
+	const isDirty = $derived(snapshot() !== saveState.savedSnapshot);
 
 	// What was written, not counting the signature or the quoted message: a
 	// fresh composer holding only the auto-inserted signature isn't worth a
@@ -432,43 +454,19 @@
 		return { ok: false, error: result.error ?? `Server error (${res.status})`, draftId: result.draftId };
 	}
 
-	let saveInFlight: Promise<boolean> | null = null;
-
-	/** Save the open message as a draft without closing. True when saved. */
+	/**
+	 * Save the open message as a draft without closing. True when what it
+	 * holds now is saved. Asked for while a save is on its way (Save draft
+	 * during an autosave), it waits for that one and then writes the latest.
+	 */
 	async function saveDraftNow(): Promise<boolean> {
-		if (saveInFlight) return saveInFlight;
-		if (pendingUploads.length > 0) return false;
-		// The editor's latest first: the snapshot is what this save writes, so
-		// a keystroke from just now isn't counted as saved without being sent.
-		syncBody();
-		const snap = snapshot();
-		const payload = buildPayload();
-		const gen = messageGen;
-		saveStatus = 'saving';
-		saveInFlight = (async () => {
-			try {
-				const result = await postApi('/api/draft', payload);
-				if (result.ok && result.draftId) savedDraftIds.set(gen, result.draftId);
-				// Saved for a message that is no longer the one open: its draft is
-				// on the server, and none of this applies to the new one.
-				if (gen !== messageGen) return result.ok;
-				if (!result.ok) {
-					saveStatus = 'error';
-					return false;
-				}
-				draftId = result.draftId;
-				lastSavedSnapshot = snap;
-				saveStatus = 'saved';
-				savedAt = new Date();
-				return true;
-			} catch {
-				if (gen === messageGen) saveStatus = 'error';
-				return false;
-			} finally {
-				saveInFlight = null;
-			}
-		})();
-		return saveInFlight;
+		return queue.save(() => {
+			if (pendingUploads.length > 0) return null;
+			// The editor's latest first: the snapshot is what this save writes, so
+			// a keystroke from just now isn't counted as saved without being sent.
+			syncBody();
+			return { snapshot: snapshot(), payload: buildPayload() };
+		});
 	}
 
 	// Auto-save on the interval from Settings > Composer, which used to be
@@ -477,18 +475,15 @@
 		if ($composer.mode === 'closed') return;
 		const seconds = Math.min(300, Math.max(5, Number(page.data.autoSaveInterval) || 10));
 		const timer = setInterval(() => {
-			if (sending || savingDraft || discarding || !isDirty || !hasContent()) return;
+			if (sending || savingDraft || discarding || queue.busy || !isDirty || !hasContent()) return;
 			void saveDraftNow();
 		}, seconds * 1000);
 		return () => clearInterval(timer);
 	});
 
-	// The Save draft button doubles as the save status, so the footer has
-	// room for the Send later arrow and the signature menu.
-	const isSaved = $derived(saveStatus === 'saved' && !!savedAt && !isDirty);
-	const saveButtonLabel = $derived(
-		saveStatus === 'saving' ? 'Saving…' : isSaved ? 'Saved' : 'Save draft'
-	);
+	// Beside Save draft, what the last save did: Saving…, Saved just now (only
+	// while nothing has changed since), or Couldn't save with a Retry.
+	const saveStatusLine = $derived(saveStatusText(saveState, isDirty, new Date($now)));
 
 	/**
 	 * Send now, or at `sendAt`. With Undo send on, "now" is a few seconds
@@ -510,7 +505,7 @@
 		// An auto-save may be on its way. Sent alongside it, both started from
 		// the same old draft: the message went out and a copy of it stayed in
 		// Drafts. Send once it is done, replacing the draft it made.
-		if (saveInFlight) await saveInFlight;
+		await queue.settle();
 		const restore = {
 			to,
 			cc,
@@ -542,7 +537,7 @@
 				// A failed send is kept as a draft; carry on with that one.
 				if (result.draftId) {
 					draftId = result.draftId;
-					lastSavedSnapshot = snapshot();
+					queue.markSaved(snapshot());
 				}
 				error = result.error ?? 'Failed to send';
 			}
@@ -561,8 +556,9 @@
 		savingDraft = true;
 		error = '';
 		try {
-			// Saves and stays open; closing is the X (which also saves).
-			if (!(await saveDraftNow())) error = 'Could not save the draft';
+			// Saves and stays open; closing is the X (which also saves). A failure
+			// shows beside the button (Couldn't save, with Retry), not twice.
+			await saveDraftNow();
 		} finally {
 			savingDraft = false;
 		}
@@ -588,7 +584,7 @@
 		if (sending || discarding) return false;
 		confirmingDiscard = false;
 		// An auto-save under way may have started before the last keystrokes.
-		if (saveInFlight) await saveInFlight;
+		await queue.settle();
 		if (isDirty && hasContent()) {
 			if (pendingUploads.length > 0) {
 				error = 'Wait for attachments to finish uploading';
@@ -638,8 +634,33 @@
 		closeCompose();
 	}
 
+	// --- Writing modes: Integrated, Floating (popup), Focus (fullscreen) ---
+	//
+	// One composer and one editor throughout: a mode only moves this window,
+	// so the draft, its selection and its undo history go along unchanged.
+
+	/** The way of writing to come back to from Focus or the minimised bar. */
+	let lastOpenMode = $state<WritingMode>('popup');
+	$effect(() => {
+		const mode = $composer.mode;
+		if (mode === 'integrated' || mode === 'popup') untrack(() => (lastOpenMode = mode));
+	});
+
+	/** Integrated, when the empty reading pane is there to write in; otherwise Floating. */
+	function openModeFor(wanted: WritingMode): WritingMode {
+		return wanted === 'integrated' && !slotUsable($readerSlot) ? 'popup' : wanted;
+	}
+
+	/** A way of writing picked with the header buttons: used, and remembered. */
+	function chooseMode(mode: WritingMode) {
+		const next = openModeFor(mode);
+		setMode(next);
+		rememberMode(next);
+	}
+
 	function toggleFullscreen() {
-		setMode($composer.mode === 'fullscreen' ? 'popup' : 'fullscreen');
+		if ($composer.mode === 'fullscreen') chooseMode(lastOpenMode);
+		else chooseMode('fullscreen');
 	}
 
 	function minimize() {
@@ -647,8 +668,56 @@
 	}
 
 	function restoreFromMinimized() {
-		setMode('popup');
+		setMode(openModeFor(lastOpenMode));
 	}
+
+	// Integrated mode lays this window over the empty reading pane. When the
+	// pane goes (a message opened in it, the pane switched off, the window
+	// narrowed), the message moves to Floating; that isn't a choice, so the
+	// remembered mode stays.
+	let slotRect = $state<{ top: number; left: number; width: number; height: number } | null>(null);
+	$effect(() => {
+		if ($composer.mode !== 'integrated') {
+			slotRect = null;
+			return;
+		}
+		const node = $readerSlot;
+		if (!slotUsable(node)) {
+			untrack(() => setMode('popup'));
+			return;
+		}
+		const measure = () => {
+			if (!slotUsable(node)) {
+				setMode('popup');
+				return;
+			}
+			const r = node.getBoundingClientRect();
+			slotRect = { top: r.top, left: r.left, width: r.width, height: r.height };
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(node);
+		window.addEventListener('resize', measure);
+		// The pane can move without changing size (the sidebar folding away).
+		const timer = setInterval(measure, 500);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener('resize', measure);
+			clearInterval(timer);
+		};
+	});
+
+	// The formatting bar (Aa): shown or hidden as last left, on this device.
+	let formattingOpen = $state(readFormattingOpen());
+	function toggleFormatting() {
+		formattingOpen = !formattingOpen;
+		rememberFormattingOpen(formattingOpen);
+	}
+
+	// From, when there is only one address to send from: nothing to choose,
+	// so it stays folded away until asked for.
+	let showFrom = $state(false);
+	const singleIdentity = $derived($userState.identities.length === 1 ? $userState.identities[0] : null);
 
 	function handleKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape' && confirmingDiscard) {
@@ -660,7 +729,7 @@
 			return;
 		}
 		if (e.key === 'Escape' && $composer.mode === 'fullscreen') {
-			setMode('popup');
+			chooseMode(lastOpenMode);
 			return;
 		}
 		// Cmd/Ctrl+Enter sends from anywhere in the composer: the editor, the
@@ -712,14 +781,12 @@
 		openMenu = null;
 		bubble = null;
 		confirmingDiscard = false;
-		saveStatus = 'idle';
-		savedAt = null;
 		// A draft, or a send being undone, comes with the signature it was
 		// written with; that one stays until another is picked.
 		lastAppliedSignatureId = s.draftId ? 'kept' : 'unset';
 		// What was opened counts as saved: an untouched reply or draft isn't
 		// written back just for being opened.
-		lastSavedSnapshot = snapshot();
+		queue.reset(snapshot());
 	}
 
 	$effect(() => {
@@ -737,11 +804,11 @@
 				// to be deleted by the next message's save.
 				const payload = buildPayload();
 				const gen = messageGen;
-				const inFlight = saveInFlight;
+				const settled = queue.settle();
 				const leftBehind = pendingUploads.map((p) => p.name);
 				void (async () => {
 					// After a save of it already under way, replacing the draft that made.
-					if (inFlight) await inFlight;
+					await settled;
 					const r = await postApi('/api/draft', { ...payload, draftId: savedDraftIds.get(gen) ?? payload.draftId });
 					savedDraftIds.delete(gen);
 					if (r.ok) {
@@ -792,7 +859,7 @@
 		const wasClean = !isDirty;
 		setFromIdentity(primary.jmapId);
 		// Filled in by the app, not chosen: an untouched message stays clean.
-		if (wasClean) lastSavedSnapshot = snapshot();
+		if (wasClean) queue.markSaved(snapshot());
 	});
 
 	// Auto-resolve signature based on the current From identity. Re-runs
@@ -832,7 +899,7 @@
 				editor.setHTML(next);
 				body = editor.getHTML();
 				// Inserted by the app, not typed: an untouched message stays clean.
-				if (wasClean) lastSavedSnapshot = snapshot();
+				if (wasClean) queue.markSaved(snapshot());
 			}
 			lastAppliedSignatureId = sigId;
 		});
@@ -865,11 +932,16 @@
 	<div
 		bind:this={shellEl}
 		class="composer-shell bg-bg border border-border shadow-[0_16px_48px_rgba(0,0,0,0.5)] flex flex-col z-50"
-		in:cornerWindow={{ duration: 200, easing: expoOut }}
-		out:cornerWindow={{ duration: 140, easing: expoOut }}
+		in:cornerWindow={{ duration: DURATION.drawer, easing: EASE.enter }}
+		out:cornerWindow={{ duration: DURATION.control, easing: EASE.exit }}
+		class:composer--integrated={$composer.mode === 'integrated'}
 		class:composer--popup={$composer.mode === 'popup'}
 		class:composer--fullscreen={$composer.mode === 'fullscreen'}
 		class:composer--minimized={$composer.mode === 'minimized'}
+		data-composer-mode={$composer.mode}
+		style={$composer.mode === 'integrated' && slotRect
+			? `top: ${slotRect.top}px; left: ${slotRect.left}px; width: ${slotRect.width}px; height: ${slotRect.height}px;`
+			: undefined}
 		role="dialog"
 		aria-label="Compose email"
 		aria-modal={$composer.mode === 'fullscreen'}
@@ -892,10 +964,19 @@
 					<button onclick={(e) => { e.stopPropagation(); minimize(); }} aria-label="Minimize" title="Minimize" class="header-btn">
 						<Icon name="minimize" size={14} />
 					</button>
+					{#if $composer.mode === 'popup' && slotUsable($readerSlot)}
+						<button onclick={(e) => { e.stopPropagation(); chooseMode('integrated'); }} aria-label="Write in the reading pane" title="Write in the reading pane" class="header-btn">
+							<Icon name="reading-pane" size={14} />
+						</button>
+					{:else if $composer.mode === 'integrated'}
+						<button onclick={(e) => { e.stopPropagation(); chooseMode('popup'); }} aria-label="Pop out" title="Pop out" class="header-btn">
+							<Icon name="restore" size={14} />
+						</button>
+					{/if}
 					<button
 						onclick={(e) => { e.stopPropagation(); toggleFullscreen(); }}
-						aria-label={$composer.mode === 'fullscreen' ? 'Exit full screen' : 'Full screen'}
-						title={$composer.mode === 'fullscreen' ? 'Exit full screen' : 'Full screen'}
+						aria-label={$composer.mode === 'fullscreen' ? 'Leave focus' : 'Focus'}
+						title={$composer.mode === 'fullscreen' ? 'Leave focus' : 'Focus (full screen)'}
 						class="header-btn"
 					>
 						{#if $composer.mode === 'fullscreen'}
@@ -914,10 +995,21 @@
 		<!-- Recipient fields -->
 		<div class="shrink-0 border-b border-border" class:hidden={$composer.mode === 'minimized'}>
 			<FromPicker />
+			{#if singleIdentity && showFrom}
+				<!-- The only address there is: shown when asked for, nothing to choose. -->
+				<div class="flex items-center pl-3 pr-2 py-1.5 border-b border-border/50">
+					<span class="text-xs text-text-tertiary w-12 shrink-0">From</span>
+					<span class="text-sm text-text-secondary truncate">{singleIdentity.name ? `${singleIdentity.name} <${singleIdentity.email}>` : singleIdentity.email}</span>
+					<button type="button" onclick={() => (showFrom = false)} class="ml-auto shrink-0 w-6 h-6 grid place-items-center rounded-md text-text-tertiary hover:text-text hover:bg-surface-hover cursor-pointer" aria-label="Hide From" title="Hide From">
+						<Icon name="close" size={12} />
+					</button>
+				</div>
+			{/if}
 			<div class="relative">
 				<RecipientInput bind:value={to} label="To" />
-				{#if !showCc || !showBcc}
+				{#if !showCc || !showBcc || (singleIdentity && !showFrom)}
 					<div class="absolute right-3 top-1.5 flex items-center gap-2">
+						{#if singleIdentity && !showFrom}<button type="button" onclick={() => (showFrom = true)} class="text-xs text-text-tertiary hover:text-text cursor-pointer">From</button>{/if}
 						{#if !showCc}<button type="button" onclick={() => (showCc = true)} class="text-xs text-text-tertiary hover:text-text cursor-pointer">Cc</button>{/if}
 						{#if !showBcc}<button type="button" onclick={() => (showBcc = true)} class="text-xs text-text-tertiary hover:text-text cursor-pointer">Bcc</button>{/if}
 					</div>
@@ -931,7 +1023,7 @@
 			{/if}
 			<div class="flex items-center pl-3 pr-3 py-2">
 				<span class="text-xs text-text-tertiary w-12 shrink-0">Subject</span>
-				<input bind:value={subject} type="text" dir="auto" aria-label="Subject" class="flex-1 bg-transparent text-sm font-medium text-text outline-none focus-visible:outline-none!" />
+				<input bind:value={subject} type="text" dir="auto" aria-label="Subject" class="flex-1 bg-transparent text-[0.9375rem] font-semibold text-text outline-none focus-visible:outline-none!" />
 			</div>
 		</div>
 
@@ -945,7 +1037,7 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
 			bind:this={bodyEl}
-			class="relative flex-1 overflow-y-auto px-4 py-3 min-h-0"
+			class="relative flex-1 overflow-y-auto px-5 py-4 min-h-0"
 			class:hidden={$composer.mode === 'minimized'}
 			ondragover={handleDragOver}
 			ondragleave={() => (dragOver = false)}
@@ -1016,7 +1108,8 @@
 		<!-- Formatting bar: the same in the popup and full screen. -->
 		<div
 			class="shrink-0 flex items-center gap-0.5 flex-wrap px-2 py-1 border-t border-border"
-			class:hidden={$composer.mode === 'minimized'}
+			class:hidden={$composer.mode === 'minimized' || !formattingOpen}
+			id="composer-formatting"
 			role="toolbar"
 			tabindex="-1"
 			aria-label="Formatting"
@@ -1084,9 +1177,6 @@
 					</div>
 				{/if}
 			</div>
-			<button type="button" onclick={() => run((e) => e.toggleDirection())} class="fc-btn {isRtl ? 'fc-active' : ''}" title="Right to left" aria-label="Right to left" aria-pressed={isRtl}>
-				<Icon name="direction-rtl" size={16} />
-			</button>
 			<div class="fc-sep"></div>
 			<button type="button" onclick={() => run((e) => e.clearFormatting())} class="fc-btn" title="Clear formatting" aria-label="Clear formatting">
 				<Icon name="clear-formatting" size={16} />
@@ -1188,15 +1278,20 @@
 			</div>
 			<button
 				onclick={handleSaveDraft}
-				disabled={sending || savingDraft || saveStatus === 'saving'}
-				title={isSaved && savedAt ? `Saved at ${savedAt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : undefined}
-				class="btn btn-ghost min-w-[5.75rem] {isSaved ? 'text-text-tertiary' : ''}"
-				aria-live="polite"
+				disabled={sending || savingDraft || saveState.status === 'saving' || (!isDirty && saveState.status === 'saved')}
+				class="btn btn-ghost"
 			>
-				{saveButtonLabel}
+				Save draft
 			</button>
-			{#if saveStatus === 'error'}
-				<span class="ml-1 text-xs truncate text-danger" aria-live="polite">Not saved</span>
+			<span
+				class="ml-1 text-xs truncate {saveState.status === 'error' ? 'text-danger' : 'text-text-tertiary'}"
+				data-save-status={saveState.status}
+				role="status"
+				aria-live="polite"
+				title={saveState.savedAt ? `Last saved at ${saveState.savedAt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : undefined}
+			>{saveStatusLine}</span>
+			{#if saveState.status === 'error'}
+				<button type="button" onclick={handleSaveDraft} disabled={savingDraft} class="btn btn-ghost btn-sm text-danger">Retry</button>
 			{/if}
 			<div class="flex-1"></div>
 
@@ -1209,6 +1304,18 @@
 			{:else}
 				<button type="button" onclick={triggerFilePick} class="fc-btn" title="Attach files" aria-label="Attach files">
 					<Icon name="attachment" size={16} />
+				</button>
+				<button
+					type="button"
+					onclick={toggleFormatting}
+					class="fc-btn text-[0.8125rem] font-semibold {formattingOpen ? 'fc-active' : ''}"
+					title={formattingOpen ? 'Hide formatting' : 'Show formatting'}
+					aria-label="Formatting"
+					aria-expanded={formattingOpen}
+					aria-controls="composer-formatting"
+				>Aa</button>
+				<button type="button" onclick={() => run((e) => e.toggleDirection())} onmousedown={(e) => e.preventDefault()} class="fc-btn {isRtl ? 'fc-active' : ''}" title="Right to left" aria-label="Right to left" aria-pressed={isRtl}>
+					<Icon name="direction-rtl" size={16} />
 				</button>
 				<div class="relative" data-menu-root>
 					<button type="button" onclick={() => toggleMenu('link')} class="fc-btn {openMenu === 'link' || fmt.link ? 'fc-active' : ''}" title="Link" aria-label="Link" aria-haspopup="dialog" aria-expanded={openMenu === 'link'}>
@@ -1290,6 +1397,20 @@
 		overflow: hidden;
 		transition: width 0.18s ease, height 0.18s ease, top 0.18s ease, left 0.18s ease, bottom 0.18s ease, right 0.18s ease, border-radius 0.18s ease;
 	}
+	/* In the empty reading pane, over exactly its box (set inline from it),
+	   on the pane's own colour. The pane's outer corners are the workspace's
+	   rounded ones. */
+	.composer--integrated {
+		border-radius: 0 12px 12px 0;
+		border-width: 0 0 0 1px;
+		box-shadow: none;
+		background: var(--color-reading-pane);
+	}
+	/* The signature is shown quieter than what is being written, in the
+	   editor only: nothing about the message's HTML changes. */
+	.composer-shell :global(.composer-editor #zajel-signature) {
+		opacity: 0.7;
+	}
 	/* Above the corner buttons, the same size as Zajel's card. */
 	.composer--popup {
 		bottom: var(--corner-window-bottom);
@@ -1307,11 +1428,12 @@
 		height: 84vh;
 		max-width: 1100px;
 	}
-	/* Beside the corner buttons, on their row: past the two circles, the
-	   10px between them and 12px more, centred on their 48px height. */
+	/* Beside the corner buttons, on their row: past however many circles
+	   the corner holds (each 48px with 10px between) and 12px more, centred
+	   on their 48px height; in the corner itself when there are none. */
 	.composer--minimized {
 		bottom: calc(var(--corner-buttons-bottom) + 4px);
-		right: calc(var(--corner-buttons-right) + 2 * var(--corner-button) + 10px + 12px);
+		right: calc(var(--corner-buttons-right) + var(--corner-buttons-count) * (var(--corner-button) + 10px) + 2px);
 		width: 280px;
 		height: 40px;
 		border-radius: 10px;

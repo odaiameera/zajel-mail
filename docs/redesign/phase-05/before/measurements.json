@@ -1,0 +1,191 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T04:33:52.043Z",
+  "engine": "Chrome/159.0.8154.59",
+  "nav": {
+    "headings": [],
+    "links": [
+      {
+        "label": "Inbox",
+        "href": "/inbox",
+        "current": null
+      },
+      {
+        "label": "Accounts",
+        "href": "/settings/accounts",
+        "current": "page"
+      },
+      {
+        "label": "Appearance",
+        "href": "/settings/appearance",
+        "current": null
+      },
+      {
+        "label": "Messages & composer",
+        "href": "/settings/messages",
+        "current": null
+      },
+      {
+        "label": "Notifications",
+        "href": "/settings/notifications",
+        "current": null
+      },
+      {
+        "label": "Calendar",
+        "href": "/settings/calendar",
+        "current": null
+      },
+      {
+        "label": "Folders & labels",
+        "href": "/settings/folders-labels",
+        "current": null
+      },
+      {
+        "label": "Inbox tabs",
+        "href": "/settings/inbox-tabs",
+        "current": null
+      },
+      {
+        "label": "Assistant",
+        "href": "/settings/assistant",
+        "current": null
+      },
+      {
+        "label": "Connectors",
+        "href": "/settings/connectors",
+        "current": null
+      },
+      {
+        "label": "Security",
+        "href": "/settings/security",
+        "current": null
+      },
+      {
+        "label": "Backup & reset",
+        "href": "/settings/backup",
+        "current": null
+      }
+    ]
+  },
+  "tabOrder": [
+    "Accounts",
+    "Appearance",
+    "Messages & composer",
+    "Notifications",
+    "Calendar",
+    "Folders & labels",
+    "Inbox tabs",
+    "Assistant",
+    "Connectors",
+    "Security",
+    "Backup & reset"
+  ],
+  "routes": {
+    "accounts": {
+      "path": "/settings/accounts",
+      "title": "Accounts",
+      "current": "Accounts"
+    },
+    "appearance": {
+      "path": "/settings/appearance",
+      "title": "Appearance",
+      "current": "Appearance"
+    },
+    "messages": {
+      "path": "/settings/messages",
+      "title": "Messages & composer",
+      "current": "Messages & composer"
+    },
+    "notifications": {
+      "path": "/settings/notifications",
+      "title": "Notifications",
+      "current": "Notifications"
+    },
+    "calendar": {
+      "path": "/settings/calendar",
+      "title": "Calendar",
+      "current": "Calendar"
+    },
+    "folders-labels": {
+      "path": "/settings/folders-labels",
+      "title": "Folders & labels",
+      "current": "Folders & labels"
+    },
+    "inbox-tabs": {
+      "path": "/settings/inbox-tabs",
+      "title": "Inbox tabs",
+      "current": "Inbox tabs"
+    },
+    "assistant": {
+      "path": "/settings/assistant",
+      "title": "Assistant",
+      "current": "Assistant"
+    },
+    "connectors": {
+      "path": "/settings/connectors",
+      "title": "Connectors",
+      "current": "Connectors"
+    },
+    "security": {
+      "path": "/settings/security",
+      "title": "Security",
+      "current": "Security"
+    },
+    "backup": {
+      "path": "/settings/backup",
+      "title": "Backup & reset",
+      "current": "Backup & reset"
+    }
+  },
+  "search": {
+    "conversation view": [],
+    "group related": [],
+    "scheduled jobs": [
+      "Scheduled jobs Assistant → /settings/assistant#jobs"
+    ],
+    "automations": [],
+    "trash": [
+      "Empty Trash Messages & composer → /settings/messages#trash"
+    ],
+    "deleted items": [],
+    "density": [
+      "Density Appearance → /settings/appearance"
+    ],
+    "two-factor": [],
+    "filters": []
+  },
+  "preview": null,
+  "previewLive": null,
+  "previewRequests": 0,
+  "backupPreview": null,
+  "phoneIndex": [
+    "A Accounts 1 account",
+    "Appearance",
+    "Messages & composer",
+    "Notifications",
+    "Calendar",
+    "Folders & labels",
+    "Inbox tabs",
+    "Assistant",
+    "Connectors",
+    "Security",
+    "Backup & reset"
+  ],
+  "zoomOverflow": false,
+  "saveBarVisible": {
+    "inView": true,
+    "unobscured": true
+  },
+  "back": {
+    "path": "/settings/messages",
+    "current": "Messages & composer",
+    "title": "Messages & composer"
+  },
+  "beforeBack": "/settings/backup",
+  "automationsDirect": {
+    "path": "/settings/automations",
+    "hash": "",
+    "title": "404",
+    "jobsInView": null
+  }
+}

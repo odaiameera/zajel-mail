@@ -1,0 +1,1028 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T02:59:06.057Z",
+  "engine": "Chrome/159.0.8154.59",
+  "layoutNoSelection": {
+    "viewport": "1440x900",
+    "sidebarWidth": 224,
+    "sidebarVisible": true,
+    "listWidth": 420,
+    "readingPaneWidth": 743,
+    "rowHeights": [
+      85
+    ],
+    "timeRightEdges": [
+      617
+    ],
+    "horizontalOverflow": false,
+    "longSubject": {
+      "truncated": true,
+      "textOverflow": "ellipsis",
+      "direction": "ltr",
+      "dir": "auto",
+      "visibleWidth": 333,
+      "fullWidth": 786
+    },
+    "mixedSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 154,
+      "fullWidth": 154
+    },
+    "arabicSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 201,
+      "fullWidth": 201
+    },
+    "arabicLongSubject": {
+      "truncated": true,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 333,
+      "fullWidth": 495
+    }
+  },
+  "contrastSelectedRead": {
+    "selectedRow": {
+      "id": "e09",
+      "rowBg": "#182A47",
+      "sender": {
+        "fg": "#BCC6D4",
+        "bg": "#182A47",
+        "ratio": 8.33,
+        "size": "13px",
+        "weight": "500",
+        "text": "Priya Raman"
+      },
+      "subject": {
+        "fg": "#E5EAF2",
+        "bg": "#182A47",
+        "ratio": 11.9,
+        "size": "14px",
+        "weight": "500",
+        "text": "Lunch on Thursday?"
+      },
+      "preview": {
+        "fg": "#97A2B6",
+        "bg": "#182A47",
+        "ratio": 5.58,
+        "size": "12px",
+        "weight": "400",
+        "text": "Are you free for lunch on Thursday? The "
+      },
+      "time": {
+        "fg": "#97A2B6",
+        "bg": "#182A47",
+        "ratio": 5.58,
+        "size": "12px",
+        "weight": "400",
+        "text": "Thu"
+      },
+      "unreadDot": null
+    },
+    "otherRow": {
+      "id": "e01",
+      "rowBg": "#10141F",
+      "sender": {
+        "fg": "#E5EAF2",
+        "bg": "#10141F",
+        "ratio": 15.22,
+        "size": "13px",
+        "weight": "500",
+        "text": "Mira Sato"
+      },
+      "subject": {
+        "fg": "#E5EAF2",
+        "bg": "#10141F",
+        "ratio": 15.22,
+        "size": "14px",
+        "weight": "650",
+        "text": "Design review notes for the January laun"
+      },
+      "preview": {
+        "fg": "#97A2B6",
+        "bg": "#10141F",
+        "ratio": 7.15,
+        "size": "12px",
+        "weight": "400",
+        "text": "I pulled together the notes from Friday."
+      },
+      "time": {
+        "fg": "#97A2B6",
+        "bg": "#10141F",
+        "ratio": 7.15,
+        "size": "12px",
+        "weight": "400",
+        "text": "9:41 AM"
+      },
+      "unreadDot": {
+        "fill": "#387FF1",
+        "bg": "#10141F",
+        "ratio": 4.79,
+        "sizePx": 6
+      }
+    },
+    "sidebar": {
+      "background": "#0A0E16",
+      "activeItem": {
+        "fg": "#76B2FE",
+        "bg": "#182A47",
+        "ratio": 6.55,
+        "size": "14px",
+        "weight": "550",
+        "text": "Inbox"
+      },
+      "activeFill": "#182A47",
+      "inactiveItem": {
+        "fg": "#BCC6D4",
+        "bg": "#0A0E16",
+        "ratio": 11.19,
+        "size": "14px",
+        "weight": "450",
+        "text": "Sent"
+      },
+      "sectionHeading": {
+        "fg": "#97A2B6",
+        "bg": "#0A0E16",
+        "ratio": 7.5,
+        "size": "11px",
+        "weight": "600",
+        "text": ""
+      },
+      "unreadBadge": {
+        "fg": "#76B2FE",
+        "bg": "#1B3358",
+        "ratio": 5.76,
+        "size": "12px",
+        "weight": "500",
+        "text": "5"
+      }
+    },
+    "listTitle": {
+      "fg": "#E5EAF2",
+      "bg": "#10141F",
+      "ratio": 15.22,
+      "size": "14px",
+      "weight": "500",
+      "text": "Inbox"
+    },
+    "tokens": {
+      "whiteOnAccent": {
+        "fg": "#FFFFFF",
+        "bg": "#2463C6",
+        "ratio": 5.71
+      },
+      "whiteOnAccentHover": {
+        "fg": "#FFFFFF",
+        "bg": "#2C6EDA",
+        "ratio": 4.83
+      },
+      "accentFgOnContent": {
+        "fg": "#76B2FE",
+        "bg": "#10141F",
+        "ratio": 8.38
+      },
+      "focusOnContent": {
+        "fg": "#76B2FE",
+        "bg": "#10141F",
+        "ratio": 8.38
+      },
+      "focusOnSelected": {
+        "fg": "#76B2FE",
+        "bg": "#182A47",
+        "ratio": 6.55
+      },
+      "focusOnReadingPane": {
+        "fg": "#76B2FE",
+        "bg": "#101721",
+        "ratio": 8.2
+      },
+      "borderOnContent": {
+        "fg": "#242A33",
+        "bg": "#10141F",
+        "ratio": 1.27
+      },
+      "borderStrongOnContent": null,
+      "dangerOnContent": {
+        "fg": "#F17179",
+        "bg": "#10141F",
+        "ratio": 6.46
+      },
+      "successOnContent": {
+        "fg": "#44C994",
+        "bg": "#10141F",
+        "ratio": 8.78
+      }
+    }
+  },
+  "contrastSelectedUnread": {
+    "selectedRow": {
+      "id": "e02",
+      "rowBg": "#182A47",
+      "sender": {
+        "fg": "#E5EAF2",
+        "bg": "#182A47",
+        "ratio": 11.9,
+        "size": "13px",
+        "weight": "500",
+        "text": "Ortega Studio"
+      },
+      "subject": {
+        "fg": "#E5EAF2",
+        "bg": "#182A47",
+        "ratio": 11.9,
+        "size": "14px",
+        "weight": "650",
+        "text": "Invoice INV-2048 for December"
+      },
+      "preview": {
+        "fg": "#97A2B6",
+        "bg": "#182A47",
+        "ratio": 5.58,
+        "size": "12px",
+        "weight": "400",
+        "text": "Please find attached invoice INV-2048 fo"
+      },
+      "time": {
+        "fg": "#97A2B6",
+        "bg": "#182A47",
+        "ratio": 5.58,
+        "size": "12px",
+        "weight": "400",
+        "text": "9:12 AM"
+      },
+      "unreadDot": {
+        "fill": "#387FF1",
+        "bg": "#182A47",
+        "ratio": 3.75,
+        "sizePx": 6
+      }
+    },
+    "otherRow": {
+      "id": "e09",
+      "rowBg": "#10141F",
+      "sender": {
+        "fg": "#BCC6D4",
+        "bg": "#10141F",
+        "ratio": 10.65,
+        "size": "13px",
+        "weight": "500",
+        "text": "Priya Raman"
+      },
+      "subject": {
+        "fg": "#E5EAF2",
+        "bg": "#10141F",
+        "ratio": 15.22,
+        "size": "14px",
+        "weight": "500",
+        "text": "Lunch on Thursday?"
+      },
+      "preview": {
+        "fg": "#97A2B6",
+        "bg": "#10141F",
+        "ratio": 7.15,
+        "size": "12px",
+        "weight": "400",
+        "text": "Are you free for lunch on Thursday? The "
+      },
+      "time": {
+        "fg": "#97A2B6",
+        "bg": "#10141F",
+        "ratio": 7.15,
+        "size": "12px",
+        "weight": "400",
+        "text": "Thu"
+      },
+      "unreadDot": null
+    },
+    "sidebar": {
+      "background": "#0A0E16",
+      "activeItem": {
+        "fg": "#76B2FE",
+        "bg": "#182A47",
+        "ratio": 6.55,
+        "size": "14px",
+        "weight": "550",
+        "text": "Inbox"
+      },
+      "activeFill": "#182A47",
+      "inactiveItem": {
+        "fg": "#BCC6D4",
+        "bg": "#0A0E16",
+        "ratio": 11.19,
+        "size": "14px",
+        "weight": "450",
+        "text": "Sent"
+      },
+      "sectionHeading": {
+        "fg": "#97A2B6",
+        "bg": "#0A0E16",
+        "ratio": 7.5,
+        "size": "11px",
+        "weight": "600",
+        "text": ""
+      },
+      "unreadBadge": {
+        "fg": "#76B2FE",
+        "bg": "#1B3358",
+        "ratio": 5.76,
+        "size": "12px",
+        "weight": "500",
+        "text": "5"
+      }
+    },
+    "listTitle": {
+      "fg": "#E5EAF2",
+      "bg": "#10141F",
+      "ratio": 15.22,
+      "size": "14px",
+      "weight": "500",
+      "text": "Inbox"
+    },
+    "tokens": {
+      "whiteOnAccent": {
+        "fg": "#FFFFFF",
+        "bg": "#2463C6",
+        "ratio": 5.71
+      },
+      "whiteOnAccentHover": {
+        "fg": "#FFFFFF",
+        "bg": "#2C6EDA",
+        "ratio": 4.83
+      },
+      "accentFgOnContent": {
+        "fg": "#76B2FE",
+        "bg": "#10141F",
+        "ratio": 8.38
+      },
+      "focusOnContent": {
+        "fg": "#76B2FE",
+        "bg": "#10141F",
+        "ratio": 8.38
+      },
+      "focusOnSelected": {
+        "fg": "#76B2FE",
+        "bg": "#182A47",
+        "ratio": 6.55
+      },
+      "focusOnReadingPane": {
+        "fg": "#76B2FE",
+        "bg": "#101721",
+        "ratio": 8.2
+      },
+      "borderOnContent": {
+        "fg": "#242A33",
+        "bg": "#10141F",
+        "ratio": 1.27
+      },
+      "borderStrongOnContent": null,
+      "dangerOnContent": {
+        "fg": "#F17179",
+        "bg": "#10141F",
+        "ratio": 6.46
+      },
+      "successOnContent": {
+        "fg": "#44C994",
+        "bg": "#10141F",
+        "ratio": 8.78
+      }
+    }
+  },
+  "contrastHoverUnread": {
+    "id": "e01",
+    "rowBg": "#192331",
+    "sender": {
+      "fg": "#E5EAF2",
+      "bg": "#192331",
+      "ratio": 13.11,
+      "size": "13px",
+      "weight": "500",
+      "text": "Mira Sato"
+    },
+    "subject": {
+      "fg": "#E5EAF2",
+      "bg": "#192331",
+      "ratio": 13.11,
+      "size": "14px",
+      "weight": "650",
+      "text": "Design review notes for the January laun"
+    },
+    "preview": {
+      "fg": "#97A2B6",
+      "bg": "#192331",
+      "ratio": 6.15,
+      "size": "12px",
+      "weight": "400",
+      "text": "I pulled together the notes from Friday."
+    },
+    "time": {
+      "fg": "#97A2B6",
+      "bg": "#192331",
+      "ratio": 6.15,
+      "size": "12px",
+      "weight": "400",
+      "text": "9:41 AM"
+    },
+    "unreadDot": {
+      "fill": "#387FF1",
+      "bg": "#192331",
+      "ratio": 4.13,
+      "sizePx": 6
+    }
+  },
+  "contrastHoverSelected": {
+    "id": "e02",
+    "rowBg": "#182A47",
+    "sender": {
+      "fg": "#BCC6D4",
+      "bg": "#182A47",
+      "ratio": 8.33,
+      "size": "13px",
+      "weight": "500",
+      "text": "Ortega Studio"
+    },
+    "subject": {
+      "fg": "#E5EAF2",
+      "bg": "#182A47",
+      "ratio": 11.9,
+      "size": "14px",
+      "weight": "500",
+      "text": "Invoice INV-2048 for December"
+    },
+    "preview": {
+      "fg": "#97A2B6",
+      "bg": "#182A47",
+      "ratio": 5.58,
+      "size": "12px",
+      "weight": "400",
+      "text": "Please find attached invoice INV-2048 fo"
+    },
+    "time": {
+      "fg": "#97A2B6",
+      "bg": "#182A47",
+      "ratio": 5.58,
+      "size": "12px",
+      "weight": "400",
+      "text": "9:12 AM"
+    },
+    "unreadDot": null
+  },
+  "focusReached": true,
+  "focusRing": {
+    "element": "a[href=/email/e03]",
+    "outline": "solid 2px rgb(119, 178, 255) offset -2px",
+    "boxShadow": "none",
+    "ringColor": "#76B2FE",
+    "drawnOver": "#11141E",
+    "ringContrast": 8.37,
+    "ringVsRowBackground": 8.37,
+    "clippedLeftRight": {
+      "left": 0,
+      "right": -11
+    }
+  },
+  "focusRingSelected": {
+    "element": "a[href=/email/e09]",
+    "outline": "solid 2px rgb(119, 178, 255) offset -2px",
+    "boxShadow": "none",
+    "ringColor": "#76B2FE",
+    "drawnOver": "#192A46",
+    "ringContrast": 6.55,
+    "ringVsRowBackground": 6.55,
+    "clippedLeftRight": {
+      "left": 0,
+      "right": -11
+    }
+  },
+  "markRead": {
+    "before": {
+      "senderLeft": 284,
+      "subjectLeft": 284,
+      "previewLeft": 284,
+      "timeRight": 617,
+      "rowHeight": 85,
+      "unread": true
+    },
+    "after": {
+      "senderLeft": 284,
+      "subjectLeft": 284,
+      "previewLeft": 284,
+      "timeRight": 617,
+      "rowHeight": 85,
+      "unread": false
+    },
+    "shift": {
+      "senderLeft": 0,
+      "subjectLeft": 0,
+      "previewLeft": 0,
+      "timeRight": 0,
+      "rowHeight": 0
+    }
+  },
+  "contrastLight": {
+    "selectedRow": {
+      "id": "e09",
+      "rowBg": "#EEF2F4",
+      "sender": {
+        "fg": "#424B55",
+        "bg": "#EEF2F4",
+        "ratio": 7.87,
+        "size": "13px",
+        "weight": "500",
+        "text": "Priya Raman"
+      },
+      "subject": {
+        "fg": "#1E2228",
+        "bg": "#EEF2F4",
+        "ratio": 14.18,
+        "size": "14px",
+        "weight": "500",
+        "text": "Lunch on Thursday?"
+      },
+      "preview": {
+        "fg": "#6F7681",
+        "bg": "#EEF2F4",
+        "ratio": 4.07,
+        "size": "12px",
+        "weight": "400",
+        "text": "Are you free for lunch on Thursday? The "
+      },
+      "time": {
+        "fg": "#6F7681",
+        "bg": "#EEF2F4",
+        "ratio": 4.07,
+        "size": "12px",
+        "weight": "400",
+        "text": "Thu"
+      },
+      "unreadDot": null
+    },
+    "otherRow": {
+      "id": "e01",
+      "rowBg": "#FEFFFE",
+      "sender": {
+        "fg": "#1E2228",
+        "bg": "#FEFFFE",
+        "ratio": 15.94,
+        "size": "13px",
+        "weight": "500",
+        "text": "Mira Sato"
+      },
+      "subject": {
+        "fg": "#1E2228",
+        "bg": "#FEFFFE",
+        "ratio": 15.94,
+        "size": "14px",
+        "weight": "650",
+        "text": "Design review notes for the January laun"
+      },
+      "preview": {
+        "fg": "#6F7681",
+        "bg": "#FEFFFE",
+        "ratio": 4.57,
+        "size": "12px",
+        "weight": "400",
+        "text": "I pulled together the notes from Friday."
+      },
+      "time": {
+        "fg": "#6F7681",
+        "bg": "#FEFFFE",
+        "ratio": 4.57,
+        "size": "12px",
+        "weight": "400",
+        "text": "9:41 AM"
+      },
+      "unreadDot": {
+        "fill": "#0969DA",
+        "bg": "#FEFFFE",
+        "ratio": 5.18,
+        "sizePx": 6
+      }
+    },
+    "sidebar": {
+      "background": "#F6F9FB",
+      "activeItem": {
+        "fg": "#0969DA",
+        "bg": "#DEE8F7",
+        "ratio": 4.2,
+        "size": "14px",
+        "weight": "550",
+        "text": "Inbox"
+      },
+      "activeFill": "#DEE8F7",
+      "inactiveItem": {
+        "fg": "#424B55",
+        "bg": "#F6F9FB",
+        "ratio": 8.38,
+        "size": "14px",
+        "weight": "450",
+        "text": "Sent"
+      },
+      "sectionHeading": {
+        "fg": "#6F7681",
+        "bg": "#F6F9FB",
+        "ratio": 4.33,
+        "size": "11px",
+        "weight": "600",
+        "text": ""
+      },
+      "unreadBadge": {
+        "fg": "#0969DA",
+        "bg": "#BED6F1",
+        "ratio": 3.48,
+        "size": "12px",
+        "weight": "500",
+        "text": "5"
+      }
+    },
+    "listTitle": {
+      "fg": "#1E2228",
+      "bg": "#FEFFFE",
+      "ratio": 15.94,
+      "size": "14px",
+      "weight": "500",
+      "text": "Inbox"
+    },
+    "tokens": {
+      "whiteOnAccent": {
+        "fg": "#FEFFFE",
+        "bg": "#0969DA",
+        "ratio": 5.18
+      },
+      "whiteOnAccentHover": {
+        "fg": "#FEFFFE",
+        "bg": "#0450AF",
+        "ratio": 7.56
+      },
+      "accentFgOnContent": {
+        "fg": "#0969DA",
+        "bg": "#FEFFFE",
+        "ratio": 5.18
+      },
+      "focusOnContent": {
+        "fg": "#0969DA",
+        "bg": "#FEFFFE",
+        "ratio": 5.18
+      },
+      "focusOnSelected": {
+        "fg": "#0969DA",
+        "bg": "#EEF2F4",
+        "ratio": 4.61
+      },
+      "focusOnReadingPane": {
+        "fg": "#0969DA",
+        "bg": "#FEFFFE",
+        "ratio": 5.18
+      },
+      "borderOnContent": {
+        "fg": "#DFE5E8",
+        "bg": "#FEFFFE",
+        "ratio": 1.27
+      },
+      "borderStrongOnContent": null,
+      "dangerOnContent": {
+        "fg": "#D0252F",
+        "bg": "#FEFFFE",
+        "ratio": 5.25
+      },
+      "successOnContent": {
+        "fg": "#1B7F36",
+        "bg": "#FEFFFE",
+        "ratio": 5.07
+      }
+    }
+  },
+  "layoutCompact": {
+    "viewport": "1440x900",
+    "sidebarWidth": 224,
+    "sidebarVisible": true,
+    "listWidth": 420,
+    "readingPaneWidth": 743,
+    "rowHeights": [
+      57
+    ],
+    "timeRightEdges": [
+      617
+    ],
+    "horizontalOverflow": false,
+    "longSubject": {
+      "truncated": true,
+      "textOverflow": "ellipsis",
+      "direction": "ltr",
+      "dir": "auto",
+      "visibleWidth": 333,
+      "fullWidth": 786
+    },
+    "mixedSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 154,
+      "fullWidth": 154
+    },
+    "arabicSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 201,
+      "fullWidth": 201
+    },
+    "arabicLongSubject": {
+      "truncated": true,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 333,
+      "fullWidth": 495
+    }
+  },
+  "layoutZoom200": {
+    "viewport": "720x450",
+    "sidebarWidth": 280,
+    "sidebarVisible": false,
+    "listWidth": 720,
+    "readingPaneWidth": null,
+    "rowHeights": [
+      85
+    ],
+    "timeRightEdges": [
+      693
+    ],
+    "horizontalOverflow": false,
+    "longSubject": {
+      "truncated": true,
+      "textOverflow": "ellipsis",
+      "direction": "ltr",
+      "dir": "auto",
+      "visibleWidth": 633,
+      "fullWidth": 786
+    },
+    "mixedSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 154,
+      "fullWidth": 154
+    },
+    "arabicSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 201,
+      "fullWidth": 201
+    },
+    "arabicLongSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 495,
+      "fullWidth": 495
+    }
+  },
+  "layoutPhone": {
+    "viewport": "390x844",
+    "sidebarWidth": 280,
+    "sidebarVisible": false,
+    "listWidth": 390,
+    "readingPaneWidth": null,
+    "rowHeights": [
+      85
+    ],
+    "timeRightEdges": [
+      374
+    ],
+    "horizontalOverflow": false,
+    "longSubject": {
+      "truncated": true,
+      "textOverflow": "ellipsis",
+      "direction": "ltr",
+      "dir": "auto",
+      "visibleWidth": 314,
+      "fullWidth": 786
+    },
+    "mixedSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 154,
+      "fullWidth": 154
+    },
+    "arabicSubject": {
+      "truncated": false,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 201,
+      "fullWidth": 201
+    },
+    "arabicLongSubject": {
+      "truncated": true,
+      "textOverflow": "ellipsis",
+      "direction": "rtl",
+      "dir": "auto",
+      "visibleWidth": 314,
+      "fullWidth": 495
+    }
+  },
+  "fonts": {
+    "latinSubject": [
+      ".SF NS (42 glyphs)"
+    ],
+    "arabicSubject": [
+      "Cairo (25 glyphs)",
+      ".SF NS (4 glyphs)"
+    ],
+    "mixedSubject": [
+      "Cairo (10 glyphs)",
+      ".SF NS (14 glyphs)"
+    ],
+    "wordmark": [
+      "Inter (6 glyphs)"
+    ],
+    "sidebarItem": [
+      ".SF NS (6 glyphs)"
+    ]
+  },
+  "typography": {
+    "unread": {
+      "sender": {
+        "size": "13px",
+        "weight": "500",
+        "lineHeight": "20px",
+        "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+        "color": "rgb(229, 234, 242)",
+        "numeric": "normal",
+        "letterSpacing": "normal"
+      },
+      "subject": {
+        "size": "14px",
+        "weight": "650",
+        "lineHeight": "20px",
+        "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+        "color": "rgb(229, 234, 242)",
+        "numeric": "normal",
+        "letterSpacing": "normal"
+      },
+      "preview": {
+        "size": "12px",
+        "weight": "400",
+        "lineHeight": "16px",
+        "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+        "color": "rgb(150, 163, 182)",
+        "numeric": "normal",
+        "letterSpacing": "normal"
+      },
+      "time": {
+        "size": "12px",
+        "weight": "400",
+        "lineHeight": "20px",
+        "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+        "color": "rgb(150, 163, 182)",
+        "numeric": "tabular-nums",
+        "letterSpacing": "normal"
+      },
+      "dot": {
+        "size": "6px"
+      }
+    },
+    "read": {
+      "sender": {
+        "size": "13px",
+        "weight": "500",
+        "lineHeight": "20px",
+        "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+        "color": "rgb(189, 199, 212)",
+        "numeric": "normal",
+        "letterSpacing": "normal"
+      },
+      "subject": {
+        "size": "14px",
+        "weight": "500",
+        "lineHeight": "20px",
+        "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+        "color": "rgb(229, 234, 242)",
+        "numeric": "normal",
+        "letterSpacing": "normal"
+      },
+      "preview": {
+        "size": "12px",
+        "weight": "400",
+        "lineHeight": "16px",
+        "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+        "color": "rgb(150, 163, 182)",
+        "numeric": "normal",
+        "letterSpacing": "normal"
+      },
+      "time": {
+        "size": "12px",
+        "weight": "400",
+        "lineHeight": "20px",
+        "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+        "color": "rgb(150, 163, 182)",
+        "numeric": "tabular-nums",
+        "letterSpacing": "normal"
+      }
+    },
+    "sidebarItem": {
+      "size": "14px",
+      "weight": "450",
+      "lineHeight": "20px",
+      "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+      "color": "rgb(189, 199, 212)",
+      "numeric": "normal",
+      "letterSpacing": "normal"
+    },
+    "sidebarActive": {
+      "size": "14px",
+      "weight": "550",
+      "lineHeight": "20px",
+      "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+      "color": "rgb(119, 178, 255)",
+      "numeric": "normal",
+      "letterSpacing": "normal"
+    },
+    "sectionHeading": {
+      "size": "11px",
+      "weight": "600",
+      "lineHeight": "16.5px",
+      "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+      "color": "rgb(150, 163, 182)",
+      "numeric": "normal",
+      "letterSpacing": "normal"
+    },
+    "body": {
+      "size": "16px",
+      "weight": "400",
+      "lineHeight": "24px",
+      "family": "-apple-system, \"system-ui\", \"Inter Variable\", \"Segoe UI\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+      "color": "rgb(229, 234, 242)",
+      "numeric": "normal",
+      "letterSpacing": "normal"
+    },
+    "wordmark": {
+      "size": "18px",
+      "weight": "700",
+      "lineHeight": "18px",
+      "family": "\"Inter Variable\", \"Cairo Variable\", Cairo, system-ui, sans-serif",
+      "color": "rgb(229, 234, 242)",
+      "numeric": "normal",
+      "letterSpacing": "-0.45px"
+    }
+  },
+  "tokens": {
+    "--color-bg": "#10151e",
+    "--color-surface": "#080b10",
+    "--color-sidebar": "#0b0f16",
+    "--color-reading-pane": "#111720",
+    "--color-surface-raised": null,
+    "--color-surface-hover": "#192230",
+    "--color-surface-selected": "#182b46",
+    "--color-border": "#ffffff17",
+    "--color-border-strong": null,
+    "--color-text": "#e5eaf2",
+    "--color-text-secondary": "#bdc7d4",
+    "--color-text-tertiary": "#96a3b6",
+    "--color-accent": "#2563c7",
+    "--color-accent-hover": "#2d6fda",
+    "--color-accent-fg": "#77b2ff",
+    "--color-unread": "#397ff0",
+    "--color-focus": "#77b2ff",
+    "--color-success": "#45c995",
+    "--color-danger": "#f07178",
+    "--font-sans": "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', 'Cairo Variable', 'Cairo', system-ui, sans-serif"
+  },
+  "tokensLight": {
+    "--color-bg": "#ffffff",
+    "--color-surface": "#f6f8fa",
+    "--color-sidebar": "#f6f8fa",
+    "--color-reading-pane": "#ffffff",
+    "--color-surface-raised": "#ffffff",
+    "--color-surface-hover": "#eff2f5",
+    "--color-surface-selected": "#eff2f5",
+    "--color-border": "#d1d9e0b3",
+    "--color-border-strong": null,
+    "--color-text": "#1f2328",
+    "--color-text-secondary": "#434b54",
+    "--color-text-tertiary": "#6e7781",
+    "--color-accent": "#0969da",
+    "--color-accent-hover": "#0550ae",
+    "--color-accent-fg": "#0969da",
+    "--color-unread": "#0969da",
+    "--color-focus": "#0969da",
+    "--color-success": "#1a7f37",
+    "--color-danger": "#d1242f",
+    "--font-sans": "-apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', 'Cairo Variable', 'Cairo', system-ui, sans-serif"
+  }
+}

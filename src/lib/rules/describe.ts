@@ -118,3 +118,88 @@ export function whyNotPinned(note: TabNote | undefined): string {
 			return 'Rules can’t set a tab any more. This one can’t be turned into a sender pin automatically.';
 	}
 }
+
+// --- Telling rules apart, and what they will do (review §17) ---
+
+/** A folder's place, "Clients › Harbour & Co › Contracts", from its parents. */
+export function mailboxPath(id: string, mailboxes: Mailbox[]): string | null {
+	const byId = new Map(mailboxes.map((m) => [m.id, m]));
+	const parts: string[] = [];
+	const seen = new Set<string>();
+	for (let m = byId.get(id); m && !seen.has(m.id); m = m.parentId ? byId.get(m.parentId) : undefined) {
+		seen.add(m.id);
+		parts.unshift(m.name);
+	}
+	return parts.length ? parts.join(' › ') : null;
+}
+
+export interface Destination {
+	/** What kind of place: folder, label, a system folder, or none. */
+	kind: 'Folder' | 'Label' | 'System folder' | 'No move';
+	/** Where, by its full path or name; null when it no longer exists. */
+	where: string | null;
+}
+
+/** Where a rule files mail, with its kind and full path; `where` null when it's gone. */
+export function destinationOf(rule: Pick<Rule, 'target'>, mailboxes: Mailbox[], labels: Label[]): Destination {
+	const t = rule.target;
+	if (t.kind === 'none') return { kind: 'No move', where: '' };
+	if (t.kind === 'label') return { kind: 'Label', where: labels.find((l) => l.id === t.mailboxId)?.name ?? null };
+	if (t.kind === 'folder') return { kind: 'Folder', where: mailboxPath(t.mailboxId, mailboxes) };
+	// Trash, Archive, Junk: by the account's own name for the folder.
+	return { kind: 'System folder', where: mailboxes.find((m) => m.role === t.kind)?.name ?? null };
+}
+
+/** A short, stable way to tell two look-alike rules apart: the end of its id. */
+export function shortId(rule: Pick<Rule, 'id'>): string {
+	return `#${rule.id.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toLowerCase()}`;
+}
+
+export type RuleState =
+	| { kind: 'on' }
+	| { kind: 'off' }
+	| { kind: 'blocked'; reason: string }
+	| { kind: 'missing-destination'; reason: string };
+
+/**
+ * Whether a rule runs, and if it can't, exactly why: switched off by an
+ * upgrade (with what it relied on), its destination gone, or simply off.
+ * These are kept apart, never folded into one "error".
+ */
+export function ruleState(rule: Rule, mailboxes: Mailbox[], labels: Label[]): RuleState {
+	if (rule.attention === 'jev_condition') {
+		return { kind: 'blocked', reason: 'Switched off: it relied on a condition Jev judged, which rules no longer have.' };
+	}
+	if (rule.attention === 'tab_rule') return { kind: 'blocked', reason: 'Switched off: all it did was put mail in an Inbox tab.' };
+	if (rule.attention === 'tab_pinned') return { kind: 'blocked', reason: 'Switched off: it became a sender pin.' };
+	if (destinationOf(rule, mailboxes, labels).where === null) {
+		const what = rule.target.kind === 'label' ? 'label' : 'folder';
+		return { kind: 'missing-destination', reason: `The ${what} it files into no longer exists, so it moves nothing.` };
+	}
+	return rule.enabled ? { kind: 'on' } : { kind: 'off' };
+}
+
+/** The conditions a rule had that this version can't run, in their old words; never rebuilt as conditions. */
+export function missingConditions(rule: Rule): string[] {
+	return (rule.legacy?.conditions ?? []).filter((c) => c.field === 'jev').map((c) => conditionText(c));
+}
+
+/**
+ * What saving a rule will do, in plain words, before it is saved: which
+ * mail, what happens to it, and whether it will run at all.
+ */
+export function effectText(
+	rule: Pick<Rule, 'conditions' | 'logic' | 'target' | 'markRead' | 'star' | 'stop'>,
+	mailboxes: Mailbox[],
+	labels: Label[]
+): string {
+	const which = rule.conditions.length ? `Mail where ${conditionsText(rule).replace(/^./, (c) => c.toLowerCase())}` : 'All new mail';
+	const dest = destinationOf(rule, mailboxes, labels);
+	const acts: string[] = [];
+	if (rule.target.kind === 'label') acts.push(dest.where ? `gets the label ${dest.where}` : 'gets a label that no longer exists');
+	else if (rule.target.kind !== 'none') acts.push(dest.where ? `is moved to ${dest.where}` : 'would be moved to a folder that no longer exists');
+	if (rule.markRead) acts.push('is marked read');
+	if (rule.star) acts.push('is starred');
+	const did = acts.length ? acts.join(', ').replace(/, ([^,]*)$/, ' and $1') : 'is left as it is';
+	return `${which} ${did}.${rule.stop ? ' Rules after this one don’t see it.' : ''}`;
+}
