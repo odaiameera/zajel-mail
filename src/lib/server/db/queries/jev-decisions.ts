@@ -181,6 +181,10 @@ function prepareStmts() {
 			 VALUES (@accountId, @emailId, 'done', 0, @to, @now, @now)
 			 ON CONFLICT (account_id, email_id) DO UPDATE SET corrected_to = excluded.corrected_to`
 		),
+		lastDecided: db.prepare(
+			`SELECT MAX(decided_at) AS at FROM jev_decisions
+			 WHERE account_id = ? AND status = 'done' AND category IS NOT NULL`
+		),
 		stats: db.prepare(
 			`SELECT COUNT(*) AS sorted,
 			        SUM(CASE WHEN corrected_to IS NOT NULL
@@ -417,6 +421,12 @@ export function spamRows(accountId: string, sinceMs: number): SpamRow[] {
 export function decisionStats(accountId: string, sinceMs: number): { sorted: number; corrected: number } {
 	const row = stmts().stats.get(accountId, sinceMs) as { sorted: number; corrected: number | null };
 	return { sorted: row.sorted, corrected: row.corrected ?? 0 };
+}
+
+/** When Jev last picked a tab for one of this account's emails (epoch ms), or null. Read only. */
+export function lastDecidedAt(accountId: string): number | null {
+	const row = stmts().lastDecided.get(accountId) as { at: number | null } | undefined;
+	return row?.at ?? null;
 }
 
 /** Calendar month key in UTC, e.g. `2026-10`. */

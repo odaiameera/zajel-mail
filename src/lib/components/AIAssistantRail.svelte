@@ -1,10 +1,11 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
-	import type { IconName } from '$lib/icons';
 	import { fetchWithStepUp } from '$lib/auth/step-up';
 	import { afterScheduling, type ScheduledSend } from '$lib/stores/outbox';
 	import type { ComposeData } from '$lib/stores/compose';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
+	import { page } from '$app/state';
+	import { CONTEXT_LABEL, contextOf, suggestionsFor } from '$lib/assistant/suggestions';
 
 	type AgentAction =
 		| 'chat'
@@ -124,14 +125,23 @@
 
 	const hasConversation = $derived(messages.some((message) => message.role === 'user'));
 
-	// Starting points for an empty conversation, shown as chips above the field.
-	const suggestions = $derived<{ action: AgentAction; icon: IconName; label: string; prompt: string }[]>([
-		{ action: 'summarize_today', icon: 'inbox', label: 'Summarize today', prompt: "Summarize today's email and highlight anything that needs my attention." },
-		{ action: 'calendar_tomorrow', icon: 'calendar', label: 'Tomorrow’s schedule', prompt: 'Check my calendar for tomorrow and help me prepare.' },
-		...(currentEmailId
-			? [{ action: 'summarize_current' as AgentAction, icon: 'mail' as IconName, label: 'Summarize this email', prompt: 'Summarize this email and tell me what I need to do.' }]
-			: [])
-	]);
+	// Starting points for an empty conversation, shown as chips above the
+	// field: for where you are (the Inbox, the open message, the calendar),
+	// and only what the assistant can do. Nothing is sent until one is chosen.
+	const context = $derived(contextOf(page.url?.pathname ?? '/', !!currentEmailId));
+	const suggestions = $derived(suggestionsFor(context));
+
+	// Another mail account: what was asked and answered for the last one
+	// doesn't carry over. The panel starts a new conversation (the old one
+	// stays in History).
+	let accountSeen: string | null | undefined;
+	$effect(() => {
+		const account = (page.data?.activeAccountId as string | null | undefined) ?? null;
+		untrack(() => {
+			if (accountSeen !== undefined && account !== accountSeen) startNewChat();
+			accountSeen = account;
+		});
+	});
 
 	function id(): string {
 		sequence += 1;
@@ -811,8 +821,9 @@
 				<p class="mb-2 rounded-lg bg-danger/10 px-3 py-2 text-xs text-danger">{error}</p>
 			{/if}
 			{#if !hasConversation && !busy}
-				<div class="mb-2 flex flex-wrap gap-1.5">
-					{#each suggestions as suggestion (suggestion.action)}
+				<p class="mb-1.5 text-2xs text-text-tertiary" data-suggestion-context>{CONTEXT_LABEL[context]} · nothing is sent until you choose</p>
+				<div class="mb-2 flex flex-wrap gap-1.5" data-suggestions>
+					{#each suggestions as suggestion (suggestion.id)}
 						<button
 							type="button"
 							onclick={() => ask(suggestion.action, suggestion.prompt)}

@@ -66,7 +66,7 @@ function page(mode: Mode, accounts = [account('a1', 'me@example.test', { isActiv
 		props: {
 			page: Page,
 			data: {
-				jev: { mode, model: 'jev-1.13.0', pricePerMillion: 0.2, excerptChars: 2000, previewLimit: 200 },
+				jev: { mode, model: 'jev-1.13.0', pricePerMillion: 0.2, excerptChars: 2000, previewLimit: 200, previewCount: 200 },
 				jevAccounts: accounts
 			}
 		} as never
@@ -79,16 +79,16 @@ describe('Settings → Inbox tabs', () => {
 	it('puts its sections in the order they depend on each other', () => {
 		page('live');
 		const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-		expect(headings).toEqual(['Show tabs', 'Let Jev sort new mail', 'Pinned senders', 'Spam checks']);
+		expect(headings).toEqual(['Show tabs', 'Automatic inbox sorting', 'Pinned senders', 'Spam checks']);
 		expect(document.getElementById('pinned-senders')?.getAttribute('aria-labelledby')).toBe('pins-heading');
 		// Links elsewhere land on this heading by its id.
-		expect(screen.getByRole('heading', { name: 'Let Jev sort new mail' }).id).toBe('jev-heading');
+		expect(screen.getByRole('heading', { name: 'Automatic inbox sorting' }).id).toBe('jev-heading');
 	});
 
 	it('sends nothing as tabs, Jev and spam checks are changed, then both accounts on Save', async () => {
 		page('live');
 		await fireEvent.click(screen.getByRole('switch', { name: 'Show tabs for work@example.test' }));
-		await fireEvent.click(screen.getByRole('switch', { name: 'Let Jev read new mail for me@example.test' }));
+		await fireEvent.click(screen.getByRole('switch', { name: 'Sort new mail automatically for me@example.test' }));
 		// Jev now reads this account, so its spam checks can be set too.
 		await fireEvent.change(screen.getByRole('combobox', { name: 'Spam checks for me@example.test' }), { target: { value: 'watch' } });
 		expect(writes()).toEqual([]);
@@ -148,34 +148,50 @@ describe('Settings → Inbox tabs', () => {
 		expect(writes().map((w) => (w.body as { accountId: string }).accountId)).toEqual(['a1', 'a2', 'a2']);
 	});
 
-	it('says how Jev is connected: live, mock or not at all', () => {
+	it('says who sorts and what is sent beside the switches, and keeps the model under the details', () => {
 		page('live');
-		expect(region('Let Jev sort new mail').getByText('Connected to TypeSafe')).toBeTruthy();
-		expect(region('Let Jev sort new mail').getByText('jev-1.13.0')).toBeTruthy();
+		const provider = document.querySelector('[data-sorting-provider]')!.textContent!.replace(/\s+/g, ' ');
+		expect(provider).toContain('Sorted by Jev, using TypeSafe (an outside service).');
+		expect(provider).toContain('the first 2,000 characters');
+		expect(provider).toContain('Only sorting asks an outside service.');
+		const details = document.querySelector('[data-usage-details]')!;
+		expect(details.querySelector('summary')?.textContent).toBe('Usage and model details');
+		expect(details.textContent).toContain('jev-1.13.0');
+		expect(details.textContent).toContain('$0.2 per million input tokens');
 		cleanup();
 		page('mock');
-		expect(region('Let Jev sort new mail').getByText(/Mock mode \(JEV_MOCK\)/)).toBeTruthy();
+		expect(document.querySelector('[data-sorting-provider]')?.textContent).toMatch(/Mock mode \(JEV_MOCK\)/);
 		cleanup();
 		page('off');
-		expect(region('Let Jev sort new mail').getByText(/Not configured\./)).toBeTruthy();
+		expect(document.querySelector('[data-sorting-provider]')?.textContent).toContain('Not set up on this server');
+	});
+
+	it('puts each account’s status and outcome first, with no usage said plainly', () => {
+		page('live', [
+			account('a1', 'me@example.test', { isActive: true, jevEnabled: true, lastSortedAt: Date.now() - 3 * 3600_000, month: { sorted: 41, corrected: 3, inputTokens: 52_000, costUsd: 0.052 } }),
+			account('a2', 'work@example.test')
+		]);
+		const sorting = region('Automatic inbox sorting');
+		expect(sorting.getByText(/^On · Tabs shown\. This month: 41 sorted, 3 moved by you · about \$0\.05 · last sorted 3h ago\.$/)).toBeTruthy();
+		expect(sorting.getByText(/^Off · Tabs shown \(pins and your moves only\)\. Nothing sorted this month · not sorted yet\.$/)).toBeTruthy();
+		expect(document.querySelector('[data-usage-details]')?.textContent).toContain('No usage this month');
 	});
 
 	it('can’t switch Jev on, or spam checks, while Jev isn’t configured', () => {
 		page('off', [account('a1', 'me@example.test', { isActive: true, jevEnabled: true })]);
-		expect((screen.getByRole('switch', { name: 'Let Jev read new mail for me@example.test' }) as HTMLButtonElement).disabled).toBe(true);
+		expect((screen.getByRole('switch', { name: 'Sort new mail automatically for me@example.test' }) as HTMLButtonElement).disabled).toBe(true);
 		expect((screen.getByRole('combobox', { name: 'Spam checks for me@example.test' }) as HTMLSelectElement).disabled).toBe(true);
 		expect((screen.getByRole('switch', { name: 'Show tabs for me@example.test' }) as HTMLButtonElement).disabled).toBe(false);
 	});
 
-	it('offers the backfill and "Try Jev" only when Jev is configured', async () => {
+	it('offers the backfill and the preview only when Jev is configured', async () => {
 		page('off');
 		expect(screen.queryByText('Sort the mail already in your Inbox')).toBeNull();
-		expect(screen.queryByRole('button', { name: 'Try it' })).toBeNull();
+		expect(screen.queryByRole('button', { name: /^Preview sorting/ })).toBeNull();
 		cleanup();
 		page('live');
 		await waitFor(() => expect(screen.getByText('Sort the mail already in your Inbox')).toBeTruthy());
-		expect(screen.getByRole('button', { name: 'Try it' })).toBeTruthy();
-		expect(screen.getByText('Try Jev on your last 200 emails')).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Preview sorting for 200 emails' })).toBeTruthy();
 	});
 });
 
@@ -290,5 +306,81 @@ describe('Settings → Inbox tabs → Pinned senders', () => {
 		page('off', pinned());
 		expect(region('Pinned senders').getByText('These pins do nothing until Inbox tabs are on for work@example.test.')).toBeTruthy();
 		expect(region('Pinned senders').queryByText(/until Inbox tabs are on for me@example\.test/)).toBeNull();
+	});
+});
+
+describe('Settings → Inbox tabs → Preview sorting', () => {
+	const result = (over: Record<string, unknown> = {}) => ({
+		total: 3,
+		counts: { important: 1, updates: 1, newsletters: 0, promotions: 0 },
+		failed: 1,
+		inputTokens: 3900,
+		costUsd: 0.00078,
+		mock: false,
+		rows: [
+			{ id: 'e1', from: 'Mira Sato', subject: 'Design review', current: 'important', pick: 'important', confidence: 0.92, tab: 'important', error: null },
+			{ id: 'e2', from: 'Parcel Post', subject: 'Shipped', current: 'important', pick: 'updates', confidence: 0.88, tab: 'updates', error: null },
+			{ id: 'e3', from: 'Weekly', subject: 'Digest', current: 'important', pick: null, confidence: null, tab: null, error: 'timeout' }
+		],
+		...over
+	});
+	function previewPage(reply: () => Response, count = 55) {
+		stubFetch();
+		const base = fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>;
+		vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => (url === '/api/jev/preview' ? (await base(url, init), reply()) : base(url, init))));
+		return render(Harness, {
+			props: {
+				page: Page,
+				data: {
+					jev: { mode: 'live', model: 'jev-1.13.0', pricePerMillion: 0.2, excerptChars: 2000, previewLimit: 200, previewCount: count },
+					jevAccounts: [account('a1', 'me@example.test', { isActive: true, jevEnabled: true })]
+				}
+			} as never
+		});
+	}
+	const previews = () => calls.filter((c) => c.url === '/api/jev/preview');
+	const mailboxWrites = () => calls.filter((c) => c.method !== 'GET' && c.url !== '/api/jev/preview');
+
+	it('names the smaller batch exactly, says what would be sent and to whom, and sends nothing on Cancel', async () => {
+		previewPage(() => new Response(JSON.stringify(result()), { status: 200 }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Preview sorting for 55 emails' }));
+		const before = screen.getByRole('group', { name: 'Before previewing' });
+		expect(before.textContent).toContain('This sends your newest 55 Inbox emails from me@example.test to TypeSafe, once');
+		await fireEvent.click(within(before).getByRole('button', { name: 'Cancel' }));
+		expect(screen.queryByRole('group', { name: 'Before previewing' })).toBeNull();
+		expect(previews()).toEqual([]);
+	});
+
+	it('previews once on Continue, shows a partial failure, and writes nothing to the mailbox', async () => {
+		previewPage(() => new Response(JSON.stringify(result()), { status: 200 }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Preview sorting for 55 emails' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+		await screen.findByText('Shipped');
+		expect(previews()).toHaveLength(1);
+		expect(document.querySelector('[data-preview-summary]')?.textContent).toContain('1 couldn’t be (shown as No answer');
+		expect(screen.getByText('No answer')).toBeTruthy();
+		expect(document.querySelector('[data-preview-apply-note]')?.textContent).toContain('Nothing was moved.');
+		expect(screen.queryByRole('button', { name: /^Apply/ })).toBeNull();
+		expect(mailboxWrites()).toEqual([]);
+	});
+
+	it('shows a provider error and lets it be tried again, asking again before it sends', async () => {
+		let fail = true;
+		previewPage(() => (fail ? new Response(JSON.stringify({ error: 'TypeSafe didn’t answer.' }), { status: 502 }) : new Response(JSON.stringify(result({ failed: 0 })), { status: 200 })));
+		await fireEvent.click(screen.getByRole('button', { name: 'Preview sorting for 55 emails' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+		await screen.findByText('TypeSafe didn’t answer.');
+		fail = false;
+		await fireEvent.click(screen.getByRole('button', { name: 'Preview sorting for 55 emails' }));
+		expect(screen.getByRole('group', { name: 'Before previewing' })).toBeTruthy();
+		await fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+		await screen.findByText('Shipped');
+		expect(previews()).toHaveLength(2);
+		expect(mailboxWrites()).toEqual([]);
+	});
+
+	it('can’t preview an empty Inbox', () => {
+		previewPage(() => new Response('{}'), 0);
+		expect((screen.getByRole('button', { name: 'Nothing in the Inbox to preview' }) as HTMLButtonElement).disabled).toBe(true);
 	});
 });

@@ -106,7 +106,7 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
 		label: 'Inbox tabs',
 		topics: [
 			topic('tabs', 'Show tabs', 'Categories', 'Important', 'Updates', 'Newsletters', 'Promotions'),
-			...topics('jev-heading', 'Jev'),
+			topic('jev-heading', 'Automatic inbox sorting', 'Jev', 'Sorting', 'Let Jev sort new mail'),
 			...topics('pinned-senders', 'Pinned senders'),
 			...topics('spam-heading', 'Spam checks')
 		]
@@ -121,12 +121,12 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
 	{
 		slug: 'assistant',
 		group: 'intelligence',
-		label: 'Assistant',
+		label: 'Ask Zajel',
 		topics: [
-			topic('assistant', 'Provider', 'Ask Zajel', 'Zajel AI'),
+			topic('assistant', 'Provider', 'Assistant', 'Zajel AI'),
 			...topics('assistant', 'Model'),
-			...topics('activity', 'Activity'),
-			...topics('search', 'Semantic search', 'Ollama')
+			topic('activity', 'Activity history', 'Activity'),
+			topic('search', 'Intelligent search', 'Semantic search', 'Ollama')
 		]
 	},
 	{

@@ -14,6 +14,7 @@
 	import JevBackfill from '$lib/components/JevBackfill.svelte';
 	import JevSpamReport from '$lib/components/JevSpamReport.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
+	import { formatCost, formatTokens, outcomeText, previewLabel, statusText } from '$lib/sorting/summary';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -109,25 +110,6 @@
 
 	const configured = $derived(data.jev.mode !== 'off');
 
-	function formatTokens(n: number): string {
-		if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-		if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-		return String(n);
-	}
-
-	function formatCost(usd: number): string {
-		if (usd === 0) return '$0';
-		return usd < 0.01 ? '< $0.01' : `$${usd.toFixed(2)}`;
-	}
-
-	function monthLine(m: (typeof data.jevAccounts)[number]['month']): string {
-		if (m.sorted === 0 && m.inputTokens === 0) return 'Nothing sorted yet this month.';
-		const parts = [`This month: ${m.sorted} sorted`];
-		if (m.sorted > 0) parts[0] += `, ${m.corrected} moved by you`;
-		if (m.inputTokens > 0) parts.push(`${formatTokens(m.inputTokens)} tokens ≈ ${formatCost(m.costUsd)}`);
-		return `${parts.join(' · ')}.`;
-	}
-
 	// --- Pinned senders ---
 
 	const newPinSender = $state<Record<string, string>>({});
@@ -195,11 +177,17 @@
 	let preview = $state<PreviewResult | null>(null);
 	let previewing = $state(false);
 	let previewError = $state('');
+	/**
+	 * Step one of a preview: what would be sent, and to whom, with Continue
+	 * and Cancel. Nothing is requested until Continue; Cancel sends nothing.
+	 */
+	let confirming = $state(false);
 
 	const activeAccount = $derived(data.jevAccounts.find((a) => a.isActive));
 	const labelOf = (key: string | null) => INBOX_CATEGORIES.find((c) => c.key === key)?.label ?? '—';
 
 	async function runPreview() {
+		confirming = false;
 		previewing = true;
 		previewError = '';
 		try {
@@ -234,45 +222,50 @@
 	{/each}
 </Section>
 
-<Section title="Let Jev sort new mail" id="jev" headingId="jev-heading">
-	<!-- Where Jev's answers come from just now. -->
-	{#if data.jev.mode === 'live'}
-		<SettingRow title="Connected to TypeSafe">
-			{#snippet control()}
-				<span class="text-[0.8125rem] text-text-tertiary">
-					<span class="font-mono text-text-secondary">{data.jev.model}</span>
-					· ${data.jev.pricePerMillion} per million input tokens
-				</span>
-			{/snippet}
-		</SettingRow>
-	{:else if data.jev.mode === 'mock'}
-		<div class="px-5 max-md:px-4 py-3 text-[0.8125rem] text-warning">
-			Mock mode (JEV_MOCK): answers are worked out on this server and nothing is sent to TypeSafe.
-		</div>
-	{:else}
-		<div class="px-5 max-md:px-4 py-3 text-[0.8125rem] text-text-tertiary">
-			Not configured. Set <span class="font-mono text-text-secondary">TYPESAFE_API_KEY</span> on the server.
-		</div>
-	{/if}
-
+<Section title="Automatic inbox sorting" id="jev" headingId="jev-heading">
+	<!-- Each account first: whether it is sorted, and what sorting has done. -->
 	{#each data.jevAccounts as account (account.id)}
-		<!-- The line under the address is this month's use, not an explanation. -->
-		<SettingRow title={account.email} description={monthLine(account.month)}>
+		<SettingRow
+			title={account.email}
+			description="{statusText({ jevEnabled: current(account, 'jevEnabled'), inboxTabs: current(account, 'inboxTabs') })}. {outcomeText(account)}."
+		>
 			{#snippet control()}
 				<Toggle
 					checked={current(account, 'jevEnabled')}
-					ariaLabel="Let Jev read new mail for {account.email}"
+					ariaLabel="Sort new mail automatically for {account.email}"
 					disabled={!configured}
 					onChange={(v) => (draft.value[jevKey(account.id)] = v)}
 				/>
 			{/snippet}
 		</SettingRow>
 	{/each}
+	<!-- Who does the sorting, what it is sent and why, beside the switches. -->
+	<div class="px-5 max-md:px-4 py-3 type-settings-description text-text-tertiary" data-sorting-provider>
+		{#if data.jev.mode === 'live'}
+			<p>
+				<span class="text-text-secondary">Sorted by Jev, using TypeSafe (an outside service).</span>
+				For each new email in an account that is on: the sender, recipients, subject and the first
+				{data.jev.excerptChars.toLocaleString()} characters of the text, sent once to choose a tab.
+			</p>
+		{:else if data.jev.mode === 'mock'}
+			<p class="text-warning">
+				Mock mode (JEV_MOCK): tabs are worked out on this server and nothing is sent to TypeSafe.
+			</p>
+		{:else}
+			<p>
+				Not set up on this server: set <span class="font-mono text-text-secondary">TYPESAFE_API_KEY</span> to sort with Jev.
+				Tabs, pins and your own moves still work.
+			</p>
+		{/if}
+		<p class="mt-1">
+			Showing tabs, pins and the mail you move happen on this server. Only sorting asks an outside service.
+			How many you moved isn’t a measure of accuracy: mail left where Jev put it may simply not have been looked at.
+		</p>
+	</div>
 </Section>
 
-<!-- Kept, folded away: what leaves this server is not something a switch's
-     name says. -->
-<details class="-mt-4 mb-8 text-[0.8125rem] text-text-tertiary">
+<!-- Kept, folded away: the full list of what leaves this server. -->
+<details class="-mt-4 mb-3 text-[0.8125rem] text-text-tertiary">
 	<summary class="cursor-pointer font-semibold hover:text-text transition-colors select-none">What Jev is sent</summary>
 	<p class="mt-2 leading-relaxed max-w-prose">
 		For each new email in an account you switch on: the sender, every To and Cc address, the subject,
@@ -288,6 +281,25 @@
 		documentation doesn’t say how long requests are kept. Jev starts with mail that arrives from now
 		on, and never moves mail you’ve put in a tab.
 	</p>
+</details>
+
+<!-- Model, rates and tokens: for whoever wants the detail. -->
+<details class="mb-8 text-[0.8125rem] text-text-tertiary" data-usage-details>
+	<summary class="cursor-pointer font-semibold hover:text-text transition-colors select-none">Usage and model details</summary>
+	<dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 max-w-prose">
+		<dt>Model</dt>
+		<dd class="font-mono text-text-secondary">{data.jev.mode === 'live' ? data.jev.model : data.jev.mode === 'mock' ? 'mock (this server)' : 'none'}</dd>
+		<dt>Rate</dt>
+		<dd>${data.jev.pricePerMillion} per million input tokens</dd>
+		{#each data.jevAccounts as account (account.id)}
+			<dt class="truncate">{account.email}</dt>
+			<dd>
+				{account.month.inputTokens > 0
+					? `${formatTokens(account.month.inputTokens)} input tokens this month, about ${formatCost(account.month.costUsd)}`
+					: 'No usage this month'}
+			</dd>
+		{/each}
+	</dl>
 </details>
 
 <Section title="Pinned senders" id="pinned-senders" headingId="pins-heading" bare>
@@ -356,27 +368,45 @@
 	<section class="mb-8">
 		<JevBackfill accountEmail={activeAccount.email} />
 
-		<div class="mt-4 rounded-xl border border-border p-4">
+		<div class="mt-4 rounded-xl border border-border p-4" data-sorting-preview>
 			<div class="flex flex-wrap items-start gap-x-4 gap-y-3">
 				<div class="flex-1 min-w-[12rem]">
-					<p class="text-sm font-medium text-text">Try Jev on your last {data.jev.previewLimit} emails</p>
+					<p class="text-sm font-medium text-text">See where your newest Inbox emails would go</p>
 					<p class="text-[0.8125rem] text-text-tertiary mt-0.5">
-						Nothing is moved.
-						{#if data.jev.mode === 'live'}
-							The emails are sent to TypeSafe once.
-						{/if}
+						A preview only: nothing is moved, and Jev learns nothing from it.
 					</p>
 				</div>
-				<button
-					type="button"
-					onclick={runPreview}
-					disabled={previewing}
-					class="btn btn-secondary btn-sm shrink-0"
-				>
-					{previewing ? 'Asking Jev…' : preview ? 'Run again' : 'Try it'}
-				</button>
+				{#if !confirming}
+					<button
+						type="button"
+						onclick={() => (confirming = true)}
+						disabled={previewing || data.jev.previewCount === 0}
+						class="btn btn-secondary btn-sm shrink-0"
+					>
+						{previewing ? 'Previewing…' : preview ? 'Preview again' : previewLabel(data.jev.previewCount)}
+					</button>
+				{/if}
 			</div>
-
+			{#if confirming}
+				<!-- What would be sent, and to whom, before anything is. -->
+				<div class="mt-3 rounded-lg border border-border bg-surface-hover/40 p-3 text-[0.8125rem]" role="group" aria-label="Before previewing">
+					{#if data.jev.mode === 'live'}
+						<p class="text-text">
+							This sends your newest {data.jev.previewCount.toLocaleString()} Inbox emails from {activeAccount.email} to TypeSafe, once:
+							the sender, recipients, subject and the first {data.jev.excerptChars.toLocaleString()} characters of each.
+						</p>
+						<p class="text-text-tertiary mt-1">It counts towards this month’s usage. Nothing is moved.</p>
+					{:else}
+						<p class="text-text">
+							Mock mode: your newest {data.jev.previewCount.toLocaleString()} Inbox emails from {activeAccount.email} are judged on this server. Nothing is sent anywhere.
+						</p>
+					{/if}
+					<div class="mt-3 flex gap-2">
+						<button type="button" onclick={runPreview} class="btn btn-primary btn-sm">Continue</button>
+						<button type="button" onclick={() => (confirming = false)} class="btn btn-secondary btn-sm">Cancel</button>
+					</div>
+				</div>
+			{/if}
 			{#if previewError}
 				<p class="text-xs text-danger mt-3">{previewError}</p>
 			{/if}
@@ -393,14 +423,20 @@
 						</div>
 					{/each}
 				</div>
-				<p class="text-xs text-text-tertiary mt-2">
-					{preview.total} emails judged{preview.failed > 0 ? `, ${preview.failed} couldn’t be` : ''}.
+				<p class="text-xs text-text-tertiary mt-2" data-preview-summary>
+					{preview.total} emails judged{preview.failed > 0 ? `, ${preview.failed} couldn’t be (shown as No answer; Preview again asks about all of them again)` : ''}.
 					{#if preview.mock}
-						Mock answers — nothing was sent.
+						Mock answers: nothing was sent.
 					{:else}
-						Used {formatTokens(preview.inputTokens)} input tokens (≈ {formatCost(preview.costUsd)}).
+						Used {formatTokens(preview.inputTokens)} input tokens (about {formatCost(preview.costUsd)}).
 					{/if}
 					Low-confidence picks count as Important.
+				</p>
+				<!-- Applying these picks needs a way to set tabs without teaching Jev
+				     that you chose them; until there is one, the preview only shows. -->
+				<p class="text-xs text-text-secondary mt-1" data-preview-apply-note>
+					Nothing was moved. Applying a preview isn’t available yet: to sort the mail already in your Inbox, use
+					“Sort the mail already in your Inbox” above, which asks Jev again as it sorts.
 				</p>
 
 				<ul class="mt-3 max-h-96 overflow-y-auto rounded-lg border border-border divide-y divide-border">

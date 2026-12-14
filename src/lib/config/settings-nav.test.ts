@@ -6,7 +6,7 @@ describe('the settings menu', () => {
 		expect(groupedSettingsNav().map((g) => [g.label, g.items.map((item) => item.label)])).toEqual([
 			['Personal', ['Accounts', 'Appearance', 'Messages & composer', 'Notifications']],
 			['Organization', ['Folders & labels', 'Inbox tabs', 'Calendar']],
-			['Intelligence', ['Assistant', 'Automations', 'Connectors']],
+			['Intelligence', ['Ask Zajel', 'Automations', 'Connectors']],
 			['Privacy & data', ['Security', 'Backup & reset']]
 		]);
 	});

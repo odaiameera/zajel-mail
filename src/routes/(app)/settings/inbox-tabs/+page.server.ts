@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { getJevSettings } from '$lib/server/db/queries/jev-settings';
-import { decisionStats, getUsage } from '$lib/server/db/queries/jev-decisions';
+import { decisionStats, getUsage, lastDecidedAt } from '$lib/server/db/queries/jev-decisions';
 import { listPins } from '$lib/server/db/queries/jev-learning';
 import {
 	costUsd,
@@ -16,7 +16,10 @@ function startOfMonthUtc(now = new Date()): number {
 }
 
 export const load: PageServerLoad = async ({ parent }) => {
-	const { accounts, activeAccountId } = await parent();
+	const { accounts, activeAccountId, mailboxes } = await parent();
+	// The preview judges the newest Inbox emails, up to its limit: fewer when
+	// the Inbox holds fewer, so the button can say exactly how many.
+	const inboxTotal = mailboxes?.find((m) => m.role === 'inbox')?.totalEmails ?? null;
 	const monthStart = startOfMonthUtc();
 	return {
 		jev: {
@@ -24,7 +27,8 @@ export const load: PageServerLoad = async ({ parent }) => {
 			model: jevModel(),
 			pricePerMillion: PRICE_PER_MILLION_INPUT_TOKENS,
 			excerptChars: BODY_EXCERPT_CHARS,
-			previewLimit: PREVIEW_LIMIT
+			previewLimit: PREVIEW_LIMIT,
+			previewCount: inboxTotal === null ? PREVIEW_LIMIT : Math.min(PREVIEW_LIMIT, inboxTotal)
 		},
 		jevAccounts: (accounts ?? []).map((a) => {
 			const settings = getJevSettings(a.id);
@@ -38,6 +42,7 @@ export const load: PageServerLoad = async ({ parent }) => {
 				jevEnabled: settings.jevEnabled,
 				spamMode: settings.spamMode,
 				pins: listPins(a.id).map((p) => ({ sender: p.sender, category: p.category })),
+				lastSortedAt: lastDecidedAt(a.id),
 				month: {
 					...decisionStats(a.id, monthStart),
 					inputTokens: usage.inputTokens,
