@@ -380,4 +380,84 @@ describe('Settings → Notifications', () => {
 			await vi.waitFor(() => expect(barShown()).toBe(false));
 		});
 	});
+
+	describe('where they go', () => {
+		const channel = (id: string) => document.querySelector(`[data-channel="${id}"]`) as HTMLElement;
+
+		it('opening the page asks the browser nothing and shows nothing', async () => {
+			const shown = vi.fn();
+			vi.stubGlobal('Notification', Object.assign(shown, { requestPermission, permission: 'default' }));
+			open({ notificationsEnabled: true });
+			await new Promise((r) => setTimeout(r, 0));
+			expect(requestPermission).not.toHaveBeenCalled();
+			expect(shown).not.toHaveBeenCalled();
+			expect(mocks.subscribePush).not.toHaveBeenCalled();
+		});
+
+		it('says Blocked when this browser refused, and Not allowed yet when it was never asked', async () => {
+			vi.stubGlobal('Notification', { requestPermission, permission: 'denied' });
+			open({ notificationsEnabled: true });
+			await vi.waitFor(() => expect(channel('browser').dataset.state).toBe('blocked'));
+			expect(channel('browser').textContent).toContain('Blocked');
+			// jsdom has no push, so this channel says Unavailable rather than Blocked.
+			expect(['blocked', 'unavailable']).toContain(channel('push').dataset.state);
+			cleanup();
+			vi.stubGlobal('Notification', { requestPermission, permission: 'default' });
+			open({ notificationsEnabled: true });
+			await vi.waitFor(() => expect(channel('browser').dataset.state).toBe('ask'));
+		});
+
+		it('tells the account being off apart from the browser refusing', async () => {
+			vi.stubGlobal('Notification', { requestPermission, permission: 'granted' });
+			mocks.canNotify.mockReturnValue(true);
+			open({ notificationsEnabled: false });
+			await vi.waitFor(() => expect(channel('browser').dataset.state).toBe('off'));
+			expect(channel('browser').textContent).toContain('off for your account');
+		});
+
+		it('shows a paused Telegram as Paused, and an unconfigured one as Unavailable', async () => {
+			telegram = { configured: true, linked: true, username: 'layla_test', urgent: true, paused: true, confirmInChat: false, accounts: [] };
+			open({ notificationsEnabled: true });
+			await vi.waitFor(() => expect(channel('telegram').dataset.state).toBe('paused'));
+			cleanup();
+			telegram = { configured: false };
+			open({ notificationsEnabled: true });
+			await vi.waitFor(() => expect(channel('telegram').dataset.state).toBe('unavailable'));
+		});
+
+		it('lists an unknown device without guessing what it is, and names this device only when known', async () => {
+			fetchMock.mockImplementation(async (url) => {
+				if (url === '/api/push/devices') {
+					return Response.json({
+						devices: [
+							{ label: 'Chrome on macOS', current: true, createdAt: new Date().toISOString(), lastSentAt: null },
+							{ label: 'Unknown device', current: false, createdAt: new Date().toISOString(), lastSentAt: new Date().toISOString() }
+						]
+					});
+				}
+				if (url === '/api/telegram') return Response.json(telegram);
+				return Response.json({ success: true });
+			});
+			open({ notificationsEnabled: true });
+			const unknown = await vi.waitFor(() => {
+				const el = document.querySelector('[data-device="Unknown device"]');
+				if (!el) throw new Error('not yet');
+				return el;
+			});
+			expect(unknown.textContent).not.toContain('This device');
+			expect(unknown.textContent).toContain('Last notification');
+			expect(document.querySelector('[data-device="Chrome on macOS"]')?.textContent).toContain('This device');
+		});
+
+		it('keeps folder-specific choices exactly when something else is saved', async () => {
+			mocks.canNotify.mockReturnValue(true);
+			open({ notificationsEnabled: true, notificationFolders: ['mb-news'] });
+			expect(folder('News').checked).toBe(true);
+			expect(folder('Inbox').checked).toBe(false);
+			await fireEvent.click(screen.getByRole('switch', { name: 'Event reminders' }));
+			await fireEvent.click(saveButton());
+			await screen.findByText('Saved');
+			expect(saved()).toEqual([{ eventReminders: false }]);
+		});
+	});
 });

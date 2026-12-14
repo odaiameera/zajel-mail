@@ -1,0 +1,94 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T05:12:16.345Z",
+  "engine": "Chrome/159.0.8154.59",
+  "defaultChannels": [
+    {
+      "id": "browser",
+      "state": "off",
+      "text": "In this browser Notifications are off for your account. Off"
+    },
+    {
+      "id": "push",
+      "state": "off",
+      "text": "Push to this device Notifications are off for your account. Off"
+    },
+    {
+      "id": "telegram",
+      "state": "unavailable",
+      "text": "Telegram Telegram isn’t set up on this server. Unavailable"
+    }
+  ],
+  "permissionAfterOpen": "default",
+  "blockedPermission": "denied",
+  "blockedChannels": [
+    {
+      "id": "browser",
+      "state": "blocked",
+      "text": "In this browser This browser was told not to allow them. Allow notifications for this site in the browser’s settings. Blocked"
+    },
+    {
+      "id": "push",
+      "state": "blocked",
+      "text": "Push to this device Blocked in this browser’s settings. Blocked"
+    },
+    {
+      "id": "telegram",
+      "state": "unavailable",
+      "text": "Telegram Telegram isn’t set up on this server. Unavailable"
+    }
+  ],
+  "enableStatus": 200,
+  "grantedChannels": [
+    {
+      "id": "browser",
+      "state": "on",
+      "text": "In this browser Shown while Zajel Mail is open here. On"
+    },
+    {
+      "id": "push",
+      "state": "off",
+      "text": "Push to this device Off on this device; on for the others you turned it on for. Off"
+    },
+    {
+      "id": "telegram",
+      "state": "unavailable",
+      "text": "Telegram Telegram isn’t set up on this server. Unavailable"
+    }
+  ],
+  "openedQuietly": {
+    "asked": 0,
+    "shown": 0,
+    "permission": "default"
+  },
+  "calendarSettings": {
+    "rows": [
+      "Settings",
+      "Week starts on",
+      "Event notifications Off"
+    ],
+    "link": "Event notifications Off"
+  },
+  "weekStartSunday": 200,
+  "monthHeaderSunday": [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+  ],
+  "monthHeaderSundayReload": [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+  ],
+  "weekStartBack": 200,
+  "calendarWrites": [],
+  "zoomOverflow": false
+}

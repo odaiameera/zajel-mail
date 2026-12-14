@@ -1,0 +1,45 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T05:11:44.861Z",
+  "engine": "Chrome/159.0.8154.59",
+  "defaultChannels": [],
+  "permissionAfterOpen": "default",
+  "blockedPermission": "denied",
+  "blockedChannels": [],
+  "enableStatus": 200,
+  "grantedChannels": [],
+  "openedQuietly": {
+    "asked": 0,
+    "shown": 0,
+    "permission": "default"
+  },
+  "calendarSettings": {
+    "rows": [
+      "Settings",
+      "Week starts on"
+    ],
+    "link": null
+  },
+  "weekStartSunday": 200,
+  "monthHeaderSunday": [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+  ],
+  "monthHeaderSundayReload": [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+  ],
+  "weekStartBack": 200,
+  "calendarWrites": [],
+  "zoomOverflow": false
+}

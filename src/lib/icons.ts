@@ -39,6 +39,9 @@ import FileVideoCamera from '@lucide/svelte/icons/file-video-camera';
 import Folder from '@lucide/svelte/icons/folder';
 import FolderInput from '@lucide/svelte/icons/folder-input';
 import FolderPlus from '@lucide/svelte/icons/folder-plus';
+import Monitor from '@lucide/svelte/icons/monitor';
+import Smartphone from '@lucide/svelte/icons/smartphone';
+import MessageCircle from '@lucide/svelte/icons/message-circle';
 import ListFilter from '@lucide/svelte/icons/list-filter';
 import Palette from '@lucide/svelte/icons/palette';
 import Forward from '@lucide/svelte/icons/forward';
@@ -231,6 +234,10 @@ export const ICONS = {
 	colour: Palette,
 	'new-subfolder': FolderPlus,
 	rules: ListFilter,
+	// Notification channels and devices
+	'device-desktop': Monitor,
+	'device-phone': Smartphone,
+	telegram: MessageCircle,
 
 	// Contacts, search and the assistant
 	group: Users,

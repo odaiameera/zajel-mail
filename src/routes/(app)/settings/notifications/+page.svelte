@@ -23,6 +23,8 @@
 	import { fetchWithStepUp } from '$lib/auth/step-up';
 	import type { LayoutData } from '../$types';
 	import { fixFor, urgentState, type AccountReach } from '$lib/telegram/urgent-state';
+	import WithPreview from '$lib/components/settings/WithPreview.svelte';
+	import { STATE_LABEL, browserChannel, deviceKind, pushChannel, telegramChannel, type ChannelStatus } from '$lib/notify/channels';
 
 	// --- Telegram (the agent's own bot) ---
 	type TelegramStatus = {
@@ -174,10 +176,29 @@
 	// permission: on one that hasn't given it (a phone added later), the
 	// switch reads off so turning it on asks there.
 	let deviceAllowed = $state(true);
-	onMount(() => { deviceAllowed = canNotify(); });
+	// What this browser can do and has allowed, read without asking it
+	// anything (no prompt opens just because the page did).
+	let support = $state<'supported' | 'needs-home-screen' | 'unsupported'>('supported');
+	let permission = $state<'granted' | 'denied' | 'default'>('default');
+	let pushAvailable = $state(true);
+	onMount(() => {
+		deviceAllowed = canNotify();
+		support = notificationSupport();
+		permission = typeof Notification !== 'undefined' ? (Notification.permission as typeof permission) : 'default';
+		pushAvailable = 'serviceWorker' in navigator && 'PushManager' in window;
+	});
 	// The rows under the main switch follow it as it is on screen, saved or
 	// not, so the folders can be picked before Save.
 	const on = $derived(draft.value.enabled && deviceAllowed);
+
+	const STATE_STYLE: Record<string, string> = {
+		on: 'text-success border-success/40 bg-success/10',
+		off: 'text-text-tertiary border-border',
+		blocked: 'text-danger border-danger/40 bg-danger/10',
+		paused: 'text-warning border-warning/40 bg-warning/10',
+		unavailable: 'text-text-tertiary border-dashed border-border',
+		ask: 'text-accent-fg border-accent/40 bg-accent/10'
+	};
 
 	let permissionError = $state('');
 
@@ -289,6 +310,40 @@
 		else if (!pushChosen) draft.value.pushHere = pushBeforeMain ?? draft.baseline.pushHere;
 	}
 
+	// Each channel's state as it is on screen, saved or not.
+	const channels = $derived<{ id: string; title: string; icon: 'device-desktop' | 'device-phone' | 'telegram'; status: ChannelStatus; href?: string }[]>([
+		{
+			id: 'browser',
+			title: 'In this browser',
+			icon: 'device-desktop',
+			status: browserChannel({ accountOn: draft.value.enabled, support, permission: deviceAllowed ? 'granted' : permission })
+		},
+		{
+			id: 'push',
+			title: 'Push to this device',
+			icon: 'device-phone',
+			status: pushChannel({
+				accountOn: draft.value.enabled,
+				pushAvailable,
+				permission: deviceAllowed ? 'granted' : permission,
+				subscribed: (draft.value.pushHere ?? pushHere) && on
+			})
+		},
+		{
+			id: 'telegram',
+			title: 'Telegram',
+			icon: 'telegram',
+			status: telegramChannel(
+				telegram && {
+					configured: telegram.configured,
+					linked: !!telegram.linked,
+					paused: draft.value.telegramPaused ?? telegram.paused ?? false
+				}
+			),
+			href: telegram?.configured ? '#telegram' : undefined
+		}
+	]);
+
 	function toggleFolder(id: string, checked: boolean) {
 		const next = new Set(draft.value.folders);
 		if (checked) next.add(id);
@@ -312,8 +367,17 @@
 
 <PageHeader title="Notifications" />
 
+<WithPreview label="Example notification" title="Example">
+	{#snippet form()}
+<!-- Two things decide whether something notifies you: your account's choice
+     here, and each device's own permission, which only its browser gives. -->
 <Section>
-	<SettingRow title="Notifications" state={permissionError ? 'error' : 'idle'} errorMessage={permissionError}>
+	<SettingRow
+		title="Notifications"
+		description="For your account, on every device you allow."
+		state={permissionError ? 'error' : 'idle'}
+		errorMessage={permissionError}
+	>
 		{#snippet control()}
 			<Toggle checked={on} ariaLabel="Enable notifications" onChange={toggleEnabled} />
 		{/snippet}
@@ -333,22 +397,66 @@
 	</SettingRow>
 </Section>
 
+<!-- Where notifications go, and what each way is doing now. -->
+<Section title="Where they go" id="channels">
+	{#each channels as channel (channel.id)}
+		<div class="flex items-center gap-3 min-h-14 px-5 max-md:px-4 py-2.5" data-channel={channel.id} data-state={channel.status.state}>
+			<span class="w-8 h-8 shrink-0 rounded-lg grid place-items-center bg-surface-hover text-text-secondary"><Icon name={channel.icon} size={16} /></span>
+			<div class="flex-1 min-w-0">
+				<p class="type-settings-label text-text">{channel.title}</p>
+				<p class="type-settings-description text-text-tertiary mt-0.5">{channel.status.reason}</p>
+			</div>
+			<span class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium {STATE_STYLE[channel.status.state]}">
+				{STATE_LABEL[channel.status.state]}
+			</span>
+			{#if channel.href}
+				<a href={channel.href} class="shrink-0 text-xs text-accent-fg">Settings</a>
+			{/if}
+		</div>
+	{/each}
+</Section>
+	{/snippet}
+	{#snippet preview()}
+		<!-- Drawn here, made up: nothing is sent and the browser isn't asked. -->
+		<div class="rounded-xl border border-border bg-bg p-3 shadow-[var(--shadow-floating)]">
+			<div class="flex items-start gap-3">
+				<span class="w-8 h-8 shrink-0 rounded-lg bg-accent grid place-items-center text-white text-xs font-bold" aria-hidden="true">Z</span>
+				<div class="min-w-0">
+					<p class="text-xs text-text-tertiary">Zajel Mail · now</p>
+					<p class="text-sm font-semibold text-text truncate">Mira Sato</p>
+					<p class="text-[0.8125rem] text-text-secondary leading-snug">Design review notes — The two open questions are the empty state and…</p>
+				</div>
+			</div>
+		</div>
+		<p class="mt-3 text-[0.8125rem] text-text-tertiary leading-relaxed">
+			New mail in the folders you tick, and calendar changes and reminders if they’re on, arrive like this on each device you allow. Telegram carries urgent mail when Jev is sorting.
+		</p>
+		<p class="mt-2 text-2xs text-text-tertiary">Example only. Nothing is sent.</p>
+	{/snippet}
+</WithPreview>
+
 {#if devices.length > 0}
-	<!-- Each browser that turned push on; this one carries a check mark. -->
+	<!-- Each browser that turned push on. This one is named only when the
+	     server knows it is (the subscription belongs to this session). -->
 	<Section title="Devices receiving push">
 		{#each devices as d}
-			<div class="flex items-center gap-3 min-h-14 px-5 max-md:px-4 py-2.5">
+			{@const kind = deviceKind(d.label)}
+			<div class="flex items-center gap-3 min-h-14 px-5 max-md:px-4 py-2.5" data-device={d.label}>
+				<span class="w-8 h-8 shrink-0 rounded-lg grid place-items-center bg-surface-hover text-text-secondary" aria-hidden="true">
+					<Icon name={kind === 'phone' ? 'device-phone' : 'device-desktop'} size={16} />
+				</span>
 				<div class="flex-1 min-w-0">
-					<p class="text-sm font-medium text-text truncate">{d.label}</p>
-					<p class="text-[0.8125rem] text-text-tertiary mt-0.5">
-						{d.lastSentAt ? `Last notified ${relativeTime(d.lastSentAt)}` : 'Nothing sent yet'} · added {relativeTime(d.createdAt)}
+					<p class="type-settings-label text-text truncate">{d.label}{d.current ? ' · This device' : ''}</p>
+					<p class="type-settings-description text-text-tertiary mt-0.5">
+						{d.lastSentAt ? `Last notification ${relativeTime(d.lastSentAt)}` : 'No notification sent yet'} · turned on {relativeTime(d.createdAt)}
 					</p>
 				</div>
-				{#if d.current}
-					<Icon name="check" size={16} class="text-accent-fg" aria-label="This device" />
-				{/if}
+				<span class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium {STATE_STYLE.on}">Receiving push</span>
 			</div>
 		{/each}
+		<p class="px-5 max-md:px-4 py-2.5 type-settings-description text-text-tertiary">
+			To stop push on another device, turn off “Push on this device” there.
+		</p>
 	</Section>
 {/if}
 
