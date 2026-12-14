@@ -10,6 +10,7 @@
 	import { useDraft } from '$lib/settings/draft.svelte';
 	import { saveEach, sendJson, type SaveStep } from '$lib/settings/send';
 	import { applyTheme } from '$lib/theme';
+	import { DENSITIES } from '$lib/mail-prefs';
 	import type { LayoutData } from '../$types';
 
 	let { data }: { data: LayoutData } = $props();
@@ -24,8 +25,9 @@
 	function preview(look: Look) {
 		if (typeof document === 'undefined') return;
 		applyTheme(look.theme);
-		// Density is a class on the app shell that tightens the message rows.
-		document.querySelector('.app-shell')?.classList.toggle('density-compact', look.density === 'compact');
+		// Density is a class on the app shell that sets the message rows' height.
+		const shell = document.querySelector('.app-shell');
+		for (const d of DENSITIES) shell?.classList.toggle(`density-${d}`, look.density === d);
 	}
 
 	// Stored when Save is pressed in the pill at the foot of the page.
@@ -135,6 +137,7 @@
 				}}
 				options={[
 					{ value: 'comfortable', label: 'Comfortable' },
+					{ value: 'standard', label: 'Standard' },
 					{ value: 'compact', label: 'Compact' }
 				]}
 			/>

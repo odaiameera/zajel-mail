@@ -550,8 +550,8 @@
 ></div>
 <div
 	class="app-shell h-[var(--app-height)] overflow-hidden bg-surface grid grid-cols-1 grid-rows-[auto_1fr_auto] md:grid-rows-[auto_1fr] md:[grid-template-columns:8px_minmax(0,1fr)_0px_52px] lg:[grid-template-columns:var(--shell-cols)]
-		pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:pb-[env(safe-area-inset-bottom)]"
-	class:density-compact={data.density === 'compact'}
+		pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] md:pb-[env(safe-area-inset-bottom)]
+		density-{data.density}"
 	style="--shell-cols: {sidebarWidth} minmax(0, 1fr) 0px 52px;
 		transition: {resizingSidebar ? 'none' : 'grid-template-columns 0.3s ease'};"
 >

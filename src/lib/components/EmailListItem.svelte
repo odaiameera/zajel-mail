@@ -13,6 +13,7 @@
 	import { page } from '$app/state';
 	import { userState } from '$lib/stores/userState';
 	import { participantLine, type ThreadSummary } from '$lib/threads';
+	import { cleanPreview } from '$lib/utils/preview-clean';
 
 	const labelsContext = getContext<LabelsContext | undefined>(LABELS_CONTEXT);
 	const allLabels: Label[] = $derived(labelsContext?.current ?? []);
@@ -81,9 +82,12 @@
 
 	const senderName = $derived(showRecipients ? recipientLine() : personName || 'Unknown');
 	const senderEmail = $derived(person?.email ?? '');
+	// The server's own plain-text preview, tidied for the row only (padding,
+	// leaked CSS, a repeated subject): the message itself is never changed.
 	const preview = $derived(
-		!email.preview || /^[A-Z_]+$/.test(email.preview.trim()) ? '' : email.preview
+		!email.preview || /^[A-Z_]+$/.test(email.preview.trim()) ? '' : cleanPreview(email.preview, email.subject)
 	);
+	const isFlagged = $derived(thread ? thread.flaggedIds.length > 0 : '$flagged' in email.keywords);
 	// A conversation wears every label any of its messages has.
 	const appliedLabels = $derived(
 		allLabels.filter((l) => (thread?.mailboxIds ?? email.mailboxIds)[l.id] === true)
@@ -179,9 +183,11 @@
      starts loading as the button goes down. -->
 <!-- Each state has one signal of its own (review §3): the open message
      takes the selected ground, unread takes the dot and the subject's
-     weight, keyboard focus takes the ring (inset, see layout.css), and the
-     pointer's hover tint only shows on rows that have no ground of their
-     own, so it never hides the other three. -->
+     weight, keyboard focus takes the ring, and the pointer's hover tint only
+     shows on rows that have no ground of their own, so it never hides the
+     other three. The grounds, the divider and the density's padding are in
+     layout.css (.email-row), so the hover toolbar can share the row's
+     colour. -->
 <a
 	href={openHref}
 	data-sveltekit-preload-data={onClick ? 'off' : 'tap'}
@@ -189,9 +195,9 @@
 	ondblclick={handleRowDblClick}
 	draggable="true"
 	ondragstart={(e) => onDragStart?.(email, e)}
-	class="email-row group relative flex items-center gap-3 px-4 py-3 border-b border-border-subtle transition-colors cursor-pointer no-underline
-		{active ? 'bg-surface-selected' : selected ? 'bg-accent/10' : 'hover:bg-surface-hover'}
-		{selected ? 'border-l-2 border-l-accent' : ''}"
+	data-active={active || undefined}
+	data-selected={selected || undefined}
+	class="email-row group relative flex items-center gap-3 px-4 transition-colors cursor-pointer no-underline"
 >
 	<!-- The unread dot sits in the row's leading padding, outside the text
 	     column, so reading a message changes nothing else in the row: the
@@ -277,9 +283,9 @@
 					</time>
 				{/if}
 			</div>
-			<EmailRowActions emailId={email.id} {isUnread} {sourceMailboxId} hasReminder={!!reminderAt} {category} trashIsPermanent={listIsTrash} {thread} />
+			<EmailRowActions emailId={email.id} {isUnread} {isFlagged} mailboxIds={thread?.mailboxIds ?? email.mailboxIds} {sourceMailboxId} hasReminder={!!reminderAt} {category} trashIsPermanent={listIsTrash} {thread} />
 		</div>
-		<div class="email-subject truncate leading-5 text-text {isRead ? 'type-subject' : 'type-subject-unread'} mt-0.5 flex items-center gap-1.5">
+		<div class="email-subject truncate leading-5 text-text {isRead ? 'type-subject' : 'type-subject-unread'} flex items-center gap-1.5">
 			{#if wasReminded}
 				<span class="inline-flex items-center text-accent-fg shrink-0" title="Returned from Tasks">
 					<Icon name="remind-later" size={14} />
@@ -298,6 +304,9 @@
 			{#if hasAttachment}
 				<Icon name="attachment" size={12} class="text-text-tertiary" aria-label="Has attachment" />
 			{/if}
+			{#if isFlagged}
+				<span data-starred class="inline-flex shrink-0 text-warning"><Icon name="star" size={12} fill="currentColor" aria-label="Starred" /></span>
+			{/if}
 		</div>
 		{#if appliedLabels.length > 0}
 			<div class="email-chips flex items-center gap-1 mt-0.5">
@@ -312,7 +321,7 @@
 		{/if}
 		<!-- text-left keeps a short Arabic preview in line with the rest; a
 		     long one fills the line either way and truncates at its own end. -->
-		<div class="email-preview truncate type-preview leading-4 text-left text-text-tertiary mt-0.5" dir="auto">
+		<div class="email-preview truncate type-preview leading-4 text-left text-text-tertiary" dir="auto">
 			{preview}
 		</div>
 	</div>

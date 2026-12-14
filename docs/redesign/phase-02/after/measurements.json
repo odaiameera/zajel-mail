@@ -1,0 +1,383 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T03:30:52.115Z",
+  "engine": "Chrome/159.0.8154.59",
+  "density": [
+    "density-standard"
+  ],
+  "rows": {
+    "e01": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "I pulled together the notes from Friday. The two open questions are the empty state and the colour of the unread marker.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e09": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "Are you free for lunch on Thursday? The new place on the corner finally opened.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e20": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "New dates inside: the spring workshop schedule is out.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e21": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "Winter sale: 30% off all beans until Sunday.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e22": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "Your order #4471 has shipped and is on its way.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e23": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "x = y + 2 is the line we need on slide 3. The rest can stay as it is 👍🏽",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e03": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "تم تأكيد حجزك على الرحلة 204 من دبي إلى عمّان. Your booking reference is ZJ4K2Q.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e04": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "السلام عليكم، نذكّركم بموعد الاجتماع الأسبوعي يوم الأحد الساعة العاشرة صباحاً في قاعة الاجتماعات الرئيسية.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    }
+  },
+  "listOverlap": {
+    "rows": 50,
+    "overlaps": 0,
+    "heights": [
+      70
+    ]
+  },
+  "densities": {
+    "comfortable": {
+      "classes": [
+        "density-comfortable"
+      ],
+      "rowE09": {
+        "height": 82,
+        "subjectLeft": 284,
+        "previewText": "I pulled together the notes from Friday. The two open questions are the empty state and the colour of the unread marker.",
+        "previewLines": 2,
+        "divider": {
+          "kind": "::after",
+          "insetLeft": 60,
+          "color": "rgba(255, 255, 255, 0.05)"
+        },
+        "textColumnLeft": 60
+      },
+      "top": {
+        "rows": 50,
+        "overlaps": 0,
+        "heights": [
+          82
+        ]
+      },
+      "scroll": {
+        "bottom": {
+          "rows": 50,
+          "overlaps": 0,
+          "heights": [
+            82
+          ]
+        },
+        "lastRowReachable": true,
+        "openRowStillOpen": true
+      }
+    },
+    "standard": {
+      "classes": [
+        "density-standard"
+      ],
+      "rowE09": {
+        "height": 70,
+        "subjectLeft": 284,
+        "previewText": "I pulled together the notes from Friday. The two open questions are the empty state and the colour of the unread marker.",
+        "previewLines": 1,
+        "divider": {
+          "kind": "::after",
+          "insetLeft": 60,
+          "color": "rgba(255, 255, 255, 0.05)"
+        },
+        "textColumnLeft": 60
+      },
+      "top": {
+        "rows": 50,
+        "overlaps": 0,
+        "heights": [
+          70
+        ]
+      },
+      "scroll": {
+        "bottom": {
+          "rows": 50,
+          "overlaps": 0,
+          "heights": [
+            70
+          ]
+        },
+        "lastRowReachable": true,
+        "openRowStillOpen": true
+      }
+    },
+    "compact": {
+      "classes": [
+        "density-compact"
+      ],
+      "rowE09": {
+        "height": 50,
+        "subjectLeft": 284,
+        "previewText": "I pulled together the notes from Friday. The two open questions are the empty state and the colour of the unread marker.",
+        "previewLines": 0,
+        "divider": {
+          "kind": "::after",
+          "insetLeft": 60,
+          "color": "rgba(255, 255, 255, 0.05)"
+        },
+        "textColumnLeft": 60
+      },
+      "top": {
+        "rows": 50,
+        "overlaps": 0,
+        "heights": [
+          50
+        ]
+      },
+      "scroll": {
+        "bottom": {
+          "rows": 50,
+          "overlaps": 0,
+          "heights": [
+            50
+          ]
+        },
+        "lastRowReachable": true,
+        "openRowStillOpen": true
+      }
+    }
+  },
+  "hoverShift": {
+    "subjectLeft": 0,
+    "height": 0
+  },
+  "toolbar": [
+    "Archive",
+    "Star",
+    "Remind me later",
+    "Mark as read",
+    "Delete",
+    "More actions"
+  ],
+  "toolbarOnOpenRow": {
+    "row": "rgb(24, 43, 70)",
+    "toolbar": "rgb(24, 43, 70)"
+  },
+  "starClick": {
+    "path": "/inbox",
+    "openRow": false,
+    "starred": true
+  },
+  "markReadClick": {
+    "path": "/inbox",
+    "openE01": false,
+    "unreadDot": false
+  },
+  "keyboardIntoActions": true,
+  "firstActionFocused": "Archive",
+  "moreMenu": {
+    "items": [
+      "Move to…"
+    ],
+    "focused": "menuitem"
+  },
+  "moreMenuArrow": "Move to…",
+  "moreMenuAfterEscape": {
+    "open": false,
+    "focus": "More actions"
+  },
+  "tabsOn": 200,
+  "tabs420": {
+    "width": 420,
+    "overflow": false,
+    "visibleLabels": [
+      "Important",
+      "Updates",
+      "Newsletters",
+      "Promotions"
+    ],
+    "more": false,
+    "active": "Important 8",
+    "underline": 2,
+    "weight": "500"
+  },
+  "arabic": {
+    "e03": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "تم تأكيد حجزك على الرحلة 204 من دبي إلى عمّان. Your booking reference is ZJ4K2Q.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e04": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "السلام عليكم، نذكّركم بموعد الاجتماع الأسبوعي يوم الأحد الساعة العاشرة صباحاً في قاعة الاجتماعات الرئيسية.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e19": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "يسعدنا دعوتكم لحضور ورشة العمل يوم الخميس القادم في مركز الابتكار.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e24": {
+      "height": 70,
+      "subjectLeft": 284,
+      "previewText": "خصم ٢٠٪ على كتب التصميم حتى يوم الأحد.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "::after",
+        "insetLeft": 60,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    }
+  },
+  "tabs420Updates": {
+    "width": 420,
+    "overflow": false,
+    "visibleLabels": [
+      "Important",
+      "Updates",
+      "Newsletters",
+      "Promotions"
+    ],
+    "more": false,
+    "active": "Updates 2",
+    "underline": 2,
+    "weight": "500"
+  },
+  "tabs320": {
+    "width": 320,
+    "overflow": false,
+    "visibleLabels": [
+      "Important"
+    ],
+    "more": true,
+    "active": "Important 8",
+    "underline": 2,
+    "weight": "500"
+  },
+  "tabs320Menu": [
+    "Updates 2",
+    "Newsletters 2",
+    "Promotions 1"
+  ],
+  "tabs320MenuEscape": {
+    "open": false,
+    "focusInTabs": true
+  },
+  "tabsZoom200": {
+    "width": 720,
+    "overflow": false,
+    "visibleLabels": [
+      "Important",
+      "Updates",
+      "Newsletters",
+      "Promotions"
+    ],
+    "more": false,
+    "active": "Important 8",
+    "underline": 2,
+    "weight": "500"
+  },
+  "tabsPhone": {
+    "width": 390,
+    "overflow": false,
+    "visibleLabels": [
+      "Important"
+    ],
+    "more": true,
+    "active": "Important 8",
+    "underline": 2,
+    "weight": "500"
+  }
+}

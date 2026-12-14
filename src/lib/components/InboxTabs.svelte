@@ -1,7 +1,9 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
-	import { untrack } from 'svelte';
+	import ActionMenu, { type ActionMenuItem } from './ActionMenu.svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { moveToCategory } from '$lib/categories/api';
 	import { glideFrom, prefersReducedMotion } from '$lib/transitions';
 	import {
@@ -13,6 +15,42 @@
 	import { CATEGORY_ICON } from './category-icons';
 
 	let { tabs }: { tabs: InboxTabsState } = $props();
+
+	// The four names fit as text at the default 420px list. When they don't
+	// (a narrower column, larger text, a longer translation), the strip keeps
+	// the active tab's name and puts the others in a labelled More menu, so
+	// nothing scrolls out of reach. Whether they fit is read from a hidden
+	// copy of the full strip, so the choice can flip back when room returns.
+	let nav = $state<HTMLElement>();
+	let measure = $state<HTMLElement>();
+	let collapsed = $state(false);
+	let moreOpen = $state(false);
+	let moreButton = $state<HTMLButtonElement>();
+
+	function fit() {
+		if (!nav || !measure) return;
+		const room = nav.clientWidth;
+		collapsed = room > 0 && measure.scrollWidth > room;
+	}
+
+	onMount(() => {
+		fit();
+		const observer = new ResizeObserver(fit);
+		if (nav) observer.observe(nav);
+		if (measure) observer.observe(measure);
+		return () => observer.disconnect();
+	});
+
+	const others = $derived(INBOX_CATEGORIES.filter((c) => c.key !== tabs.active));
+	const othersUnread = $derived(others.reduce((n, c) => n + (tabs.unread[c.key] ?? 0), 0));
+	const moreItems = $derived<ActionMenuItem[]>(
+		others.map((c) => ({
+			label: c.label,
+			icon: CATEGORY_ICON[c.key],
+			detail: tabs.unread[c.key] > 0 ? formatCount(tabs.unread[c.key]) : undefined,
+			onSelect: () => goto(inboxTabHref(page.url, c.key))
+		}))
+	);
 
 	// The underline glides from the old tab to the new one when the new
 	// tab's mail lands, so the strip, the list and the header change
@@ -95,49 +133,71 @@
 </script>
 
 <!--
-	The list column is often narrower than four labelled tabs (420px by
-	default beside the reading pane), so below ~36rem the inactive tabs
-	collapse to icon + count and only the active tab keeps its label. The
-	label stays in the accessibility tree either way, and in the tooltip.
+	Text tabs at one weight, so choosing a tab changes its colour and
+	underline but never the strip's widths. Counts are plain numbers beside
+	the name. The icons are only in the More menu, where there is room.
 -->
-<nav
-	aria-label="Inbox tabs"
-	class="@container border-b border-border shrink-0"
->
-	<div bind:this={strip} class="flex items-stretch gap-0.5 px-2 overflow-x-auto [scrollbar-width:none]">
+<nav bind:this={nav} aria-label="Inbox tabs" class="relative border-b border-border shrink-0">
+	<!-- The full strip, laid out but never shown: what fit() measures. -->
+	<div bind:this={measure} aria-hidden="true" class="absolute left-0 top-0 h-0 overflow-hidden invisible flex w-max px-1 gap-0.5 pointer-events-none">
+		{#each INBOX_CATEGORIES as c (c.key)}
+			<span class="flex items-center gap-1 px-2 text-sm font-medium whitespace-nowrap">
+				{c.label}
+				{#if tabs.unread[c.key] > 0}<span class="text-xs tabular-nums">{formatCount(tabs.unread[c.key])}</span>{/if}
+			</span>
+		{/each}
+	</div>
+
+	<div bind:this={strip} class="flex items-stretch gap-0.5 px-1">
 		{#each INBOX_CATEGORIES as c (c.key)}
 			{@const active = tabs.active === c.key}
 			{@const unread = tabs.unread[c.key]}
-			<a
-				href={inboxTabHref(page.url, c.key)}
-				title={c.description}
-				data-tab={c.key}
-				aria-current={active ? 'page' : undefined}
-				ondragover={(e) => onDragOver(e, c.key)}
-				ondragleave={(e) => onDragLeave(e, c.key)}
-				ondrop={(e) => onDrop(e, c.key)}
-				class="relative flex items-center gap-1.5 px-2.5 py-2 my-1 rounded-md text-sm whitespace-nowrap no-underline transition-colors
-					{dragOver === c.key
-						? 'bg-accent/10 text-accent-fg ring-1 ring-accent'
-						: active
-							? 'text-text font-semibold'
-							: 'text-text-secondary hover:text-text hover:bg-surface-hover'}"
-			>
-				<span class="shrink-0 transition-colors {active ? 'text-text' : 'text-text-tertiary'}"><Icon name={CATEGORY_ICON[c.key]} size={16} /></span>
-				<span class={active ? '' : 'sr-only @xl:not-sr-only'}>{c.label}</span>
-				{#if unread > 0}
-					<span
-						class="rounded-full px-1.5 py-px text-2xs font-medium tabular-nums transition-colors
-							{active ? 'bg-accent text-white' : 'bg-surface-hover text-text-secondary'}"
-						aria-label="{unread} unread"
-					>
-						{formatCount(unread)}
-					</span>
-				{/if}
-				{#if active}
-					<span data-tab-underline class="absolute left-2 right-2 -bottom-1 h-0.5 rounded-full bg-accent" aria-hidden="true"></span>
-				{/if}
-			</a>
+			{#if active || !collapsed}
+				<a
+					href={inboxTabHref(page.url, c.key)}
+					title={c.description}
+					data-tab={c.key}
+					aria-current={active ? 'page' : undefined}
+					ondragover={(e) => onDragOver(e, c.key)}
+					ondragleave={(e) => onDragLeave(e, c.key)}
+					ondrop={(e) => onDrop(e, c.key)}
+					class="relative flex items-center gap-1 px-2 h-10 text-sm font-medium whitespace-nowrap no-underline transition-colors rounded-t-md
+						{dragOver === c.key
+							? 'bg-accent/10 text-accent-fg ring-1 ring-accent'
+							: active
+								? 'text-text'
+								: 'text-text-secondary hover:text-text hover:bg-surface-hover'}"
+				>
+					<span>{c.label}</span>
+					{#if unread > 0}
+						<span class="text-xs tabular-nums {active ? 'text-accent-fg' : 'text-text-tertiary'}" aria-label="{unread} unread">
+							{formatCount(unread)}
+						</span>
+					{/if}
+					{#if active}
+						<span data-tab-underline class="absolute left-1.5 right-1.5 -bottom-px h-0.5 rounded-full bg-accent-fg" aria-hidden="true"></span>
+					{/if}
+				</a>
+			{/if}
 		{/each}
+		{#if collapsed}
+			<button
+				bind:this={moreButton}
+				type="button"
+				onclick={() => (moreOpen = !moreOpen)}
+				aria-haspopup="menu"
+				aria-expanded={moreOpen}
+				aria-label={othersUnread > 0 ? `More tabs, ${othersUnread} unread` : 'More tabs'}
+				class="flex items-center gap-1 px-2 h-10 text-sm font-medium whitespace-nowrap rounded-t-md cursor-pointer transition-colors
+					{moreOpen ? 'text-text bg-surface-hover' : 'text-text-secondary hover:text-text hover:bg-surface-hover'}"
+			>
+				More
+				{#if othersUnread > 0}<span class="text-xs tabular-nums text-text-tertiary">{formatCount(othersUnread)}</span>{/if}
+				<Icon name="dropdown" size={14} />
+			</button>
+		{/if}
 	</div>
+	{#if moreOpen && collapsed}
+		<ActionMenu label="More tabs" items={moreItems} anchor={moreButton ?? null} align="left" onClose={() => (moreOpen = false)} />
+	{/if}
 </nav>

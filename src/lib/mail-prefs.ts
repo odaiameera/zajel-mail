@@ -1,9 +1,27 @@
 /**
- * The two Settings → Messages values the mail views read: how long an open
- * message waits before it is marked read, and the order the lists come in.
- * Stored as strings like every preference, so they are parsed here, once,
- * for the settings page and the views alike.
+ * The Settings values the mail views read: the list's density, how long an
+ * open message waits before it is marked read, and the order the lists come
+ * in. Stored as strings like every preference, so they are parsed here,
+ * once, for the settings page and the views alike.
  */
+
+/**
+ * Message list density. Standard is what a profile with no stored choice
+ * gets; a stored Comfortable or Compact is the person's own choice and is
+ * kept. (Before Standard existed the default was Comfortable, so a profile
+ * that never chose sees Standard now.)
+ */
+export const DENSITIES = ['comfortable', 'standard', 'compact'] as const;
+export type Density = (typeof DENSITIES)[number];
+export const DEFAULT_DENSITY: Density = 'standard';
+
+export function isDensity(raw: unknown): raw is Density {
+	return typeof raw === 'string' && (DENSITIES as readonly string[]).includes(raw);
+}
+
+export function parseDensity(raw: string | undefined | null): Density {
+	return isDensity(raw) ? raw : DEFAULT_DENSITY;
+}
 
 export const DEFAULT_MARK_READ_DELAY = 1000;
 export const MAX_MARK_READ_DELAY = 10_000;

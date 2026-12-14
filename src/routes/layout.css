@@ -637,20 +637,68 @@ select:not([multiple]):not([size]) {
 }
 
 /*
- * Density overrides — applied to any `.email-row` anywhere inside the
- * app layout when the grid has `.density-compact`. Compact mode trims
- * vertical padding and hides the one-line preview; comfortable mode is
- * the default (no overrides).
+ * Message rows (review §4). The row's ground is one custom property,
+ * --row-bg, so the hover toolbar (EmailRowActions) can sit on exactly the
+ * colour the row has: resting, hovered, checked or open. The checked and
+ * open grounds come after hover, so the pointer never hides them, and the
+ * checked mark is an inset line rather than a border, so checking a row
+ * moves nothing in it.
  */
+.email-row {
+	--row-bg: var(--color-bg);
+	/* Where the divider starts: under the text column (padding 1rem, a
+	   2rem avatar, a 0.75rem gap), so it never runs under the avatars. */
+	--row-divider-inset: 3.75rem;
+	background-color: var(--row-bg);
+	padding-block: 0.4375rem;
+}
+.email-row:hover {
+	--row-bg: var(--color-surface-hover);
+}
+.email-row[data-selected] {
+	--row-bg: color-mix(in oklab, var(--color-accent) 10%, var(--color-bg));
+	box-shadow: inset 2px 0 0 var(--color-accent);
+}
+.email-row[data-active] {
+	--row-bg: var(--color-surface-selected);
+}
+.email-row::after {
+	content: '';
+	position: absolute;
+	inset-inline: var(--row-divider-inset) 0;
+	bottom: 0;
+	height: 1px;
+	background: var(--color-border-subtle);
+	pointer-events: none;
+}
+
+/*
+ * Density, a class on the app shell (density-comfortable, -standard,
+ * -compact). Heights are targets at the default text size: each row is its
+ * lines plus this padding, so larger text grows the row instead of
+ * clipping it. Standard is the base, so a row outside the shell (a
+ * preview) still looks right.
+ *   Comfortable  82px  two preview lines
+ *   Standard     70px  one preview line
+ *   Compact      50px  no preview
+ */
+.density-comfortable .email-row {
+	padding-block: 0.3125rem;
+}
+.density-comfortable .email-row .email-preview {
+	white-space: normal;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	/* Two lines are kept even for a short preview, so rows stay even. */
+	min-height: 2lh;
+}
 .density-compact .email-row {
-	padding-top: 0.5rem;
-	padding-bottom: 0.5rem;
+	padding-block: 0.3125rem;
 }
 .density-compact .email-row .email-preview {
 	display: none;
-}
-.density-compact .email-row .email-subject {
-	margin-top: 0;
 }
 
 /*

@@ -162,6 +162,23 @@ describe('Settings → Appearance', () => {
 		}
 	});
 
+	it('offers Standard and previews it as one class at a time', async () => {
+		const shell = document.createElement('div');
+		shell.className = 'app-shell density-comfortable';
+		document.body.append(shell);
+		try {
+			open();
+			await pick('Density', 'Standard');
+			expect([...shell.classList].filter((c) => c.startsWith('density-'))).toEqual(['density-standard']);
+			await pick('Density', 'Compact');
+			expect([...shell.classList].filter((c) => c.startsWith('density-'))).toEqual(['density-compact']);
+			await fireEvent.click(discardButton()!);
+			expect([...shell.classList].filter((c) => c.startsWith('density-'))).toEqual(['density-comfortable']);
+		} finally {
+			shell.remove();
+		}
+	});
+
 	it('saves only what changed, each to its own endpoint, and keeps the theme', async () => {
 		open();
 		await pick('Theme', 'Light');

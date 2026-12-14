@@ -9,10 +9,12 @@ const mocks = vi.hoisted(() => ({
 		route: { id: '/(app)/inbox' }
 	},
 	navigating: { to: null as null | { url: URL; route: { id: string | null } } },
-	moveToCategory: vi.fn(async () => true)
+	moveToCategory: vi.fn(async () => true),
+	goto: vi.fn()
 }));
 
 vi.mock('$app/state', () => ({ page: mocks.page, navigating: mocks.navigating }));
+vi.mock('$app/navigation', () => ({ goto: mocks.goto }));
 vi.mock('$lib/categories/api', () => ({ moveToCategory: mocks.moveToCategory }));
 
 import InboxTabs from './InboxTabs.svelte';
@@ -166,5 +168,54 @@ describe('InboxTabs drop target', () => {
 		await fireEvent.drop(tab('Newsletters'), { dataTransfer: payload(['a1', 'a2']) });
 		expect(mocks.moveToCategory).toHaveBeenCalledWith(['a1', 'a2'], 'newsletters', 'important');
 		expect(tab('Newsletters').className).not.toContain('ring-accent');
+	});
+});
+
+describe('InboxTabs fit', () => {
+	// jsdom lays nothing out: say how wide the column and the full strip are.
+	function sizes(room: number, needed: number) {
+		vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+			return this.tagName === 'NAV' ? room : 0;
+		});
+		vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+			return this.getAttribute('aria-hidden') === 'true' ? needed : 0;
+		});
+	}
+	beforeEach(() => {
+		vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+		mocks.goto.mockClear();
+	});
+
+	it('shows every tab by name when they fit', () => {
+		sizes(420, 380);
+		render(InboxTabs, { tabs: tabs('important') });
+		for (const name of ['Important', 'Updates', 'Newsletters', 'Promotions']) expect(tab(name)).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /More tabs/ })).toBeNull();
+	});
+
+	it('keeps the active tab and a labelled More menu when they do not', async () => {
+		sizes(320, 380);
+		render(InboxTabs, { tabs: tabs('newsletters') });
+		expect(tab('Newsletters').getAttribute('aria-current')).toBe('page');
+		expect(screen.queryByRole('link', { name: /^Updates/ })).toBeNull();
+		const more = screen.getByRole('button', { name: 'More tabs, 2 unread' });
+		expect(more.getAttribute('aria-haspopup')).toBe('menu');
+
+		await fireEvent.click(more);
+		const items = screen.getAllByRole('menuitem').map((i) => i.textContent?.replace(/\s+/g, ' ').trim());
+		expect(items).toEqual(['Important 2', 'Updates', 'Promotions']);
+		await fireEvent.click(screen.getByRole('menuitem', { name: /Promotions/ }));
+		expect(mocks.goto).toHaveBeenCalledWith('/inbox?category=promotions');
+		expect(screen.queryByRole('menu')).toBeNull();
+	});
+
+	it('closes the More menu on Escape and puts focus back on it', async () => {
+		sizes(320, 380);
+		render(InboxTabs, { tabs: tabs('important') });
+		const more = screen.getByRole('button', { name: /More tabs/ });
+		await fireEvent.click(more);
+		await fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+		expect(screen.queryByRole('menu')).toBeNull();
+		expect(document.activeElement).toBe(more);
 	});
 });

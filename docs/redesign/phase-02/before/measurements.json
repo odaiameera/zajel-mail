@@ -1,0 +1,328 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T03:20:23.734Z",
+  "engine": "Chrome/159.0.8154.59",
+  "density": [],
+  "rows": {
+    "e01": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "I pulled together the notes from Friday. The two open questions are the empty state and the colour of the unread marker.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e09": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "Are you free for lunch on Thursday? The new place on the corner finally opened.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e20": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "Weekly digest ====== New dates inside: the spring workshop schedule is out.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e21": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "View this email in your browser ͏‌ ͏‌ ͏‌ ͏‌ ͏‌ ͏‌  Winter sale: 30% off all beans until Sunday.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e22": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "@media only screen and (max-width:600px){ .col{width:100%!important} .hide{display:none} } Your order #4471 has shipped and is on its way.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e23": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "x = y + 2 is the line we need on slide 3. The rest can stay as it is 👍🏽",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e03": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "تم تأكيد حجزك على الرحلة 204 من دبي إلى عمّان. Your booking reference is ZJ4K2Q.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e04": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "السلام عليكم، نذكّركم بموعد الاجتماع الأسبوعي يوم الأحد الساعة العاشرة صباحاً في قاعة الاجتماعات الرئيسية.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    }
+  },
+  "listOverlap": {
+    "rows": 50,
+    "overlaps": 0,
+    "heights": [
+      85
+    ]
+  },
+  "densities": {
+    "comfortable": {
+      "classes": [],
+      "rowE09": {
+        "height": 85,
+        "subjectLeft": 284,
+        "previewText": "I pulled together the notes from Friday. The two open questions are the empty state and the colour of the unread marker.",
+        "previewLines": 1,
+        "divider": {
+          "kind": "border",
+          "insetLeft": 0,
+          "color": "rgba(255, 255, 255, 0.05)"
+        },
+        "textColumnLeft": 60
+      },
+      "top": {
+        "rows": 50,
+        "overlaps": 0,
+        "heights": [
+          85
+        ]
+      },
+      "scroll": {
+        "bottom": {
+          "rows": 50,
+          "overlaps": 0,
+          "heights": [
+            85
+          ]
+        },
+        "lastRowReachable": true,
+        "openRowStillOpen": true
+      }
+    },
+    "standard": {
+      "unsupported": 400
+    },
+    "compact": {
+      "classes": [
+        "density-compact"
+      ],
+      "rowE09": {
+        "height": 57,
+        "subjectLeft": 284,
+        "previewText": "I pulled together the notes from Friday. The two open questions are the empty state and the colour of the unread marker.",
+        "previewLines": 0,
+        "divider": {
+          "kind": "border",
+          "insetLeft": 0,
+          "color": "rgba(255, 255, 255, 0.05)"
+        },
+        "textColumnLeft": 60
+      },
+      "top": {
+        "rows": 50,
+        "overlaps": 0,
+        "heights": [
+          57
+        ]
+      },
+      "scroll": {
+        "bottom": {
+          "rows": 50,
+          "overlaps": 0,
+          "heights": [
+            57
+          ]
+        },
+        "lastRowReachable": true,
+        "openRowStillOpen": true
+      }
+    }
+  },
+  "hoverShift": {
+    "subjectLeft": 0,
+    "height": 0
+  },
+  "toolbar": [
+    "Archive",
+    "Remind me later",
+    "Mark as read",
+    "Delete"
+  ],
+  "toolbarOnOpenRow": {
+    "row": "rgb(24, 43, 70)",
+    "toolbar": "rgb(25, 34, 48)"
+  },
+  "starClick": "no star action",
+  "markReadClick": {
+    "path": "/inbox",
+    "openE01": false,
+    "unreadDot": false
+  },
+  "keyboardIntoActions": true,
+  "firstActionFocused": "Archive",
+  "moreMenu": "no more menu",
+  "tabsOn": 200,
+  "tabs420": {
+    "width": 420,
+    "overflow": false,
+    "visibleLabels": [
+      "Important",
+      "(icon only)",
+      "(icon only)",
+      "(icon only)"
+    ],
+    "more": false,
+    "active": "Important 8",
+    "underline": 2,
+    "weight": "600"
+  },
+  "tabs420Updates": {
+    "width": 420,
+    "overflow": false,
+    "visibleLabels": [
+      "(icon only)",
+      "Updates",
+      "(icon only)",
+      "(icon only)"
+    ],
+    "more": false,
+    "active": "Updates 2",
+    "underline": 2,
+    "weight": "600"
+  },
+  "tabs320": {
+    "width": 320,
+    "overflow": true,
+    "visibleLabels": [
+      "Important",
+      "(icon only)",
+      "(icon only)",
+      "(icon only)"
+    ],
+    "more": false,
+    "active": "Important 8",
+    "underline": 2,
+    "weight": "600"
+  },
+  "tabsZoom200": {
+    "width": 720,
+    "overflow": false,
+    "visibleLabels": [
+      "Important",
+      "Updates",
+      "Newsletters",
+      "Promotions"
+    ],
+    "more": false,
+    "active": "Important 8",
+    "underline": 2,
+    "weight": "600"
+  },
+  "tabsPhone": {
+    "width": 390,
+    "overflow": false,
+    "visibleLabels": [
+      "Important",
+      "(icon only)",
+      "(icon only)",
+      "(icon only)"
+    ],
+    "more": false,
+    "active": "Important 8",
+    "underline": 2,
+    "weight": "600"
+  },
+  "arabic": {
+    "e03": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "تم تأكيد حجزك على الرحلة 204 من دبي إلى عمّان. Your booking reference is ZJ4K2Q.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e04": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "السلام عليكم، نذكّركم بموعد الاجتماع الأسبوعي يوم الأحد الساعة العاشرة صباحاً في قاعة الاجتماعات الرئيسية.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e19": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "يسعدنا دعوتكم لحضور ورشة العمل يوم الخميس القادم في مركز الابتكار.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    },
+    "e24": {
+      "height": 85,
+      "subjectLeft": 284,
+      "previewText": "عروض نهاية الأسبوع ———— خصم ٢٠٪ على كتب التصميم حتى يوم الأحد.",
+      "previewLines": 1,
+      "divider": {
+        "kind": "border",
+        "insetLeft": 0,
+        "color": "rgba(255, 255, 255, 0.05)"
+      },
+      "textColumnLeft": 60
+    }
+  }
+}
