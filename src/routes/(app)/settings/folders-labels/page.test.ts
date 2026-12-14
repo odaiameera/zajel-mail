@@ -615,14 +615,49 @@ describe('Folders & labels: Needs your attention', () => {
 	it('lists a rule that had a Jev condition, with what it said, and no switch', async () => {
 		page([exact, flagged]);
 		const list = attentionList();
-		expect(within(list).getByText('Invoices')).toBeTruthy();
-		expect(within(list).queryByText('Receipts')).toBeNull();
+		expect(within(list).getByText(/^Invoices/)).toBeTruthy();
+		expect(within(list).queryByText(/^Receipts/)).toBeNull();
 		expect(within(list).queryByRole('switch')).toBeNull();
 
-		await fireEvent.click(within(list).getByText('Invoices'));
+		await fireEvent.click(within(list).getByRole('button', { name: /^Review rule Invoices/ }));
 		expect(within(dialog()).getByText('This rule is switched off')).toBeTruthy();
 		expect(within(dialog()).getByText('From contains “billing@”')).toBeTruthy();
 		expect(within(dialog()).getByText('Jev judged: “it’s an invoice or a request for payment” (strict)')).toBeTruthy();
+	});
+
+	it('tells two look-alike switched-off rules apart, and opens each one’s own record', async () => {
+		const jevLegacy = (says: string) => ({
+			enabled: true,
+			logic: 'allof' as const,
+			conditions: [cond('l1', 'from', 'sahil-air.example'), { id: 'j', field: 'jev', op: 'contains', value: says, negate: false, strictness: 'normal' }] as never,
+			actions: []
+		});
+		const a = base('r-look-a7k2', 'Travel receipts', { enabled: false, attention: 'jev_condition', conditions: [cond('a1', 'from', 'sahil-air.example')], target: { kind: 'folder', mailboxId: 'RCPT' }, legacy: jevLegacy('is a booking') });
+		const b = base('r-look-q9m4', 'Travel receipts', { enabled: false, attention: 'jev_condition', conditions: [cond('b1', 'from', 'sahil-air.example')], target: { kind: 'label', mailboxId: 'WORK' }, legacy: jevLegacy('is a paid fare') });
+		page([a, b]);
+		const list = attentionList();
+		const reviews = within(list).getAllByRole('button', { name: /^Review rule Travel receipts/ });
+		expect(reviews).toHaveLength(2);
+		// Each says its own destination, kind and id.
+		expect(reviews[0].getAttribute('aria-label')).toContain('#a7k2');
+		expect(reviews[1].getAttribute('aria-label')).toContain('#q9m4');
+		expect(list.textContent).toContain('Folder: Receipts');
+		expect(list.textContent).toContain('Label: Work');
+
+		await fireEvent.click(reviews[1]);
+		expect(within(dialog()).getByText('Jev judged: “is a paid fare”')).toBeTruthy();
+		expect(within(dialog()).queryByText('Jev judged: “is a booking”')).toBeNull();
+		// Opening it ran, saved and moved nothing.
+		expect(writes()).toEqual([]);
+	});
+
+	it('says what saving will do, and that it stays off until switched on', async () => {
+		page([flagged]);
+		await fireEvent.click(within(attentionList()).getByRole('button', { name: /^Review rule Invoices/ }));
+		const effect = dialog().querySelector('[data-rule-effect]')!;
+		expect(effect.textContent).toContain('Mail where from contains “billing@”');
+		expect(effect.textContent).toContain('Saving as an exact rule switches it on. Plain Save keeps it switched off.');
+		expect(writes()).toEqual([]);
 	});
 
 	// was: shows no such heading when every rule is an ordinary one
@@ -636,7 +671,7 @@ describe('Folders & labels: Needs your attention', () => {
 		const asked = vi.fn(() => true);
 		vi.stubGlobal('confirm', asked);
 		page([flagged]);
-		await fireEvent.click(within(attentionList()).getByText('Invoices'));
+		await fireEvent.click(within(attentionList()).getByRole('button', { name: /^Review rule Invoices/ }));
 		await fireEvent.click(within(dialog()).getByRole('button', { name: 'Save as exact rule' }));
 		await waitFor(() => expect(writes()).toHaveLength(1));
 		expect(asked).toHaveBeenCalledWith(
@@ -655,7 +690,7 @@ describe('Folders & labels: Needs your attention', () => {
 	it('sends nothing when the owner keeps what Jev judged', async () => {
 		vi.stubGlobal('confirm', vi.fn(() => false));
 		page([flagged]);
-		await fireEvent.click(within(attentionList()).getByText('Invoices'));
+		await fireEvent.click(within(attentionList()).getByRole('button', { name: /^Review rule Invoices/ }));
 		await fireEvent.click(within(dialog()).getByRole('button', { name: 'Save as exact rule' }));
 		await new Promise((r) => setTimeout(r, 10));
 		expect(writes()).toEqual([]);
@@ -664,7 +699,7 @@ describe('Folders & labels: Needs your attention', () => {
 	// was: renames a flagged rule on plain Save, leaving it flagged and off
 	it('renames a flagged rule on plain Save, leaving it flagged and off', async () => {
 		page([flagged]);
-		await fireEvent.click(within(attentionList()).getByText('Invoices'));
+		await fireEvent.click(within(attentionList()).getByRole('button', { name: /^Review rule Invoices/ }));
 		await fireEvent.input(within(dialog()).getByLabelText('Name'), { target: { value: 'Bills' } });
 		await fireEvent.click(within(dialog()).getByRole('button', { name: 'Save' }));
 		await waitFor(() => expect(writes()).toHaveLength(1));
@@ -699,7 +734,7 @@ describe('Folders & labels: Needs your attention', () => {
 	// was: says which pin a rule became, offers nothing to edit, and removes it on "Got it"
 	it('says which pin a rule became, offers nothing to edit, and removes it on "Got it"', async () => {
 		page([exact, becamePin]);
-		await fireEvent.click(within(attentionList()).getByText('Amazon to Promotions'));
+		await fireEvent.click(within(attentionList()).getByRole('button', { name: /^Review rule Amazon to Promotions/ }));
 		expect(within(dialog()).getByText('This rule became a sender pin: @amazon.co → Promotions.')).toBeTruthy();
 		expect(within(dialog()).getByText(/The pin acts on new mail from any address at amazon\.co/)).toBeTruthy();
 		expect(within(dialog()).queryByLabelText('Name')).toBeNull();
@@ -712,7 +747,7 @@ describe('Folders & labels: Needs your attention', () => {
 	// was: says why a tab rule wasn’t pinned, and pins it with one call
 	it('says why a tab rule wasn’t pinned, and pins it with one call', async () => {
 		page([exact, pinnedElsewhere]);
-		await fireEvent.click(within(attentionList()).getByText('Shop news to Updates'));
+		await fireEvent.click(within(attentionList()).getByRole('button', { name: /^Review rule Shop news to Updates/ }));
 		expect(
 			within(dialog()).getByText('news@shop.example is already pinned to Promotions, which was kept. This rule’s tab (Updates) is no longer applied.')
 		).toBeTruthy();
@@ -725,7 +760,7 @@ describe('Folders & labels: Needs your attention', () => {
 	it('keeps the rule when the pin couldn’t be saved', async () => {
 		page([pinnedElsewhere]);
 		server.pinsWork = false;
-		await fireEvent.click(within(attentionList()).getByText('Shop news to Updates'));
+		await fireEvent.click(within(attentionList()).getByRole('button', { name: /^Review rule Shop news to Updates/ }));
 		await fireEvent.click(within(dialog()).getByRole('button', { name: 'Pin to Updates instead' }));
 		await waitFor(() => expect(within(dialog()).getByRole('alert').textContent).toBe('Unknown account'));
 		expect(screen.getByRole('heading', { name: 'Needs your attention' })).toBeTruthy();
@@ -734,7 +769,7 @@ describe('Folders & labels: Needs your attention', () => {
 	// was: offers no one-click pin for a tab rule that names no sender
 	it('offers no one-click pin for a tab rule that names no sender', async () => {
 		page([tabOnly]);
-		await fireEvent.click(within(attentionList()).getByText('Digests to Updates'));
+		await fireEvent.click(within(attentionList()).getByRole('button', { name: /^Review rule Digests to Updates/ }));
 		expect(within(dialog()).queryByRole('button', { name: /^Pin / })).toBeNull();
 		expect(
 			within(dialog()).getByText('Rules can’t set a tab any more. This one can’t be turned into a sender pin automatically.')
