@@ -113,9 +113,13 @@ export function readPreferences(userId: string, cookies: Cookies): Record<string
 	}
 
 	// Keep the pre-paint theme hint honest on whatever browser this is.
+	// No stored theme (Reset appearance on another browser) means the default:
+	// a hint left over here would paint the old theme first, then flip.
 	const theme = prefs[RENDER_HINT_COOKIE];
-	if (theme && cookies.get(RENDER_HINT_COOKIE) !== theme) {
-		cookies.set(RENDER_HINT_COOKIE, theme, PREF_COOKIE_OPTIONS);
+	if (theme) {
+		if (cookies.get(RENDER_HINT_COOKIE) !== theme) cookies.set(RENDER_HINT_COOKIE, theme, PREF_COOKIE_OPTIONS);
+	} else if (cookies.get(RENDER_HINT_COOKIE) !== undefined) {
+		cookies.delete(RENDER_HINT_COOKIE, { path: '/' });
 	}
 	syncLookHint(prefs, cookies);
 

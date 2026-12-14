@@ -35,6 +35,18 @@ export interface Interpretation {
 	unsupported: Unsupported[];
 }
 
+/** The zone a `calendar_tz` cookie names, if this runtime knows it; UTC otherwise. */
+export function knownZone(raw: string | undefined | null): string {
+	if (!raw) return 'UTC';
+	try {
+		const zone = decodeURIComponent(raw);
+		new Intl.DateTimeFormat('en', { timeZone: zone });
+		return zone;
+	} catch {
+		return 'UTC';
+	}
+}
+
 /** YYYY-MM-DD of `d` in `timeZone`. */
 export function dayIn(d: Date, timeZone: string): string {
 	return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -112,6 +124,8 @@ const DATE_PHRASE = /\b(today|yesterday|tomorrow|(?:this|last|next) (?:week|mont
 const NEEDS_REPLY = /\b(?:(?:emails?|messages?|mail)\s+)?(?:i\s+)?(?:haven['’]?t|have not|didn['’]?t|did not|never)\s+repl(?:y|ied)(?:\s+to)?\b|\bneeds?\s+(?:a\s+)?repl(?:y|ies)\b|\bunanswered\b|\bwaiting for (?:my|a) repl(?:y|ies)\b/i;
 const ATTACHMENTS = /\b(?:(pdfs?|images?|photos?|spreadsheets?|docs?|word|zip)\s+)?(?:attachments?|attached files?|files? attached)\b/i;
 
+const FILLER_WORDS = new Set(['email', 'emails', 'message', 'messages', 'mail', 'from', 'in', 'with', 'that', 'i', 'the']);
+
 /** Read the plain-language parts of a query; operators and quoted text are left alone. */
 export function interpret(raw: string, opts: { now: Date; timeZone: string; weekStart?: WeekStart }): Interpretation {
 	const inferred: Inferred[] = [];
@@ -166,8 +180,17 @@ export function interpret(raw: string, opts: { now: Date; timeZone: string; week
 		text = text.replace(att[0], ` ${operators} `);
 	}
 
-	// Filler words left on their own after a phrase was read.
-	text = text.replace(/\b(?:emails?|messages?|mail|from|in|with|that|i|the)\b(?=\s*$)/gi, ' ');
+	// Filler words around a phrase that was read ("emails from last week"
+	// is the date, not a search for the words "emails" and "from"). Only
+	// then, and only whole words: otherwise they are part of what was typed
+	// ("Royal Mail", "sign in"), "email" alone is a real search, and an
+	// operator such as from:ana is never a filler word.
+	if (inferred.length > 0 || unsupported.length > 0) {
+		text = text
+			.split(/\s+/)
+			.filter((w) => !FILLER_WORDS.has(w.toLowerCase()))
+			.join(' ');
+	}
 	const query = text
 		.replace(/\uE000(\d+)\uE000/g, (_, i) => protectedSpans[Number(i)])
 		.replace(/\s+/g, ' ')

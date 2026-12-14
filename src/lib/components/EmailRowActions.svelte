@@ -64,6 +64,8 @@
 	let moreEl = $state<HTMLButtonElement | undefined>(undefined);
 
 	const labelsContext = getContext<LabelsContext | undefined>(LABELS_CONTEXT);
+	/** The list's own mailbox; empty for Starred, Search and other lists of no one folder. */
+	const listMailboxId = getContext<(() => string) | undefined>('listMailboxId');
 	const mailboxes = $derived<Mailbox[]>(page.data.mailboxes ?? []);
 	const labels = $derived(labelsContext?.current ?? []);
 	const appliedLabelIds = $derived(labels.filter((l) => mailboxIds[l.id] === true).map((l) => l.id));
@@ -146,13 +148,21 @@
 				const data = (await res.json().catch(() => ({}))) as { failed?: unknown };
 				const failed = Array.isArray(data.failed) ? (data.failed as string[]) : [];
 				const done = ids.filter((id) => !failed.includes(id));
+				// Undo puts every message back in the list's folder, so each must
+				// have been there. A conversation's own replies in Sent, its drafts
+				// or what was filed elsewhere were not: then no Undo is offered.
+				const listId = listMailboxId?.() || '';
+				const conversation = thread && thread.ids.length > 1 ? thread : null;
+				const filedIn = conversation
+					? done.map((id) => (listId && conversation.idsHere.includes(id) ? { [listId]: true } : {}))
+					: done.map(() => mailboxIds);
 				const origin = undoOrigin({
 					action,
 					permanent: extra.permanent === true,
 					targetMailboxId: params.targetMailboxId as string | undefined,
-					sourceMailboxId,
+					sourceMailboxId: listId || null,
 					mailboxes,
-					filedIn: [mailboxIds]
+					filedIn
 				});
 				if (origin && done.length > 0) {
 					const plan = { ids: done, action: action as UndoableAction, origin };

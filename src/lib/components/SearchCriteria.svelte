@@ -204,7 +204,7 @@
 				</span>
 			{/each}
 		</div>
-		{#each words as w (w)}
+		{#each words as w, i (i)}
 			<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs bg-surface-hover text-text-secondary ring-1 ring-border" data-chip="words" title="Searched as written">{w}</span>
 		{/each}
 		<button type="button" onclick={() => onChange('', keep)} class="text-xs text-text-tertiary hover:text-text px-1.5 py-0.5 rounded-md hover:bg-surface-hover cursor-pointer">Clear all</button>

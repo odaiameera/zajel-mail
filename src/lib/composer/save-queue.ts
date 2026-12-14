@@ -87,8 +87,12 @@ export class SaveQueue<P> {
 	 */
 	async save(take: () => SaveRequest<P> | null): Promise<boolean> {
 		// One at a time: wait for the save on its way, whatever its outcome,
-		// then write what the message holds by then.
-		await this.settle();
+		// then write what the message holds by then. The wait is inline, not
+		// `await this.settle()`: an await that finds nothing in flight still
+		// yields, and two callers woken together would both write. From the
+		// loop's exit to `this.#inFlight = run` there must be no await, so the
+		// first caller claims the slot before the next one looks.
+		while (this.#inFlight) await this.#inFlight.catch(() => false);
 		const generation = this.#state.generation;
 		const request = take();
 		if (!request) return false;

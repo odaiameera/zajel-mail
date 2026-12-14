@@ -56,6 +56,15 @@ describe('interpret', () => {
 		expect(interpret('today', { now: late, timeZone: 'Asia/Dubai' }).query).toBe('after:2026-11-01 before:2026-11-01');
 	});
 
+	it('drops filler words only after a phrase was read, never from a plain search', () => {
+		expect(read('emails from last week').query).toBe('after:2026-12-07 before:2026-12-13');
+		expect(read('email').query).toBe('email');
+		expect(read('Royal Mail').query).toBe('Royal Mail');
+		expect(read('sign in').query).toBe('sign in');
+		expect(read('is:unread mail').query).toBe('is:unread mail');
+		expect(read('mail from:ana last week').query).toBe('from:ana after:2026-12-07 before:2026-12-13');
+	});
+
 	it('follows the week start the person chose', () => {
 		expect(interpret('this week', { now, timeZone: 'Europe/Dublin', weekStart: 6 }).query).toBe('after:2026-12-12 before:2026-12-14');
 		expect(interpret('this week', { now, timeZone: 'Europe/Dublin', weekStart: 1 }).query).toBe('after:2026-12-14 before:2026-12-14');

@@ -6,20 +6,8 @@ import { pageCount, pageParams } from '$lib/server/list-page';
 import { parseSearch } from '$lib/search/parse';
 import { buildJmapFilter, type FilterContext } from '$lib/search/build-filter';
 import { findLabelsParentId, isLabelMailbox, isLabelsParent } from '$lib/types/labels';
-import { interpret, type WeekStart } from '$lib/search/interpret';
+import { interpret, knownZone, type WeekStart } from '$lib/search/interpret';
 import { readPreferences } from '$lib/server/preferences';
-
-/** The zone the browser left (see calendar), if it is one this runtime knows. */
-function zoneFrom(raw: string | undefined): string {
-	if (!raw) return 'UTC';
-	try {
-		const zone = decodeURIComponent(raw);
-		new Intl.DateTimeFormat('en', { timeZone: zone });
-		return zone;
-	} catch {
-		return 'UTC';
-	}
-}
 
 export const load: PageServerLoad = async ({ locals, url, parent, cookies }) => {
 	if (!locals.auth) redirect(303, '/login');
@@ -31,7 +19,7 @@ export const load: PageServerLoad = async ({ locals, url, parent, cookies }) => 
 
 	// Plain-language parts are read here, locally and exactly; the query in
 	// the address stays as typed.
-	const timeZone = zoneFrom(cookies.get('calendar_tz'));
+	const timeZone = knownZone(cookies.get('calendar_tz'));
 	const prefs = locals.user ? readPreferences(locals.user.id, cookies) : {};
 	const weekStart = (prefs.calendar_week_start === '0' ? 0 : prefs.calendar_week_start === '6' ? 6 : 1) as WeekStart;
 	const reading = interpret(raw, { now: new Date(), timeZone, weekStart });

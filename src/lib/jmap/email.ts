@@ -431,6 +431,12 @@ export async function markEmails(client: JMAPClient, accountId: string, ids: str
 	await sendEmailUpdates(client, accountId, update);
 }
 
+/** Star or unstar messages in batches, as {@link markEmails} marks them read. */
+export async function flagEmails(client: JMAPClient, accountId: string, ids: string[], flagged: boolean): Promise<void> {
+	const update = Object.fromEntries([...new Set(ids)].map((id) => [id, { 'keywords/$flagged': flagged ? true : false }]));
+	await sendEmailUpdates(client, accountId, update);
+}
+
 /**
  * Delete messages for good, {@link EMAIL_SET_BATCH} to a request. One already
  * gone counts as deleted; any other refusal is thrown as

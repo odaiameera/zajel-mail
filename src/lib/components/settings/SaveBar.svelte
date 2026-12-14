@@ -161,6 +161,15 @@
 			animation: none;
 		}
 	}
+	/*
+	 * Motion set to Reduced in the app does the same. The global rule there
+	 * only shortens animations, which would leave "Saved" on its last,
+	 * invisible frame.
+	 */
+	:global(html[data-motion='reduced']) .pill.saved,
+	:global(html[data-motion='reduced']) .pill.saved .tick {
+		animation: none;
+	}
 
 	/*
 	 * The two round buttons in the window's corner (CornerActions) float over

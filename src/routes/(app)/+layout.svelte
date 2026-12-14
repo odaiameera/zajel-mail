@@ -65,9 +65,15 @@
 	// The rest of the look on <html> (accent, text size, motion), and whether
 	// avatars may show logos from other servers. The first paint takes the
 	// first three from a cookie too (see app.html).
-	const look = $derived(data.appearance);
-	$effect(() => applyLook({ accent: look.accent, textSize: look.textSize, motion: look.motion }));
-	$effect(() => externalLogos.set(look.externalLogos));
+	// Each a plain value, as the theme is: every reload (new mail) brings a
+	// new appearance object, and re-applying it would take back an accent or
+	// text size being tried out in Settings before Save.
+	const savedAccent = $derived(data.appearance.accent);
+	const savedTextSize = $derived(data.appearance.textSize);
+	const savedMotion = $derived(data.appearance.motion);
+	const savedExternalLogos = $derived(data.appearance.externalLogos);
+	$effect(() => applyLook({ accent: savedAccent, textSize: savedTextSize, motion: savedMotion }));
+	$effect(() => externalLogos.set(savedExternalLogos));
 	// Signatures, sending addresses and the per-account settings are loaded
 	// into a store when the app opens. They belong to the account in use, so
 	// switching account fetches them again: the composer went on offering

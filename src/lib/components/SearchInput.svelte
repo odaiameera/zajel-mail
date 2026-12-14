@@ -4,6 +4,7 @@
 	import SearchQuickFilters from './SearchQuickFilters.svelte';
 	import { getRecentSearches, rememberSearch, clearRecentSearches } from '$lib/utils/recent-searches';
 	import type { Mailbox } from '$lib/jmap/types';
+	import { findLabelsParentId, isLabelMailbox, isLabelsParent } from '$lib/types/labels';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import type { IconName } from '$lib/icons';
@@ -118,10 +119,20 @@
 	}
 
 	// Folders named like the last plain word being typed (two letters or more).
+	// Folders only: `in:` finds no label (those are `label:`, see the quick filters).
+	const labelsParentId = $derived(findLabelsParentId(mailboxes));
 	const lastWord = $derived(tokens.at(-1)?.kind === 'text' ? (tokens.at(-1)?.raw ?? '').toLowerCase() : '');
 	const folderMatches = $derived(
 		lastWord.length >= 2
-			? mailboxes.filter((m) => !m.role && m.name.toLowerCase().includes(lastWord)).slice(0, 4)
+			? mailboxes
+					.filter(
+						(m) =>
+							!m.role &&
+							!isLabelMailbox(m, labelsParentId) &&
+							!isLabelsParent(m, labelsParentId) &&
+							m.name.toLowerCase().includes(lastWord)
+					)
+					.slice(0, 4)
 			: []
 	);
 	function useFolder(name: string) {

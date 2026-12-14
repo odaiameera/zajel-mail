@@ -71,3 +71,22 @@ describe('SearchInput commands (⌘K)', () => {
 		expect(document.activeElement).toBe(input);
 	});
 });
+
+describe('SearchInput folder suggestions', () => {
+	it('offers folders only, not a label or the Labels container, which in: cannot find', async () => {
+		const mailboxes = [
+			{ id: 'IN', name: 'Inbox', role: 'inbox', parentId: null, unreadEmails: 0, totalEmails: 0 },
+			{ id: 'RC', name: 'Receipts', role: null, parentId: null, unreadEmails: 0, totalEmails: 0 },
+			{ id: 'LBLS', name: 'Labels', role: null, parentId: null, unreadEmails: 0, totalEmails: 0 },
+			{ id: 'RL', name: 'Recipes', role: null, parentId: 'LBLS', unreadEmails: 0, totalEmails: 0 }
+		] as never;
+		render(SearchInput, { onSubmit: () => {}, mailboxes });
+		const input = screen.getByPlaceholderText('Search mail');
+		await fireEvent.focus(input);
+		await fireEvent.input(input, { target: { value: 're' } });
+		expect(screen.getByText('Search in Receipts')).toBeTruthy();
+		expect(screen.queryByText('Search in Recipes')).toBeNull();
+		await fireEvent.input(input, { target: { value: 'lab' } });
+		expect(screen.queryByText('Search in Labels')).toBeNull();
+	});
+});

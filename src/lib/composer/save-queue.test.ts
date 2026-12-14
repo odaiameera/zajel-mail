@@ -57,6 +57,35 @@ describe('SaveQueue', () => {
 		expect(q.state.status).toBe('saved');
 	});
 
+	it('lets two saves that waited on the same one write once between them, never as two drafts', async () => {
+		const { calls, write } = deferredWrites();
+		let draftId: string | undefined;
+		let content = 'v1';
+		const q = new SaveQueue<{ content: string; draftId?: string }>({
+			write: async (payload, generation) => {
+				const r = await write(payload, generation);
+				if (r.ok) draftId = r.draftId;
+				return r;
+			}
+		});
+		const take = () => ({ snapshot: content, payload: { content, draftId } });
+		const autosave = q.save(take);
+		await tick();
+		content = 'v2';
+		// Close pressed twice (or close plus an account switch) during the autosave.
+		const closeA = q.save(take);
+		const closeB = q.save(take);
+		calls[0].resolve({ ok: true, draftId: 'd1' });
+		await autosave;
+		await tick();
+		expect(write).toHaveBeenCalledTimes(2);
+		expect(calls[1].payload).toEqual({ content: 'v2', draftId: 'd1' });
+		calls[1].resolve({ ok: true, draftId: 'd2' });
+		expect(await closeA).toBe(true);
+		expect(await closeB).toBe(true);
+		expect(write).toHaveBeenCalledTimes(2);
+	});
+
 	it('cannot be given responses out of order, because the second write starts after the first answers', async () => {
 		const { calls, write } = deferredWrites();
 		const q = new SaveQueue({ write });

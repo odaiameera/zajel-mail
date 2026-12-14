@@ -36,6 +36,11 @@ describe('SearchCriteria', () => {
 		expect(screen.getByText('budget').dataset.chip).toBe('words');
 	});
 
+	it('shows a repeated word twice rather than failing to draw', () => {
+		open('step by step');
+		expect(screen.getAllByText('step')).toHaveLength(2);
+	});
+
 	it('edits a value with Enter, keeping every other criterion, and keeps the original query', async () => {
 		const onChange = open('from:ortega subject:invoice budget');
 		await fireEvent.keyDown(chip('From: ortega'), { key: 'Enter' });

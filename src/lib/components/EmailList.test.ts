@@ -472,6 +472,51 @@ describe('EmailList Undo after a bulk move', () => {
 	});
 });
 
+describe('EmailList Undo from a conversation row', () => {
+	// A conversation in Projects: Dana's message there, and your reply in Sent.
+	const conversation = {
+		threadId: 't-a1',
+		ids: ['s1', 'a1'],
+		idsHere: ['a1'],
+		unreadIds: [],
+		flaggedIds: [],
+		latestId: 'a1',
+		participants: [],
+		hasAttachment: false,
+		hasDraft: false,
+		mailboxIds: { A: true, SN: true }
+	};
+	const rowOf = (subject: string) => within(screen.getByText(subject).closest('a') as HTMLElement);
+
+	beforeEach(async () => {
+		(await import('$lib/stores/toast')).toasts.set([]);
+		(mocks.page.data as Record<string, unknown>).threads = { 't-a1': conversation };
+	});
+	afterEach(() => {
+		delete (mocks.page.data as Record<string, unknown>).threads;
+	});
+
+	it('offers no Undo for Trash, which also took your reply out of Sent', async () => {
+		const { toasts } = await import('$lib/stores/toast');
+		const { get } = await import('svelte/store');
+		renderList({ emails: [email('a1', 'Dana', 'A')], title: 'Projects', mailboxId: 'A' });
+		await fireEvent.click(rowOf('Hello from Dana').getByTitle('Delete'));
+		await waitFor(() => expect(bulkBodies()).toEqual([{ ids: ['s1', 'a1'], action: 'trash' }]));
+		await new Promise((r) => setTimeout(r, 10));
+		expect(get(toasts).some((t) => t.action?.label === 'Undo')).toBe(false);
+	});
+
+	it('offers Undo for Archive, which moved only the message that was in this folder', async () => {
+		const { toasts } = await import('$lib/stores/toast');
+		const { get } = await import('svelte/store');
+		renderList({ emails: [email('a1', 'Dana', 'A')], title: 'Projects', mailboxId: 'A' });
+		await fireEvent.click(rowOf('Hello from Dana').getByTitle('Archive'));
+		await waitFor(() => expect(get(toasts).map((t) => t.message)).toEqual(['Archived']));
+		get(toasts)[0].action!.onClick();
+		await waitFor(() => expect(bulkBodies()).toEqual([{ ids: ['a1'], action: 'moveTo', targetMailboxId: 'A' }]));
+	});
+});
+
 describe('EmailList empty states', () => {
 	afterEach(() => {
 		mocks.page.url = new URL('http://localhost/folder/A');

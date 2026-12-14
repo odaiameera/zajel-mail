@@ -251,6 +251,18 @@ describe('bulk actions that some messages refuse', () => {
 		expect(state.boxes.m1).toEqual({ TR: true });
 	});
 
+	it('stars and unstars, naming a refused message', async () => {
+		state.refuse.add('m3');
+		const res = await bulkResponse({ ids: ['m1', 'm3'], action: 'flag' });
+		expect(res.status).toBe(200);
+		expect(await res.json()).toMatchObject({ failed: ['m3'] });
+		expect(state.keywords.m1).toEqual({ $flagged: true });
+		await bulk({ ids: ['m1', 'm2'], action: 'unflag' });
+		expect(state.keywords.m1).toEqual({ $flagged: false });
+		expect(state.keywords.m2).toEqual({ $flagged: false });
+		expect(state.boxes.m1).toEqual({ IN: true });
+	});
+
 	it('answers 500 when no message could be changed', async () => {
 		for (const id of five) state.refuse.add(id);
 		const res = await bulkResponse({ ids: five, action: 'spam' });

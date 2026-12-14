@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { parseSearch, type Token } from '$lib/search/parse';
 	import { findLabelsParentId, isLabelMailbox, isLabelsParent } from '$lib/types/labels';
+	import { dayIn, knownZone } from '$lib/search/interpret';
 	import type { Mailbox } from '$lib/jmap/types';
 
 	let { mailboxes }: { mailboxes: Mailbox[] } = $props();
@@ -23,7 +24,13 @@
 	const activeAfterToken = $derived(
 		tokens.find((t) => t.kind === 'field' && t.field === 'after')
 	);
-	const todayIso = $derived(new Date().toISOString().slice(0, 10));
+	// Today where the user is: search reads `after:` as midnight in the zone
+	// the calendar left (calendar_tz), and a UTC date is tomorrow there some
+	// evenings, which found nothing.
+	const zone = knownZone(
+		typeof document === 'undefined' ? null : document.cookie.match(/(?:^|; )calendar_tz=([^;]+)/)?.[1]
+	);
+	const todayIso = $derived(dayIn(new Date(), zone));
 	const todayActive = $derived(
 		activeAfterToken?.kind === 'field' && activeAfterToken.value === todayIso
 	);

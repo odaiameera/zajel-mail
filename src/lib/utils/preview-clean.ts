@@ -39,7 +39,12 @@ const AT_RULE = /@(?:media|supports|font-face|import|page|-?(?:webkit-|moz-)?key
 // space: each part has exactly one way to match, which keeps this linear.
 const COMPOUND = String.raw`(?:[a-zA-Z*][\w-]*|[.#][\w-]+)(?:[.#][\w-]+)*(?:\[[^\]{}]*\])*(?::{1,2}[\w-]+(?:\([^()]*\))?)*`;
 const SELECTOR = String.raw`${COMPOUND}(?:(?:\s*[,>+~]\s*|\s+)${COMPOUND})*`;
-const CSS_RULE = new RegExp(`(^|[\\s}])(${SELECTOR})\\s*\\{([^{}]*)\\}`, 'g');
+// The selector right before a block: from the start of the preview, or
+// after a space or a stray closing brace.
+const SELECTOR_AT_START = new RegExp(`(^|[\\s}])(${SELECTOR})\\s*$`);
+const SELECTOR_AFTER_LEAD = new RegExp(`([\\s}])(${SELECTOR})\\s*$`);
+/** How far before a block its selector is looked for; no stylesheet rule's is longer. */
+const MAX_SELECTOR = 300;
 const CSS_PROPERTY =
 	/(?:^|[;{\s])(?:-(?:webkit|moz|ms|o)-)?(?:mso|margin|padding|font|color|background|width|height|max|min|display|border|line|text|float|position|top|left|right|bottom|outline|vertical|letter|opacity|overflow|box|direction|visibility|z|word|white|align|justify|flex|grid)(?:-[a-z]+)*\s*:/i;
 
@@ -85,6 +90,44 @@ function stripLeadingSubject(text: string, subject: string): string {
 	return rest.replace(AFTER_SUBJECT, '');
 }
 
+/**
+ * Remove each plain CSS rule whose block declares a real CSS property; keep
+ * any other `selector { … }` (prose or code) as it was.
+ *
+ * Blocks are found first, and a selector is looked for only in the text
+ * just before each one. One pattern for the whole rule tried a selector from
+ * every word of the preview towards a brace that never closed, which took
+ * time growing with the square of the preview's length (a third of a second
+ * on ten thousand characters).
+ */
+function stripCssRules(text: string): string {
+	let out = '';
+	/** Text before this is in `out` already, or was removed. */
+	let done = 0;
+	/** Where the next rule may start: after the last one, as a global match resumes. */
+	let from = 0;
+	for (const m of text.matchAll(/\{([^{}]*)\}/g)) {
+		const start = m.index;
+		const end = start + m[0].length;
+		let windowStart = Math.max(from, start - MAX_SELECTOR);
+		if (windowStart > from) {
+			// Cut inside a word: begin at the next space, never mid-selector.
+			const space = text.slice(windowStart, start).search(/\s/);
+			if (space < 0) continue;
+			windowStart += space;
+		}
+		const selector = (windowStart === 0 ? SELECTOR_AT_START : SELECTOR_AFTER_LEAD).exec(text.slice(windowStart, start));
+		if (!selector) continue;
+		if (CSS_PROPERTY.test(m[1])) {
+			// Keep the space or brace before the selector, as the rule's lead.
+			out += text.slice(done, windowStart + selector.index + selector[1].length);
+			done = end;
+		}
+		from = end;
+	}
+	return out + text.slice(done);
+}
+
 function stripBoilerplate(text: string): string {
 	let out = text;
 	for (let i = 0; i < 3; i++) {
@@ -100,13 +143,7 @@ export function cleanPreview(raw: string | null | undefined, subject?: string | 
 	const original = wellFormed(raw);
 	const fallback = collapse(original.replace(PADDING, ' '));
 
-	let text = original
-		.replace(STYLE_ELEMENT, ' ')
-		.replace(AT_RULE, ' ')
-		.replace(CSS_RULE, (whole, lead: string, _selector: string, block: string) =>
-			CSS_PROPERTY.test(block) ? lead : whole
-		)
-		.replace(PADDING, ' ');
+	let text = stripCssRules(original.replace(STYLE_ELEMENT, ' ').replace(AT_RULE, ' ')).replace(PADDING, ' ');
 	text = collapse(text);
 	if (subject) text = stripLeadingSubject(text, subject);
 	text = collapse(text.replace(SEPARATOR_RUN, '$1').replace(DOT_RUN, '$1'));

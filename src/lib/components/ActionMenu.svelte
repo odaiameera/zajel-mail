@@ -155,7 +155,13 @@
 			role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
 			aria-checked={item.checked === undefined ? undefined : item.checked}
 			disabled={item.disabled}
-			onclick={() => choose(item)}
+			onclick={(e) => {
+				// A picker an item opens mounts while this click is still on its
+				// way up; stopped here, it never reaches that picker's window
+				// listener, which would read it as a click outside and close.
+				e.stopPropagation();
+				choose(item);
+			}}
 			class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-[var(--radius-control)] text-left text-sm cursor-pointer
 				hover:bg-surface-hover focus-visible:bg-surface-hover disabled:opacity-50 disabled:cursor-default
 				{item.checked ? 'text-accent-fg' : 'text-text'}"
