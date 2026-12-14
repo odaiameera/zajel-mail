@@ -101,12 +101,12 @@
 	// message being written down to its bar, and bringing the composer up
 	// (or starting a new message) closes the agent.
 	function openAssistant() {
-		if ($composer.mode === 'popup' || $composer.mode === 'fullscreen') setMode('minimized');
+		if ($composer.mode === 'popup' || $composer.mode === 'fullscreen' || $composer.mode === 'integrated') setMode('minimized');
 		assistantOpen = true;
 	}
 	$effect(() => {
 		const mode = $composer.mode;
-		if (mode === 'popup' || mode === 'fullscreen') untrack(() => { assistantOpen = false; });
+		if (mode === 'popup' || mode === 'fullscreen' || mode === 'integrated') untrack(() => { assistantOpen = false; });
 	});
 
 	setContext<AIAssistantContext>(AI_ASSISTANT_CONTEXT, {

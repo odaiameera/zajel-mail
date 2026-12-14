@@ -1,0 +1,509 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T04:19:15.356Z",
+  "engine": "Chrome/159.0.8154.59",
+  "openMode": {
+    "mode": "integrated",
+    "rect": {
+      "x": 645,
+      "y": 56,
+      "w": 743,
+      "h": 836
+    },
+    "html": "<div><br></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "Layla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "",
+    "recipients": [],
+    "attachments": [],
+    "status": {
+      "kind": "idle",
+      "text": ""
+    },
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Pop out",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "filled": {
+    "mode": "integrated",
+    "rect": {
+      "x": 645,
+      "y": 56,
+      "w": 743,
+      "h": 836
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": {
+      "kind": "idle",
+      "text": ""
+    },
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Pop out",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "focusMode": {
+    "mode": "fullscreen",
+    "rect": {
+      "x": 170,
+      "y": 72,
+      "w": 1100,
+      "h": 756
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": {
+      "kind": "idle",
+      "text": ""
+    },
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Leave focus",
+      "Save draft and close"
+    ]
+  },
+  "modeSteps": [
+    {
+      "label": "opened",
+      "mode": "integrated",
+      "signatures": 1,
+      "text": "Layla Haddad\nProduct design, Northwind",
+      "subject": "",
+      "attachments": [],
+      "sameHtml": false
+    },
+    {
+      "label": "filled",
+      "mode": "integrated",
+      "signatures": 1,
+      "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+      "subject": "تأكيد الحجز — Flight 204",
+      "attachments": [
+        "Remove mira@northwind.example",
+        "Remove priya@lumen.example",
+        "Remove synthetic-brief.pdf"
+      ],
+      "sameHtml": true
+    },
+    {
+      "label": "floating",
+      "mode": "popup",
+      "signatures": 1,
+      "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+      "subject": "تأكيد الحجز — Flight 204",
+      "attachments": [
+        "Remove mira@northwind.example",
+        "Remove priya@lumen.example",
+        "Remove synthetic-brief.pdf"
+      ],
+      "sameHtml": true
+    },
+    {
+      "label": "focus",
+      "mode": "fullscreen",
+      "signatures": 1,
+      "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+      "subject": "تأكيد الحجز — Flight 204",
+      "attachments": [
+        "Remove mira@northwind.example",
+        "Remove priya@lumen.example",
+        "Remove synthetic-brief.pdf"
+      ],
+      "sameHtml": true
+    },
+    {
+      "label": "after escape",
+      "mode": "popup",
+      "signatures": 1,
+      "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+      "subject": "تأكيد الحجز — Flight 204",
+      "attachments": [
+        "Remove mira@northwind.example",
+        "Remove priya@lumen.example",
+        "Remove synthetic-brief.pdf"
+      ],
+      "sameHtml": true
+    },
+    {
+      "label": "integrated again",
+      "mode": "integrated",
+      "signatures": 1,
+      "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+      "subject": "تأكيد الحجز — Flight 204",
+      "attachments": [
+        "Remove mira@northwind.example",
+        "Remove priya@lumen.example",
+        "Remove synthetic-brief.pdf"
+      ],
+      "sameHtml": true
+    }
+  ],
+  "afterSave": {
+    "mode": "integrated",
+    "rect": {
+      "x": 645,
+      "y": 56,
+      "w": 743,
+      "h": 836
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example",
+      "Remove synthetic-brief.pdf"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example",
+      "Remove synthetic-brief.pdf"
+    ],
+    "status": {
+      "kind": "saved",
+      "text": "Saved just now"
+    },
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Pop out",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "draftsOnServer": [
+    {
+      "id": "e-new-8",
+      "to": [
+        "mira@northwind.example",
+        "priya@lumen.example"
+      ],
+      "attachments": [
+        "synthetic-brief.pdf"
+      ],
+      "bold": true,
+      "arabic": true,
+      "signatures": 1
+    }
+  ],
+  "reopened": {
+    "mode": "popup",
+    "rect": {
+      "x": 880,
+      "y": 224,
+      "w": 480,
+      "h": 640
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example",
+      "Remove synthetic-brief.pdf"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example",
+      "Remove synthetic-brief.pdf"
+    ],
+    "status": {
+      "kind": "idle",
+      "text": ""
+    },
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "draftsAfterReopen": 1,
+  "failedSave": {
+    "mode": "integrated",
+    "rect": {
+      "x": 645,
+      "y": 56,
+      "w": 743,
+      "h": 836
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": {
+      "kind": "error",
+      "text": "Couldn’t save"
+    },
+    "retry": true,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Pop out",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "draftsWhileFailing": 0,
+  "retryShown": true,
+  "afterRetry": {
+    "mode": "integrated",
+    "rect": {
+      "x": 645,
+      "y": 56,
+      "w": 743,
+      "h": 836
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": {
+      "kind": "saved",
+      "text": "Saved just now"
+    },
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Pop out",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "draftsAfterRetry": 1,
+  "offlineSave": {
+    "mode": "integrated",
+    "rect": {
+      "x": 645,
+      "y": 56,
+      "w": 743,
+      "h": 836
+    },
+    "html": "<div>مرحباً ميرا، <b>the brief for Flight 204 is attached.</b></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "مرحباً ميرا، the brief for Flight 204 is attached.\n\n\nLayla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "تأكيد الحجز — Flight 204",
+    "recipients": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "attachments": [
+      "Remove mira@northwind.example",
+      "Remove priya@lumen.example"
+    ],
+    "status": {
+      "kind": "error",
+      "text": "Couldn’t save"
+    },
+    "retry": true,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Pop out",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "closeDuringSave": {
+    "open": false,
+    "drafts": 1
+  },
+  "toolbarDefault": {
+    "mode": "integrated",
+    "rect": {
+      "x": 645,
+      "y": 56,
+      "w": 743,
+      "h": 836
+    },
+    "html": "<div><br></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "Layla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "",
+    "recipients": [],
+    "attachments": [],
+    "status": {
+      "kind": "idle",
+      "text": ""
+    },
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Pop out",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "toolbarCollapsed": {
+    "mode": "integrated",
+    "rect": {
+      "x": 645,
+      "y": 56,
+      "w": 743,
+      "h": 836
+    },
+    "html": "<div><br></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "Layla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "",
+    "recipients": [],
+    "attachments": [],
+    "status": {
+      "kind": "idle",
+      "text": ""
+    },
+    "retry": false,
+    "formattingShown": false,
+    "headerButtons": [
+      "Minimize",
+      "Pop out",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "toolbarRemembered": false,
+  "fromRevealed": true,
+  "rtl": {
+    "rtlBlocks": 1
+  },
+  "sendStub": {
+    "composerOpen": false,
+    "submissionsAt2s": 0,
+    "submissionsAfterUndoWindow": 1
+  },
+  "settingsRows": [
+    {
+      "label": "Default sort",
+      "value": "date_desc"
+    },
+    {
+      "label": "Group related emails into a single conversation",
+      "value": ""
+    },
+    {
+      "label": "Messages per page",
+      "value": "50"
+    },
+    {
+      "label": "Mark as read",
+      "value": "custom"
+    },
+    {
+      "label": "Auto-load remote images",
+      "value": "contacts_only"
+    },
+    {
+      "label": "Empty Deleted Items automatically",
+      "value": "0"
+    },
+    {
+      "label": "Move sign-in codes to Deleted Items after copying",
+      "value": ""
+    },
+    {
+      "label": "Default font",
+      "value": "Calibri"
+    },
+    {
+      "label": "Default font size",
+      "value": "12"
+    },
+    {
+      "label": "Undo send",
+      "value": "10"
+    },
+    {
+      "label": "Save drafts every",
+      "value": "10"
+    }
+  ],
+  "phone": {
+    "mode": "popup",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844
+    },
+    "html": "<div><br></div><div><br></div><div id=\"zajel-signature\"><div>Layla Haddad<br>Product design, Northwind</div></div>",
+    "text": "Layla Haddad\nProduct design, Northwind",
+    "signatures": 1,
+    "subject": "",
+    "recipients": [],
+    "attachments": [],
+    "status": {
+      "kind": "idle",
+      "text": ""
+    },
+    "retry": false,
+    "formattingShown": true,
+    "headerButtons": [
+      "Minimize",
+      "Focus",
+      "Save draft and close"
+    ]
+  },
+  "scheduled": {
+    "composerOpen": false,
+    "row": {
+      "status": "pending",
+      "inFuture": true
+    }
+  },
+  "scheduleCancel": 200,
+  "scheduleSubmissions": 0
+}

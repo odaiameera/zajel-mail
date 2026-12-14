@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ZajelBird from './ZajelBird.svelte';
+	import { asReaderSlot } from '$lib/stores/reader-slot';
 	import { shortcutLabel } from '$lib/utils/platform';
 	import Icon from '$lib/components/Icon.svelte';
 	import EmailListItem from './EmailListItem.svelte';
@@ -796,7 +797,7 @@
 			{:else if loadingPreview}
 				<div class="flex items-center justify-center h-full text-text-tertiary text-sm">Loading…</div>
 			{:else}
-				<div class="h-full grid place-items-center px-6 text-center">
+				<div use:asReaderSlot class="h-full grid place-items-center px-6 text-center">
 					<!-- Quiet on purpose (review §6): the pigeon, one line, and only
 					     shortcuts that exist. Search (/ or ⌘K) is the one there is;
 					     nothing here asks the assistant anything. -->

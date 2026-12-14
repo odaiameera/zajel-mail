@@ -949,6 +949,8 @@ import { DEFAULT_MARK_READ_DELAY } from '$lib/mail-prefs';
 		if (email.keywords['$seen']) return;
 		if (keptUnread === id) return;
 		const delay = typeof page.data.markReadDelay === 'number' ? page.data.markReadDelay : DEFAULT_MARK_READ_DELAY;
+		// "Never automatically": it stays unread until marked read by hand.
+		if (delay < 0) return;
 		const timer = setTimeout(async () => {
 			await fetch(`/api/email/${id}`, {
 				method: 'PATCH',

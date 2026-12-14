@@ -122,7 +122,7 @@ describe('Settings → Messages & composer', () => {
 		open();
 		await fireEvent.change(select('Default sort'), { target: { value: 'date_asc' } });
 		await fireEvent.input(seconds(), { target: { value: '2.5' } });
-		await fireEvent.click(screen.getByRole('switch', { name: 'Trash sign-in codes after copying' }));
+		await fireEvent.click(screen.getByRole('switch', { name: 'Move sign-in codes to Trash after copying' }));
 
 		expect(fetchMock).not.toHaveBeenCalled();
 		expect(mocks.updateSettings).not.toHaveBeenCalled();
@@ -230,7 +230,7 @@ describe('Settings → Messages & composer', () => {
 		open();
 		await fireEvent.input(seconds(), { target: { value: '11' } });
 
-		expect(barText()).toBe('“Mark as read after” takes 0 to 10 seconds.');
+		expect(barText()).toBe('A custom “Mark as read” time takes 0 to 10 seconds.');
 		expect(saveButton().disabled).toBe(true);
 		await fireEvent.keyDown(window, { key: 's', ctrlKey: true });
 		expect(fetchMock).not.toHaveBeenCalled();
@@ -238,6 +238,42 @@ describe('Settings → Messages & composer', () => {
 		await fireEvent.input(seconds(), { target: { value: '10' } });
 		expect(barText()).toBe('Unsaved changes');
 		expect(saveButton().disabled).toBe(false);
+	});
+
+	it('shows a stored delay that is a preset as that preset, and any other as Custom', () => {
+		open({ markReadDelay: 0 });
+		expect(select('Mark as read').value).toBe('0');
+		expect(screen.queryByLabelText('Mark as read after (seconds)')).toBeNull();
+		cleanup();
+		open({ markReadDelay: 1000 });
+		expect(select('Mark as read').value).toBe('custom');
+		expect(seconds().value).toBe('1');
+	});
+
+	it('saves Never automatically as its own value, and Immediately as zero', async () => {
+		open();
+		await fireEvent.change(select('Mark as read'), { target: { value: 'never' } });
+		await fireEvent.click(saveButton());
+		expect(await screen.findByText('Saved')).toBeTruthy();
+		expect(sent()).toEqual([{ url: '/api/preferences/mail', body: { markReadDelay: -1 } }]);
+		cleanup();
+		fetchMock.mockClear();
+		open();
+		await fireEvent.change(select('Mark as read'), { target: { value: '0' } });
+		await fireEvent.click(saveButton());
+		expect(await screen.findByText('Saved')).toBeTruthy();
+		expect(sent()).toEqual([{ url: '/api/preferences/mail', body: { markReadDelay: 0 } }]);
+	});
+
+	it('names the account’s own deleted-mail folder', () => {
+		open({ mailboxes: [{ id: 't', name: 'Deleted Items', role: 'trash' }] } as never);
+		expect(screen.getByRole('switch', { name: 'Move sign-in codes to Deleted Items after copying' })).toBeTruthy();
+		expect(screen.getByText('Empty Deleted Items')).toBeTruthy();
+	});
+
+	it('calls conversation view by what it does', () => {
+		open();
+		expect(screen.getByRole('switch', { name: 'Group related emails into a single conversation' })).toBeTruthy();
 	});
 
 	it('keeps what is being typed when the page’s data reloads in the background', async () => {

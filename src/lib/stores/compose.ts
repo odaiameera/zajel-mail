@@ -1,8 +1,15 @@
-import { writable } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 import type { ComposeAttachment } from '$lib/jmap/types';
 import type { ImageSources } from '$lib/editor/body-html';
+import { chooseOpenMode, readRememberedMode, type WritingMode } from '$lib/composer/modes';
+import { readerSlot, slotUsable } from '$lib/stores/reader-slot';
 
-export type ComposerMode = 'popup' | 'fullscreen' | 'minimized' | 'closed';
+/**
+ * Integrated (in the empty reading pane), popup (Floating, in the corner),
+ * fullscreen (Focus); minimized is the bar in the corner. See
+ * $lib/composer/modes for which one a new message opens in.
+ */
+export type ComposerMode = 'integrated' | 'popup' | 'fullscreen' | 'minimized' | 'closed';
 
 export interface ComposeData {
 	to: string;
@@ -55,12 +62,19 @@ export const composer = writable<ComposerState>(defaultState);
 
 let sessionCounter = 0;
 
-export function openCompose(init: Partial<ComposeData> = {}) {
+export function openCompose(init: Partial<ComposeData> = {}, opts: { mode?: WritingMode } = {}) {
+	const mode =
+		opts.mode ??
+		chooseOpenMode({
+			remembered: readRememberedMode(),
+			readerAvailable: slotUsable(get(readerSlot)),
+			referencesMail: !!(init.inReplyTo || init.isForward)
+		});
 	composer.set({
 		...defaultState,
 		...init,
 		session: ++sessionCounter,
-		mode: 'popup',
+		mode,
 		signatureId: null,
 		signatureManuallyChosen: false,
 		fromIdentityId: init.fromIdentityId ?? null

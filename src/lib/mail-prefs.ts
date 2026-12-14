@@ -25,10 +25,21 @@ export function parseDensity(raw: string | undefined | null): Density {
 
 export const DEFAULT_MARK_READ_DELAY = 1000;
 export const MAX_MARK_READ_DELAY = 10_000;
+/**
+ * "Never automatically": an open message stays unread until it is marked
+ * read by hand. Stored as the word `never`, its own value, and handed to the
+ * views as -1, which no real delay can be.
+ */
+export const MARK_READ_NEVER = -1;
+export const MARK_READ_NEVER_STORED = 'never';
 
-/** Milliseconds, clamped to 0..10 s; anything unreadable is the default. */
+/**
+ * Milliseconds, clamped to 0..10 s; `never` is MARK_READ_NEVER; anything
+ * unreadable is the default.
+ */
 export function parseMarkReadDelay(raw: string | undefined | null): number {
 	if (raw === undefined || raw === null || raw === '') return DEFAULT_MARK_READ_DELAY;
+	if (raw === MARK_READ_NEVER_STORED) return MARK_READ_NEVER;
 	const n = parseInt(raw, 10);
 	if (!Number.isFinite(n)) return DEFAULT_MARK_READ_DELAY;
 	return Math.max(0, Math.min(MAX_MARK_READ_DELAY, n));
