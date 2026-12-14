@@ -1,0 +1,157 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-14T05:36:51.678Z",
+  "engine": "Chrome/159.0.8154.59",
+  "lastMonth": {
+    "url": "?q=contract renewal last month",
+    "chips": [
+      "Received on or after: 2026-11-01",
+      "Received on or before: 2026-11-30",
+      "contract",
+      "renewal"
+    ],
+    "inferred": [
+      "Inferred “last month” → Received 1–30 November 2026 (Europe/Dublin) Make it an exact filter"
+    ],
+    "unsupported": [],
+    "status": "3 messages for Received on or after: 2026-11-01; Received on or before: 2026-11-30; words: contract renewal. “last month” was read as: Received 1–30 November 2026 (Europe/Dublin).",
+    "rows": [
+      "?",
+      "F",
+      "M"
+    ],
+    "empty": null
+  },
+  "attachmentsThisYear": {
+    "url": "?q=attachments this year",
+    "chips": [
+      "Has attachment",
+      "Received on or after: 2026-01-01",
+      "Received on or before: 2026-12-14"
+    ],
+    "inferred": [
+      "Inferred “this year” → Received 1 January – 14 December 2026 (Europe/Dublin) Make it an exact filter",
+      "Inferred “attachments” → Has an attachment Make it an exact filter"
+    ],
+    "unsupported": [],
+    "status": "8 messages for Has attachment; Received on or after: 2026-01-01; Received on or before: 2026-12-14. “this year” was read as: Received 1 January – 14 December 2026 (Europe/Dublin). “attachments” was read as: Has an attachment.",
+    "rows": [
+      "O",
+      "H",
+      "A",
+      "P",
+      "K",
+      "L",
+      "N",
+      "P"
+    ],
+    "empty": null
+  },
+  "mixedLanguage": {
+    "url": "?q=العقد Contract",
+    "chips": [
+      "العقد",
+      "Contract"
+    ],
+    "inferred": [],
+    "unsupported": [],
+    "status": "1 message for words: العقد Contract.",
+    "rows": [
+      "?"
+    ],
+    "empty": null
+  },
+  "beforeEdit": {
+    "url": "?q=from:ortega invoice",
+    "chips": [
+      "From: ortega",
+      "invoice"
+    ],
+    "inferred": [],
+    "unsupported": [],
+    "status": "1 message for From: ortega; words: invoice.",
+    "rows": [
+      "O"
+    ],
+    "empty": null
+  },
+  "reachedChipByTab": true,
+  "editing": "Edit From: ortega",
+  "afterEdit": {
+    "url": "?q=from:harbour+invoice&orig=from:ortega+invoice",
+    "chips": [
+      "From: harbour",
+      "invoice"
+    ],
+    "inferred": [],
+    "unsupported": [],
+    "status": "0 messages for From: harbour; words: invoice.",
+    "rows": [],
+    "empty": "No messages match your search"
+  },
+  "afterEscape": {
+    "url": "?q=from:harbour+invoice&orig=from:ortega+invoice",
+    "focus": "From: harbour"
+  },
+  "afterBack": {
+    "url": "?q=from:ortega+invoice",
+    "chips": [
+      "From: ortega",
+      "invoice"
+    ],
+    "inferred": [],
+    "unsupported": [],
+    "status": "1 message for From: ortega; words: invoice.",
+    "rows": [
+      "O"
+    ],
+    "empty": null
+  },
+  "nextWeek": {
+    "url": "?q=flight confirmations next week",
+    "chips": [
+      "flight",
+      "confirmations"
+    ],
+    "inferred": [],
+    "unsupported": [
+      "“next week”: That’s about what a message says (a trip, a meeting), not when it arrived, and search can’t read dates inside messages. Showing matches from any date."
+    ],
+    "status": "0 messages for words: flight confirmations. “next week”: That’s about what a message says (a trip, a meeting), not when it arrived, and search can’t read dates inside messages. Showing matches from any date.",
+    "rows": [],
+    "empty": "No messages match your search"
+  },
+  "notReplied": {
+    "url": "?q=emails I haven’t replied to",
+    "chips": [],
+    "inferred": [],
+    "unsupported": [
+      "“emails I haven’t replied to”: Search can’t tell yet which messages are waiting for your reply. The rest of your search still runs."
+    ],
+    "status": "Nothing left to search for. “emails I haven’t replied to”: Search can’t tell yet which messages are waiting for your reply. The rest of your search still runs.",
+    "rows": [],
+    "empty": "No messages match your search"
+  },
+  "exactPhrase": {
+    "url": "?q=Flight 204",
+    "chips": [
+      "Flight",
+      "204"
+    ],
+    "inferred": [],
+    "unsupported": [],
+    "status": "1 message for words: Flight 204.",
+    "rows": [
+      "S"
+    ],
+    "empty": null
+  },
+  "panelEmpty": "Unread Starred Has attachment Today Folder Search by from: to: subject: has:attachment is:unread is:starred in: label: before: after: Or plain words: “invoice last month”, “PDF attachments this year”.",
+  "panelFolders": [
+    "Search in Clients"
+  ],
+  "recentKeys": [
+    "recent-searches:4ee48744-0a99-4022-bae5-5c4733d8e506"
+  ],
+  "zoomOverflow": false
+}

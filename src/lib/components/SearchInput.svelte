@@ -4,6 +4,7 @@
 	import SearchQuickFilters from './SearchQuickFilters.svelte';
 	import { getRecentSearches, rememberSearch, clearRecentSearches } from '$lib/utils/recent-searches';
 	import type { Mailbox } from '$lib/jmap/types';
+	import { page } from '$app/state';
 
 	let {
 		value = $bindable(''),
@@ -77,6 +78,23 @@
 
 	const tokens = $derived(parseSearch(value));
 
+	// Folders named like the last plain word being typed (two letters or more).
+	const lastWord = $derived(tokens.at(-1)?.kind === 'text' ? (tokens.at(-1)?.raw ?? '').toLowerCase() : '');
+	const folderMatches = $derived(
+		lastWord.length >= 2
+			? mailboxes.filter((m) => !m.role && m.name.toLowerCase().includes(lastWord)).slice(0, 4)
+			: []
+	);
+	function useFolder(name: string) {
+		const last = tokens.at(-1);
+		const before = last && last.kind === 'text' ? value.slice(0, last.start) : value;
+		const quoted = /\s/.test(name) ? `"${name}"` : name;
+		value = `${before}in:${quoted}`.trim();
+		const finalized = value;
+		rememberSearch(finalized, page.data.activeAccountId);
+		onSubmit(finalized);
+	}
+
 	/**
 	 * When the autoquote path runs we remember the index of the opening
 	 * quote so Tab/Enter can close the matching pair even if the user has
@@ -89,7 +107,7 @@
 		const trimmed = value.trim();
 		if (!trimmed) return;
 		const finalized = closePendingQuote(trimmed);
-		rememberSearch(finalized);
+		rememberSearch(finalized, page.data.activeAccountId);
 		onSubmit(finalized);
 	}
 
@@ -207,7 +225,7 @@
 
 	function handleFocus() {
 		focused = true;
-		recents = getRecentSearches();
+		recents = getRecentSearches(page.data.activeAccountId);
 	}
 
 	function handleFocusOut(e: FocusEvent) {
@@ -290,7 +308,7 @@
 					<span class="text-2xs uppercase tracking-wider text-text-tertiary">Recent searches</span>
 					<button
 						type="button"
-						onmousedown={(e) => { e.preventDefault(); clearRecentSearches(); recents = []; }}
+						onmousedown={(e) => { e.preventDefault(); clearRecentSearches(page.data.activeAccountId); recents = []; }}
 						class="text-2xs text-text-tertiary hover:text-text cursor-pointer"
 					>
 						Clear
@@ -308,6 +326,34 @@
 				{/each}
 			{:else}
 				<SearchQuickFilters {mailboxes} />
+				{#if folderMatches.length > 0}
+					<!-- Folders whose name matches the last word typed: one press narrows to it. -->
+					<div class="mt-2 pt-2 border-t border-border">
+						<p class="px-1 pb-1 text-2xs text-text-tertiary">Folders</p>
+						{#each folderMatches as f (f.id)}
+							<button
+								type="button"
+								onmousedown={(e) => { e.preventDefault(); useFolder(f.name); }}
+								class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left text-sm text-text-secondary hover:bg-surface-hover hover:text-text cursor-pointer"
+							>
+								<Icon name="folder" size={14} class="text-text-tertiary" />
+								<span class="truncate" dir="auto">Search in {f.name}</span>
+							</button>
+						{/each}
+					</div>
+				{/if}
+			{/if}
+			{#if value.trim().length === 0}
+				<!-- What can be typed: the operators search already understands. -->
+				<div class="mt-2 pt-2 border-t border-border">
+					<p class="px-1 pb-1 text-2xs text-text-tertiary">Search by</p>
+					<p class="px-1 text-xs text-text-tertiary leading-relaxed">
+						<code class="text-text-secondary">from:</code> <code class="text-text-secondary">to:</code> <code class="text-text-secondary">subject:</code>
+						<code class="text-text-secondary">has:attachment</code> <code class="text-text-secondary">is:unread</code> <code class="text-text-secondary">is:starred</code>
+						<code class="text-text-secondary">in:</code> <code class="text-text-secondary">label:</code> <code class="text-text-secondary">before:</code> <code class="text-text-secondary">after:</code>
+						<span class="block mt-1">Or plain words: “invoice last month”, “PDF attachments this year”.</span>
+					</p>
+				</div>
 			{/if}
 		</div>
 	{/if}

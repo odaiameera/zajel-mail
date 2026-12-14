@@ -1,0 +1,81 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-14T05:35:20.724Z",
+  "engine": "Chrome/159.0.8154.59",
+  "lastMonth": {
+    "url": "?q=contract renewal last month",
+    "chips": [],
+    "inferred": [],
+    "unsupported": [],
+    "status": null,
+    "rows": [],
+    "empty": "No results"
+  },
+  "attachmentsThisYear": {
+    "url": "?q=attachments this year",
+    "chips": [],
+    "inferred": [],
+    "unsupported": [],
+    "status": null,
+    "rows": [],
+    "empty": "No results"
+  },
+  "mixedLanguage": {
+    "url": "?q=العقد Contract",
+    "chips": [],
+    "inferred": [],
+    "unsupported": [],
+    "status": null,
+    "rows": [
+      "?"
+    ],
+    "empty": null
+  },
+  "beforeEdit": {
+    "url": "?q=from:ortega invoice",
+    "chips": [],
+    "inferred": [],
+    "unsupported": [],
+    "status": null,
+    "rows": [
+      "O"
+    ],
+    "empty": null
+  },
+  "reachedChipByTab": false,
+  "nextWeek": {
+    "url": "?q=flight confirmations next week",
+    "chips": [],
+    "inferred": [],
+    "unsupported": [],
+    "status": null,
+    "rows": [],
+    "empty": "No results"
+  },
+  "notReplied": {
+    "url": "?q=emails I haven’t replied to",
+    "chips": [],
+    "inferred": [],
+    "unsupported": [],
+    "status": null,
+    "rows": [],
+    "empty": "No results"
+  },
+  "exactPhrase": {
+    "url": "?q=Flight 204",
+    "chips": [],
+    "inferred": [],
+    "unsupported": [],
+    "status": null,
+    "rows": [
+      "S"
+    ],
+    "empty": null
+  },
+  "panelEmpty": "Unread Starred Has attachment Today Folder",
+  "panelFolders": [],
+  "recentKeys": [
+    "recent-searches"
+  ],
+  "zoomOverflow": false
+}
