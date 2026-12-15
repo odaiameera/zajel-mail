@@ -569,7 +569,7 @@
 	 * away anything unsaved. Now it saves first and only closes once the
 	 * draft is safe; if saving fails the composer stays open.
 	 */
-	// The corner's Compose button closes an open composer the same way.
+	// + in the rail or tab bar (NewButton) closes an open composer the same way.
 	let seenCloseRequest = 0;
 	$effect(() => {
 		const n = $closeRequests;
@@ -1411,7 +1411,7 @@
 	.composer-shell :global(.composer-editor #zajel-signature) {
 		opacity: 0.7;
 	}
-	/* Above the corner buttons, the same size as Zajel's card. */
+	/* In the corner, the same size as Zajel's card. */
 	.composer--popup {
 		bottom: var(--corner-window-bottom);
 		right: var(--corner-window-right);
@@ -1428,12 +1428,10 @@
 		height: 84vh;
 		max-width: 1100px;
 	}
-	/* Beside the corner buttons, on their row: past however many circles
-	   the corner holds (each 48px with 10px between) and 12px more, centred
-	   on their 48px height; in the corner itself when there are none. */
+	/* In the corner itself, where the popup's foot was. */
 	.composer--minimized {
-		bottom: calc(var(--corner-buttons-bottom) + 4px);
-		right: calc(var(--corner-buttons-right) + var(--corner-buttons-count) * (var(--corner-button) + 10px) + 2px);
+		bottom: calc(var(--corner-window-bottom) + 4px);
+		right: calc(var(--corner-window-right) + 2px);
 		width: 280px;
 		height: 40px;
 		border-radius: 10px;
@@ -1457,7 +1455,7 @@
 			padding-top: env(safe-area-inset-top);
 			padding-bottom: env(safe-area-inset-bottom);
 		}
-		/* Just above the tab bar, clear of the corner buttons above it. */
+		/* Just above the tab bar. */
 		.composer--minimized {
 			right: 8px;
 			bottom: calc(3.5rem + env(safe-area-inset-bottom) + 8px - var(--app-under));

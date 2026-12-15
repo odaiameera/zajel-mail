@@ -88,7 +88,7 @@ describe('ContactsApp', () => {
 		await waitFor(() => expect(screen.getByText('Contacts are not available')).toBeTruthy());
 		expect(screen.getByText(/does not advertise JMAP Contacts/i)).toBeTruthy();
 		expect((screen.getByRole('button', { name: 'Import contacts' }) as HTMLButtonElement).disabled).toBe(true);
-		// New contact (from the corner's + menu) can't open a form either.
+		// New contact (from the New menu) can't open a form either.
 		newRequest.set('contact');
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New contact' })).toBeNull());
 	});
@@ -112,7 +112,7 @@ describe('ContactsApp', () => {
 		await waitFor(() => expect(screen.getByText('No contacts yet')).toBeTruthy());
 
 		expect((screen.getByRole('button', { name: 'Import contacts' }) as HTMLButtonElement).disabled).toBe(true);
-		// New contact (from the corner's + menu) can't open a form either.
+		// New contact (from the New menu) can't open a form either.
 		newRequest.set('contact');
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New contact' })).toBeNull());
 	});

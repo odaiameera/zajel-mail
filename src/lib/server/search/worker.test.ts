@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 process.env.DATABASE_PATH = join(mkdtempSync(join(tmpdir(), 'ameera-searchworker-')), 'test.db');
 
@@ -36,7 +36,7 @@ import type { AuthState } from '$lib/jmap/types';
 import { FakeMailbox, fakeOllama, FAKE_DIMS, type FakeOllama } from './__fixtures__/fakes';
 import { getIndexState, indexProgress, pendingEmailIds, setIndexEnabled, updateIndexState } from './store';
 import { accountVectors, forgetVectors, loadedVectors } from './vectors';
-import { embedBatch, runIndexer, syncAccount } from './worker';
+import { embedBatch, embeddingActive, runIndexer, syncAccount } from './worker';
 
 const ACCT = 'acct-1';
 const auth = { authHeader: 'Basic x', accountId: 'jmap-acc', apiUrl: 'https://mail.example/jmap/', sessionState: '' } as AuthState;
@@ -96,6 +96,17 @@ async function scheduleBoth(first = ACCT) {
 	const two = { account: { id: ACCT2 } as never, auth: auth2, email: 'two@example.test' };
 	vi.spyOn(accounts, 'listSchedulableAuths').mockReturnValue(first === ACCT ? [one, two] : [two, one]);
 }
+
+// A pass leaves embedding running in the background, and it rests after
+// each batch for as long as the batch took. Left to itself it could outlive
+// its test: still resting when the next test queued mail, it woke up, found
+// work and carried on with what it remembered, including which account had
+// just failed and was to sit out a minute. On a slow run that left the next
+// test's second account unembedded ("takes in an account switched on…",
+// seen on Node 22 in CI). Every test now ends with the loop ended.
+afterEach(async () => {
+	await vi.waitFor(() => expect(embeddingActive()).toBe(false), { timeout: 10_000, interval: 10 });
+});
 
 afterAll(() => vi.unstubAllGlobals());
 

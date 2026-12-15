@@ -1,0 +1,181 @@
+{
+  "axTrusted": false,
+  "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+  "qa01.phone-320x568.end": {
+    "controls": [
+      "Ask Zajel @165,519 44px",
+      "New @273,519 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      320,
+      568
+    ]
+  },
+  "qa01.phone-320x568.middle": {
+    "controls": [
+      "Ask Zajel @165,519 44px",
+      "New @273,519 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      320,
+      568
+    ]
+  },
+  "qa01.phone-320x568.top": {
+    "controls": [
+      "Ask Zajel @165,519 44px",
+      "New @273,519 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      320,
+      568
+    ]
+  },
+  "qa01.phone-390x844.end": {
+    "controls": [
+      "Ask Zajel @206,794 44px",
+      "New @337,794 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "qa01.phone-390x844.middle": {
+    "controls": [
+      "Ask Zajel @206,794 44px",
+      "New @337,794 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "qa01.phone-390x844.top": {
+    "controls": [
+      "Ask Zajel @206,794 44px",
+      "New @337,794 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "qa01.zoom200-720x450.end": {
+    "controls": [
+      "Ask Zajel @398,401 44px",
+      "New @640,401 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      720,
+      450
+    ]
+  },
+  "qa01.zoom200-720x450.middle": {
+    "controls": [
+      "Ask Zajel @398,401 44px",
+      "New @640,401 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      720,
+      450
+    ]
+  },
+  "qa01.zoom200-720x450.top": {
+    "controls": [
+      "Ask Zajel @398,401 44px",
+      "New @640,401 44px"
+    ],
+    "controlsOverList": [],
+    "rows": 41,
+    "textPiecesCovered": 0,
+    "viewport": [
+      720,
+      450
+    ]
+  },
+  "qa02": {
+    "dotHidden": true,
+    "labelled": 50,
+    "readRowsLabelledUnread": 0,
+    "rows": 50,
+    "tab": "4 unread",
+    "unreadDots": 4,
+    "unreadLabels": [
+      "Unread, Ortega Studio, Invoice INV-2048 for December, Yesterday, has attachment",
+      "Unread, Fieldnote Digest, Monthly digest, Sun",
+      "Unread, Brightline Store, Your receipt for order 8841, Sun",
+      "Unread, Riverside Dental, Reminder: appointment tomorrow at 10:00, Wed, starred"
+    ]
+  },
+  "qa03": {
+    "q01": "Read the May issue",
+    "q02": "Your receipt for order 8841 is ready. Thank you for shopping with us.",
+    "q03": "Your December statement is ready. View statement Manage alerts",
+    "q04": "trk.parcelpost.example",
+    "q05": "Your export is ready to download: files.northwind.example The link works for 24 hours.",
+    "q06": "خصم ٢٠٪ على كتب التصميم حتى يوم الأحد. Free delivery over 50 د.إ",
+    "q07": "The fix is a[i] = b[i] + 1, so total = [x] + 2 when x > 0. See https://aziz.example/notes for the working.",
+    "q08": "Thanks for visiting. Your next check-up is due in June."
+  },
+  "qa04.closed": {
+    "mode": "integrated",
+    "promptInPage": true
+  },
+  "qa04.composing": {
+    "focus": "To",
+    "mode": "integrated",
+    "promptInDom": false,
+    "promptInPage": false
+  },
+  "qa04.idle": {
+    "promptInPage": true
+  },
+  "qa04.minimized": {
+    "mode": "minimized",
+    "promptInPage": true
+  },
+  "qa05.appearance": {
+    "buttons": [
+      "Reset folder width",
+      "Reset list width",
+      "Reset list height"
+    ],
+    "caption": "Sample messages. Your inbox stays unchanged.",
+    "columnWidths": false,
+    "panelSizes": true
+  },
+  "qa05.cost": [
+    "under $0.01"
+  ],
+  "window": {
+    "active": false,
+    "isVisible": true,
+    "onScreen": false,
+    "screens": 2
+  }
+}

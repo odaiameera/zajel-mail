@@ -1,4 +1,5 @@
 import { browser } from '$app/environment';
+import type { PushFailure } from '$lib/notify/push-problem';
 
 /**
  * System notifications from the browser side.
@@ -105,20 +106,39 @@ export function setPushWantedHere(wanted: boolean): void {
 	}
 }
 
+/** Brave says so itself; nothing else has `navigator.brave`. */
+async function isBrave(): Promise<boolean> {
+	const brave = (navigator as Navigator & { brave?: { isBrave?: () => Promise<boolean> } }).brave;
+	try {
+		return (await brave?.isBrave?.()) === true;
+	} catch {
+		return false;
+	}
+}
+
 /**
  * Subscribe this device (or refresh its subscription with the server).
  * Needs notification permission already granted. Returns false when push
  * isn't available here; notifications then only show while the app is open.
  * `auto` is the layout renewing on load: it respects the device's own
  * switch, so a device turned off here is never subscribed again by a visit.
+ *
+ * `onProblem` hears why it failed, for the page that has to say so (see
+ * pushProblemText). The commonest surprise is Brave, whose push service is
+ * off until the person turns it on, whatever the site is allowed.
  */
-export async function subscribePush(opts: { auto?: boolean } = {}): Promise<boolean> {
-	if (!pushAvailable() || !canNotify()) return false;
+export async function subscribePush(opts: { auto?: boolean; onProblem?: (failure: PushFailure) => void } = {}): Promise<boolean> {
+	const fail = (failure: PushFailure) => {
+		opts.onProblem?.(failure);
+		return false;
+	};
+	if (!pushAvailable()) return fail({ problem: 'unavailable' });
+	if (!canNotify()) return fail({ problem: 'permission' });
 	if (opts.auto && !pushWantedHere()) return false;
 	const reg = await registration();
-	if (!reg) return false;
-	const keyRes = await fetch('/api/push');
-	if (!keyRes.ok) return false;
+	if (!reg) return fail({ problem: 'no-worker' });
+	const keyRes = await fetch('/api/push').catch(() => null);
+	if (!keyRes?.ok) return fail({ problem: 'server' });
 	const { publicKey } = (await keyRes.json()) as { publicKey: string };
 
 	let sub = await reg.pushManager.getSubscription();
@@ -131,17 +151,25 @@ export async function subscribePush(opts: { auto?: boolean } = {}): Promise<bool
 			sub = null;
 		}
 	}
-	sub ??= await reg.pushManager.subscribe({
-		userVisibleOnly: true,
-		applicationServerKey: fromBase64Url(publicKey)
-	});
+	try {
+		sub ??= await reg.pushManager.subscribe({
+			userVisibleOnly: true,
+			applicationServerKey: fromBase64Url(publicKey)
+		});
+	} catch (err) {
+		// The browser's own refusal. "NotAllowedError" is permission taken
+		// away meanwhile; anything else is its push service (in Chromium,
+		// "AbortError: Registration failed - push service error").
+		if ((err as { name?: string } | null)?.name === 'NotAllowedError') return fail({ problem: 'permission' });
+		return fail({ problem: 'push-service', brave: await isBrave() });
+	}
 
 	const res = await fetch('/api/push', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify(sub.toJSON())
-	});
-	return res.ok;
+	}).catch(() => null);
+	return res?.ok ? true : fail({ problem: 'server' });
 }
 
 export async function unsubscribePush(): Promise<void> {

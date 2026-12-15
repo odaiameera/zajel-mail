@@ -176,7 +176,7 @@
 	);
 	const sampleOpen = $derived(SAMPLE_EMAILS.find((e) => e.id === SAMPLE_OPEN_ID)!);
 
-	// --- Column widths: cookies of this browser, reset one at a time ---
+	// --- Panel sizes: cookies of this browser, reset one at a time ---
 	function resetWidth(which: 'sidebar' | 'list' | 'height') {
 		if (which === 'sidebar') sidebarWidth.reset();
 		else if (which === 'list') listWidth.reset();
@@ -188,7 +188,7 @@
 	let resetNote = $state('');
 	async function resetAppearance() {
 		const ok = confirm(
-			'Reset appearance?\n\nTheme, accent, density, preview lines, the reading pane, sender display, text size, motion and the column widths in this browser go back to their defaults.\n\nSignatures, rules, accounts and every other setting stay as they are.'
+			'Reset appearance?\n\nTheme, accent, density, preview lines, the reading pane, sender display, text size, motion and the panel sizes in this browser go back to their defaults.\n\nSignatures, rules, accounts and every other setting stay as they are.'
 		);
 		if (!ok) return;
 		resetting = true;
@@ -339,11 +339,11 @@
 				{/snippet}
 			</SettingRow>
 
-			<SettingRow title="Column widths" description="Widths you dragged, in this browser. Each resets on its own, straight away.">
+			<SettingRow title="Panel sizes" description="Sizes you dragged, in this browser. Each resets on its own, straight away.">
 				{#snippet control()}
-					<button type="button" class="btn btn-secondary btn-sm" onclick={() => resetWidth('sidebar')} title="Back to {SIDEBAR_WIDTH.fallback}px">Folders</button>
-					<button type="button" class="btn btn-secondary btn-sm" onclick={() => resetWidth('list')} title="Back to {LIST_WIDTH.fallback}px">Message list</button>
-					<button type="button" class="btn btn-secondary btn-sm" onclick={() => resetWidth('height')} title="Back to {LIST_HEIGHT.fallback}px">List height</button>
+					<button type="button" class="btn btn-secondary btn-sm" onclick={() => resetWidth('sidebar')} title="Back to {SIDEBAR_WIDTH.fallback}px">Reset folder width</button>
+					<button type="button" class="btn btn-secondary btn-sm" onclick={() => resetWidth('list')} title="Back to {LIST_WIDTH.fallback}px">Reset list width</button>
+					<button type="button" class="btn btn-secondary btn-sm" onclick={() => resetWidth('height')} title="Back to {LIST_HEIGHT.fallback}px">Reset list height</button>
 				{/snippet}
 			</SettingRow>
 		</Section>
@@ -396,7 +396,7 @@
 		<Section title="Reset" id="reset">
 			<SettingRow
 				title="Reset appearance"
-				description="Every choice on this page and the column widths go back to their defaults. Signatures, rules, accounts and every other setting stay as they are."
+				description="Every choice on this page and the panel sizes go back to their defaults. Signatures, rules, accounts and every other setting stay as they are."
 			>
 				{#snippet control()}
 					{#if resetNote}<span class="text-[0.8125rem] text-text-tertiary" role="status">{resetNote}</span>{/if}
@@ -435,6 +435,6 @@
 				{/if}
 			</div>
 		</div>
-		<p class="mt-2 text-2xs text-text-tertiary">Made-up mail. Nothing here is opened or marked read.</p>
+		<p class="mt-2 text-2xs text-text-tertiary">Sample messages. Your inbox stays unchanged.</p>
 	{/snippet}
 </WithPreview>

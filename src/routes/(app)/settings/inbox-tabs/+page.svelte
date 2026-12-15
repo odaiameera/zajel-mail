@@ -14,7 +14,7 @@
 	import JevBackfill from '$lib/components/JevBackfill.svelte';
 	import JevSpamReport from '$lib/components/JevSpamReport.svelte';
 	import Select from '$lib/components/settings/Select.svelte';
-	import { formatCost, formatTokens, outcomeText, previewLabel, statusText } from '$lib/sorting/summary';
+	import { approxCost, formatTokens, outcomeText, previewLabel, statusText } from '$lib/sorting/summary';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -295,7 +295,7 @@
 			<dt class="truncate">{account.email}</dt>
 			<dd>
 				{account.month.inputTokens > 0
-					? `${formatTokens(account.month.inputTokens)} input tokens this month, about ${formatCost(account.month.costUsd)}`
+					? `${formatTokens(account.month.inputTokens)} input tokens this month, ${approxCost(account.month.costUsd)}`
 					: 'No usage this month'}
 			</dd>
 		{/each}
@@ -428,7 +428,7 @@
 					{#if preview.mock}
 						Mock answers: nothing was sent.
 					{:else}
-						Used {formatTokens(preview.inputTokens)} input tokens (about {formatCost(preview.costUsd)}).
+						Used {formatTokens(preview.inputTokens)} input tokens ({approxCost(preview.costUsd)}).
 					{/if}
 					Low-confidence picks count as Important.
 				</p>

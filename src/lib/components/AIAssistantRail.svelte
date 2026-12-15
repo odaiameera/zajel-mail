@@ -549,9 +549,8 @@
 </script>
 
 <!--
-	A card that opens above the bottom-right corner buttons (CornerActions),
-	in the composer popup's style; on phones it fills the space between the
-	header and the tab bar.
+	A card that opens in the bottom-right corner, in the composer popup's
+	style; on phones it fills the space between the header and the tab bar.
 
 	z-[35] clears in-pane dropdowns (z-30) while staying under the composer
 	backdrop (z-40). While closed, `pointer-events-none` and `inert` let clicks

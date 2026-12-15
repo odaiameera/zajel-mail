@@ -180,7 +180,8 @@
 		     foot on a short page and sticks there on a long one. -->
 		<div class="min-h-full flex flex-col">
 			<!-- The bottom padding plus the bar's strip keep the last row clear
-			     of the round corner buttons on a phone, as pb-28 did alone. -->
+			     of a minimised message, which waits just above the tab bar on a
+			     phone. -->
 			<!-- Pages with a preview column (data-settings-preview) get room for it. -->
 			<div class="flex-1 w-full max-w-3xl has-[[data-settings-preview]]:max-w-5xl px-8 pt-10 pb-6 max-md:px-4 max-md:pt-4 max-md:pb-16">
 				{#if !onIndex}

@@ -288,7 +288,7 @@
 	// drawer on phones), where Mail keeps its folders.
 	hostAppPanel(calendarPanel);
 
-	// New event from the corner's + menu, here already or arriving now.
+	// New event from the New (+) or Create menu, here already or arriving now.
 	$effect(() => {
 		if ($newRequest !== 'event') return;
 		newRequest.set(null);

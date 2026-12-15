@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { outcomeText, previewLabel, statusText } from './summary';
+import { approxCost, outcomeText, previewLabel, statusText } from './summary';
 
 const now = Date.parse('2026-12-14T10:00:00Z');
 const base = {
@@ -25,6 +25,17 @@ describe('sorting summary', () => {
 	it('says when there is no usage or no classification yet', () => {
 		const none = { ...base, lastSortedAt: null, month: { sorted: 0, corrected: 0, inputTokens: 0, costUsd: 0 } };
 		expect(outcomeText(none, now)).toBe('Nothing sorted this month · not sorted yet');
+	});
+
+	it('never says "about under": a cost below a cent is a bound already', () => {
+		expect(approxCost(0)).toBe('$0');
+		expect(approxCost(0.0002)).toBe('under $0.01');
+		expect(approxCost(0.0099999)).toBe('under $0.01');
+		expect(approxCost(0.01)).toBe('about $0.01'); // the boundary itself is a cent
+		expect(approxCost(0.052)).toBe('about $0.05');
+		const cheap = { ...base, month: { ...base.month, inputTokens: 5_200, costUsd: 0.0002 } };
+		expect(outcomeText(cheap, now)).toBe('This month: 41 sorted, 3 moved by you · under $0.01 · last sorted 2h ago');
+		expect(outcomeText(cheap, now)).not.toMatch(/about under/);
 	});
 
 	it('names the exact batch size, smaller when the Inbox is', () => {

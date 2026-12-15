@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
-	import CornerActions from '$lib/components/CornerActions.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import AppRail from '$lib/components/AppRail.svelte';
 	import AIAssistantRail from '$lib/components/AIAssistantRail.svelte';
@@ -332,11 +331,6 @@
 			transition.finished.finally(() => root.classList.remove('app-switching')).catch(() => {});
 		});
 	});
-	// Mail lists, where the phone layout floats a Compose button. Not an open
-	// message: there the button would sit on top of the text being read.
-	const onMailRoute = $derived(
-		/^\/(inbox|folder|search|flagged)(\/|$)/.test(page.url.pathname)
-	);
 
 	onMount(() => {
 		// Phase 13: avatar / labels / signatures live server-side now.
@@ -739,22 +733,17 @@
 		</div>
 	{/if}
 
-	<!-- Row 2, Col 4: App rail (row 3 — the bottom tab bar — on phones) -->
+	<!-- Row 2, Col 4: App rail (row 3 — the bottom tab bar — on phones). New
+	     (+) and Ask Zajel are in it wherever the left column's Create button
+	     isn't on screen; nothing floats over the content. -->
 	<AppRail
 		{assistantOpen}
 		onToggleAssistant={() => { if (assistantOpen) assistantOpen = false; else openAssistant(); }}
 	/>
 </div>
 
-<!-- + (new message, event or contact) and Zajel, the AI mail agent: bottom-right,
-     above the tab bar on phones; tablets keep only +, and desktops neither
-     (the left column has Create, the rail has Ask Zajel). The agent opens as
-     a card in that corner. -->
-<CornerActions
-	{assistantOpen}
-	onToggleAssistant={() => { if (assistantOpen) assistantOpen = false; else openAssistant(); }}
-	readingOnPhone={inMail && !onMailRoute}
-/>
+<!-- Zajel, the AI mail agent, opens as a card in the bottom-right corner
+     (between the header and the tab bar on phones). -->
 <AIAssistantRail
 	open={assistantOpen}
 	aiEnabled={data.aiEnabled}

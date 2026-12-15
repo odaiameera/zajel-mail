@@ -170,29 +170,4 @@
 	:global(html[data-motion='reduced']) .pill.saved .tick {
 		animation: none;
 	}
-
-	/*
-	 * The two round buttons in the window's corner (CornerActions) float over
-	 * the bottom-right of the pane. From `md` up they are level with this bar,
-	 * and on a window too narrow for the content column to end before them
-	 * they would sit on top of the pill. So the bar keeps it clear:
-	 * its right padding grows by however far the column reaches under them.
-	 *
-	 * 100cqw is the pane's width (the outer box is the container and spans
-	 * it); 48rem is the column's (max-w-3xl). On a wide window the column ends
-	 * well before the corner and the padding is the page's own 2rem.
-	 *
-	 * On a phone the corner buttons sit above the tab bar, 3rem clear of the
-	 * pane's foot, and the bar (h-11) is shorter than that, so it stays under
-	 * them.
-	 */
-	.save-bar {
-		container-type: inline-size;
-	}
-	@media (min-width: 48rem) {
-		.save-bar-inner {
-			--corner-reach: calc(var(--corner-gap) + var(--corner-buttons-count) * var(--corner-button) + max(0, var(--corner-buttons-count) - 1) * 0.625rem + 1rem);
-			padding-right: max(2rem, calc(var(--corner-reach) - max(0px, 100cqw - 48rem)));
-		}
-	}
 </style>
