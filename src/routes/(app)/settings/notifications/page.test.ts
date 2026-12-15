@@ -192,6 +192,22 @@ describe('Settings → Notifications', () => {
 		expect(barShown()).toBe(true);
 	});
 
+	it('says it is Brave’s own setting when Brave’s push service refused', async () => {
+		mocks.canNotify.mockReturnValue(true);
+		mocks.subscribePush.mockImplementationOnce((async (opts?: { onProblem?: (f: { problem: string; brave?: boolean }) => void }) => {
+			opts?.onProblem?.({ problem: 'push-service', brave: true });
+			return false;
+		}) as never);
+		open({ notificationsEnabled: true });
+		const device = () => screen.getByRole('switch', { name: 'This device' });
+		await vi.waitFor(() => expect((device() as HTMLButtonElement).disabled).toBe(false));
+		await fireEvent.click(device());
+		await fireEvent.click(saveButton());
+		expect(await screen.findByText(/Use Google services for push messaging/)).toBeTruthy();
+		expect(screen.queryByText('Push couldn’t be turned on for this device.')).toBeNull();
+		expect(barShown()).toBe(true);
+	});
+
 	describe('this device and the main switch', () => {
 		const device = () => screen.getByRole('switch', { name: 'This device' });
 		const ready = () => vi.waitFor(() => expect((device() as HTMLButtonElement).disabled).toBe(false));

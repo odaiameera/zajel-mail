@@ -18,6 +18,7 @@
 		subscribePush,
 		unsubscribePush
 	} from '$lib/notifications';
+	import { pushProblemText, type PushFailure } from '$lib/notify/push-problem';
 	import { relativeTime } from '$lib/devices';
 	import { onMount, untrack } from 'svelte';
 	import { fetchWithStepUp } from '$lib/auth/step-up';
@@ -148,7 +149,9 @@
 						// app is open), so with the main switch a device that can't take
 						// it just reads off; switched on its own, it says so.
 						if (!(await setPushHere(wanted)) && !followsMain) {
-							throw new Error('Push couldn’t be turned on for this device.');
+							// Why, where the browser said: Brave's push service being off reads
+							// very differently from a server that didn't answer.
+							throw new Error(pushProblemText(pushFailure));
 						}
 					}
 				});
@@ -229,6 +232,8 @@
 	/** Whether this device is subscribed now. */
 	let pushHere = $state(false);
 	let pushError = $state('');
+	/** Why the last attempt to subscribe this device failed, when it did. */
+	let pushFailure: PushFailure | null = null;
 
 	async function loadDevices() {
 		const res = await fetch('/api/push/devices').catch(() => null);
@@ -244,7 +249,8 @@
 	/** Subscribe or unsubscribe this device, remembering the choice here. True when it took. */
 	async function setPushHere(next: boolean): Promise<boolean> {
 		setPushWantedHere(next);
-		if (next) pushHere = await subscribePush().catch(() => false);
+		pushFailure = null;
+		if (next) pushHere = await subscribePush({ onProblem: (failure) => (pushFailure = failure) }).catch(() => false);
 		else {
 			await unsubscribePush();
 			pushHere = false;
