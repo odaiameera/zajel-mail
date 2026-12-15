@@ -66,6 +66,13 @@
 	const labelsContext = getContext<LabelsContext | undefined>(LABELS_CONTEXT);
 	/** The list's own mailbox; empty for Starred, Search and other lists of no one folder. */
 	const listMailboxId = getContext<(() => string) | undefined>('listMailboxId');
+	/**
+	 * A narrow list: Archive, Delete and More stay on the row, and More
+	 * holds Star, Remind me later and Mark as read too, so the buttons leave
+	 * most of the sender's line alone. Set by the list (EmailList).
+	 */
+	const getCompact = getContext<(() => boolean) | undefined>('compactRowActions');
+	const compact = $derived(getCompact?.() ?? false);
 	const mailboxes = $derived<Mailbox[]>(page.data.mailboxes ?? []);
 	const labels = $derived(labelsContext?.current ?? []);
 	const appliedLabelIds = $derived(labels.filter((l) => mailboxIds[l.id] === true).map((l) => l.id));
@@ -76,6 +83,23 @@
 	 * Inbox); each opens the same picker the reader uses.
 	 */
 	const moreItems = $derived<ActionMenuItem[]>([
+		...(compact
+			? [
+					{
+						label: isFlagged ? 'Unstar' : 'Star',
+						icon: 'star' as const,
+						onSelect: () => void act(isFlagged ? 'unflag' : 'flag')
+					},
+					hasReminder
+						? { label: 'Unsnooze', icon: 'unsnooze' as const, onSelect: () => void unsnooze() }
+						: { label: 'Remind me later', icon: 'remind-later' as const, onSelect: () => (pickerOpen = true) },
+					{
+						label: isUnread ? 'Mark as read' : 'Mark as unread',
+						icon: isUnread ? ('mark-read' as const) : ('mark-unread' as const),
+						onSelect: () => void act(isUnread ? 'markRead' : 'markUnread')
+					}
+				]
+			: []),
 		{ label: 'Move to…', icon: 'move-to-folder', onSelect: () => (movePickerOpen = true) },
 		...(category ? [{ label: 'Move to tab…', icon: 'move-to-tab' as const, onSelect: () => (categoryPickerOpen = true) }] : [])
 	]);
@@ -267,70 +291,72 @@
 		<Icon name="archive" size={16} />
 	</button>
 
-	<button
-		type="button"
-		onmousedown={stop}
-		onclick={(e) => { stop(e); act(isFlagged ? 'unflag' : 'flag'); }}
-		disabled={!!loading}
-		title={isFlagged ? 'Unstar' : 'Star'}
-		aria-label={isFlagged ? 'Unstar' : 'Star'}
-		aria-pressed={isFlagged}
-		class="p-1 rounded-md hover:bg-text/10 transition-colors cursor-pointer disabled:opacity-50 {isFlagged ? 'text-warning' : 'text-text-secondary hover:text-warning'}"
-	>
-		<Icon name="star" size={16} fill={isFlagged ? 'currentColor' : 'none'} />
-	</button>
-
-	{#if hasReminder}
+	{#if !compact}
 		<button
 			type="button"
 			onmousedown={stop}
-			onclick={(e) => { stop(e); unsnooze(); }}
+			onclick={(e) => { stop(e); act(isFlagged ? 'unflag' : 'flag'); }}
 			disabled={!!loading}
-			title="Unsnooze — return to inbox now"
-			aria-label="Unsnooze"
-			class="p-1 rounded-md hover:bg-text/10 text-accent-fg hover:text-text transition-colors cursor-pointer disabled:opacity-50"
+			title={isFlagged ? 'Unstar' : 'Star'}
+			aria-label={isFlagged ? 'Unstar' : 'Star'}
+			aria-pressed={isFlagged}
+			class="p-1 rounded-md hover:bg-text/10 transition-colors cursor-pointer disabled:opacity-50 {isFlagged ? 'text-warning' : 'text-text-secondary hover:text-warning'}"
 		>
-			<Icon name="unsnooze" size={16} />
+			<Icon name="star" size={16} fill={isFlagged ? 'currentColor' : 'none'} />
 		</button>
-	{:else}
-		<div class="relative">
+
+		{#if hasReminder}
 			<button
 				type="button"
 				onmousedown={stop}
-				onclick={(e) => { stop(e); pickerOpen = !pickerOpen; }}
+				onclick={(e) => { stop(e); unsnooze(); }}
 				disabled={!!loading}
-				title="Remind me later"
-				aria-label="Remind me later"
-				class="p-1 rounded-md hover:bg-text/10 transition-colors cursor-pointer disabled:opacity-50 {pickerOpen ? 'text-accent-fg bg-accent/10' : 'text-text-secondary hover:text-text'}"
+				title="Unsnooze — return to inbox now"
+				aria-label="Unsnooze"
+				class="p-1 rounded-md hover:bg-text/10 text-accent-fg hover:text-text transition-colors cursor-pointer disabled:opacity-50"
 			>
-				<Icon name="remind-later" size={16} />
+				<Icon name="unsnooze" size={16} />
 			</button>
-			{#if pickerOpen}
-				<div onclick={stop} onmousedown={stop} onkeydown={(e) => e.stopPropagation()} role="presentation">
-					<RemindMeLaterPicker
-						onPick={scheduleReminder}
-						onClose={() => (pickerOpen = false)}
-					/>
-				</div>
-			{/if}
-		</div>
-	{/if}
-
-	<button
-		type="button"
-		onmousedown={stop}
-		onclick={(e) => { stop(e); act(isUnread ? 'markRead' : 'markUnread'); }}
-		disabled={!!loading}
-		title={isUnread ? 'Mark as read' : 'Mark as unread'}
-		aria-label={isUnread ? 'Mark as read' : 'Mark as unread'}
-		class="p-1 rounded-md hover:bg-text/10 text-text-secondary hover:text-text transition-colors cursor-pointer disabled:opacity-50"
-	>
-		{#if isUnread}
-			<Icon name="mark-read" size={16} />
 		{:else}
-			<Icon name="mark-unread" size={16} />
+			<div class="relative">
+				<button
+					type="button"
+					onmousedown={stop}
+					onclick={(e) => { stop(e); pickerOpen = !pickerOpen; }}
+					disabled={!!loading}
+					title="Remind me later"
+					aria-label="Remind me later"
+					class="p-1 rounded-md hover:bg-text/10 transition-colors cursor-pointer disabled:opacity-50 {pickerOpen ? 'text-accent-fg bg-accent/10' : 'text-text-secondary hover:text-text'}"
+				>
+					<Icon name="remind-later" size={16} />
+				</button>
+				{#if pickerOpen}
+					<div onclick={stop} onmousedown={stop} onkeydown={(e) => e.stopPropagation()} role="presentation">
+						<RemindMeLaterPicker
+							onPick={scheduleReminder}
+							onClose={() => (pickerOpen = false)}
+						/>
+					</div>
+				{/if}
+			</div>
 		{/if}
-	</button>
+
+		<button
+			type="button"
+			onmousedown={stop}
+			onclick={(e) => { stop(e); act(isUnread ? 'markRead' : 'markUnread'); }}
+			disabled={!!loading}
+			title={isUnread ? 'Mark as read' : 'Mark as unread'}
+			aria-label={isUnread ? 'Mark as read' : 'Mark as unread'}
+			class="p-1 rounded-md hover:bg-text/10 text-text-secondary hover:text-text transition-colors cursor-pointer disabled:opacity-50"
+		>
+			{#if isUnread}
+				<Icon name="mark-read" size={16} />
+			{:else}
+				<Icon name="mark-unread" size={16} />
+			{/if}
+		</button>
+	{/if}
 
 	<button
 		type="button"
@@ -353,11 +379,17 @@
 		title="More actions"
 		aria-label="More actions"
 		aria-haspopup="menu"
-		aria-expanded={moreOpen || movePickerOpen || categoryPickerOpen}
+		aria-expanded={moreOpen || movePickerOpen || categoryPickerOpen || (compact && pickerOpen)}
 		class="p-1 rounded-md hover:bg-text/10 transition-colors cursor-pointer disabled:opacity-50 {moreOpen ? 'text-text bg-text/10' : 'text-text-secondary hover:text-text'}"
 	>
 		<Icon name="more" size={16} />
 	</button>
+	{#if compact && pickerOpen}
+		<!-- Remind me later, chosen from More: under the buttons, as it is under its own button on a wide list. -->
+		<div onclick={stop} onmousedown={stop} onkeydown={(e) => e.stopPropagation()} role="presentation">
+			<RemindMeLaterPicker onPick={scheduleReminder} onClose={() => (pickerOpen = false)} />
+		</div>
+	{/if}
 	<!-- The menus and pickers are rendered on <body>, so their clicks never reach the row link. -->
 	{#if moreOpen}
 		<ActionMenu label="More actions" items={moreItems} anchor={moreEl ?? null} onClose={() => (moreOpen = false)} />

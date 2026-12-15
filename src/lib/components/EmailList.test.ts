@@ -541,3 +541,96 @@ describe('EmailList empty states', () => {
 		expect(document.querySelector('[data-empty-title]')?.textContent).toBe('Star messages to find them here');
 	});
 });
+
+// Safari QA-02: what each row says to a screen reader.
+describe('EmailList row names', () => {
+	const row = (name: string | RegExp) => screen.getByRole('link', { name });
+
+	it('says Unread once on each unread row and on no other, with who, what and when', () => {
+		const unread = { ...email('a1', 'Dana', 'A'), keywords: {}, preview: 'https://trk.shop.example/c/eJxVjDsOwjAQRK9ibY0 See what is new.' } as Email;
+		const read = { ...email('a2', 'Omar', 'A'), hasAttachment: true, keywords: { $seen: true, $flagged: true } } as Email;
+		renderList({ emails: [unread, read], title: 'Projects', mailboxId: 'A' });
+
+		const names = screen.getAllByRole('link').map((a) => a.getAttribute('aria-label') ?? '');
+		expect(names).toHaveLength(2);
+		expect(names[0]).toMatch(/^Unread, Dana, Hello from Dana, /);
+		expect(names[0].match(/unread/gi)).toHaveLength(1);
+		expect(names[1]).toMatch(/^Omar, Hello from Omar, .*, has attachment, starred$/);
+		// Nothing from the body or the row's buttons is in the name.
+		for (const name of names) expect(name).not.toMatch(/https?:|Archive|Mark as|Select email|See what is new/);
+		expect(row(/^Unread, Dana/)).toBeTruthy();
+		expect(screen.queryByRole('link', { name: /^Unread, Omar/ })).toBeNull();
+	});
+
+	it('gives the tidied preview as the row’s description, apart from its name', () => {
+		const unread = { ...email('a1', 'Dana', 'A'), keywords: {}, preview: 'https://trk.shop.example/c/eJxVjDsOwjAQRK9ibY0 See what is new.' } as Email;
+		renderList({ emails: [unread, email('a2', 'Omar', 'A')], title: 'Projects', mailboxId: 'A' });
+		const link = row(/^Unread, Dana/);
+		const described = document.getElementById(link.getAttribute('aria-describedby') ?? '');
+		expect(described?.textContent?.trim()).toBe('See what is new.');
+		// No preview, nothing to describe the row with.
+		expect(row(/^Omar/).hasAttribute('aria-describedby')).toBe(false);
+	});
+
+	it('hides the dot from the accessibility tree, so unread is said once', () => {
+		const unread = { ...email('a1', 'Dana', 'A'), keywords: {} } as Email;
+		renderList({ emails: [unread], title: 'Projects', mailboxId: 'A' });
+		expect(document.querySelector('.bg-unread')?.getAttribute('aria-hidden')).toBe('true');
+	});
+
+	it('keeps the whole sender on the name for a pointer', () => {
+		renderList({ emails: [email('a1', 'Dana', 'A')], title: 'Projects', mailboxId: 'A' });
+		expect(screen.getByText('Dana').getAttribute('title')).toBe('Dana <dana@example.test>');
+	});
+
+	it('leaves a row unread when only focus moves to it', async () => {
+		const unread = { ...email('a1', 'Dana', 'A'), keywords: {} } as Email;
+		renderList({ emails: [unread], title: 'Projects', mailboxId: 'A' });
+		const link = row(/^Unread, Dana/);
+		link.focus();
+		await fireEvent.focus(link);
+		await new Promise((r) => setTimeout(r, 20));
+		// Nothing was written to the message (the list may still warm up sender pictures).
+		expect(fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.startsWith('/api/email'))).toEqual([]);
+		expect(row(/^Unread, Dana/)).toBeTruthy();
+	});
+});
+
+// Safari QA-04: the empty reading pane's prompt and the editor are one or the other.
+describe('EmailList empty reading pane while writing', () => {
+	function withPane() {
+		return render(EmailList, {
+			props: { emails: [email('a1', 'Dana', 'A')], total: 1, title: 'Projects', mailboxId: 'A' },
+			context: new Map<string, unknown>([
+				['labels', []],
+				['readingPane', writable(true)]
+			])
+		});
+	}
+	const prompt = () => screen.queryByText('Select a message to read');
+
+	it('shows the prompt until a message is written in the pane, and again after', async () => {
+		const { composer, closeCompose, openCompose, setMode } = await import('$lib/stores/compose');
+		const { get } = await import('svelte/store');
+		withPane();
+		expect(prompt()).toBeTruthy();
+
+		openCompose({}, { mode: 'integrated' });
+		await waitFor(() => expect(prompt()).toBeNull());
+		expect(screen.queryByText(/Search with/)).toBeNull();
+		// The list stays: mail navigation is still there beside the editor.
+		expect(screen.getByText('Hello from Dana')).toBeTruthy();
+
+		setMode('minimized');
+		await waitFor(() => expect(prompt()).toBeTruthy());
+		setMode('integrated');
+		await waitFor(() => expect(prompt()).toBeNull());
+		// Floating and Focus leave the pane free, so it says what it is for.
+		setMode('popup');
+		await waitFor(() => expect(prompt()).toBeTruthy());
+
+		closeCompose();
+		expect(get(composer).mode).toBe('closed');
+		await waitFor(() => expect(prompt()).toBeTruthy());
+	});
+});

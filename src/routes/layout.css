@@ -3,49 +3,29 @@
 @import '@fontsource-variable/cairo';
 
 /*
- * The corner: the two round buttons (CornerActions) and the windows that
- * open above them, the composer popup and Zajel's card, at the same place
- * and size. Everything is measured from the content panel's own edges
- * rather than the window's: the panel stops at the 52px right rail and 8px
- * above the bottom (the shell grid in (app)/+layout.svelte). They used to
- * sit 16px from its side and 12px from its bottom, which read as wedged
- * into the corner; --corner-gap is the breathing room on both sides.
+ * The corner: where the composer popup and Zajel's card open, at the same
+ * place and size, and where a minimised message waits. Everything is
+ * measured from the content panel's own edges rather than the window's: the
+ * panel stops at the 52px right rail and 8px above the bottom (the shell
+ * grid in (app)/+layout.svelte); --corner-gap is the breathing room on both
+ * sides.
+ *
+ * No button floats here. + and Ask Zajel used to, below `lg`, and the list
+ * scrolled under them; they are in the rail and the phone's tab bar now
+ * (AppRail).
  */
 :root {
 	--panel-right: calc(52px + env(safe-area-inset-right, 0px));
 	--panel-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
 	--corner-gap: 28px;
-	--corner-button: 48px;
-	--corner-buttons-right: calc(var(--panel-right) + var(--corner-gap));
-	--corner-buttons-bottom: calc(var(--panel-bottom) + var(--corner-gap) - var(--app-under));
-	/*
-	 * How many round buttons the corner holds: + and Zajel on phones; from
-	 * md up the rail has Ask Zajel, leaving +; on a desktop (lg) none, as
-	 * the left column has the Create button. The windows and the minimised
-	 * composer close up to match.
-	 */
-	--corner-buttons-count: 2;
-	--corner-stack: calc(var(--corner-button) + 16px);
-	/* The windows line up with the buttons' right edge, 16px above them. */
-	--corner-window-right: var(--corner-buttons-right);
-	--corner-window-bottom: calc(var(--corner-buttons-bottom) + var(--corner-stack));
+	--corner-window-right: calc(var(--panel-right) + var(--corner-gap));
+	--corner-window-bottom: calc(var(--panel-bottom) + var(--corner-gap) - var(--app-under));
 	--corner-window-width: 480px;
 	/* As tall as fits under the 56px header with 20px to spare. */
 	--corner-window-height: min(
 		640px,
 		calc(var(--app-height) - var(--corner-window-bottom) - 76px - env(safe-area-inset-top, 0px))
 	);
-}
-@media (min-width: 768px) {
-	:root {
-		--corner-buttons-count: 1;
-	}
-}
-@media (min-width: 1024px) {
-	:root {
-		--corner-buttons-count: 0;
-		--corner-stack: 0px;
-	}
 }
 
 /*

@@ -14,6 +14,7 @@
 	import { userState } from '$lib/stores/userState';
 	import { participantLine, type ThreadSummary } from '$lib/threads';
 	import { cleanPreview } from '$lib/utils/preview-clean';
+	import { rowLabel } from '$lib/utils/row-label';
 
 	const labelsContext = getContext<LabelsContext | undefined>(LABELS_CONTEXT);
 	const allLabels: Label[] = $derived(labelsContext?.current ?? []);
@@ -35,6 +36,9 @@
 	const getScheduledSends = getContext<
 		(() => Map<string, { sendAt: string; status: string; error: string | null }>) | undefined
 	>('scheduledSends');
+
+	/** Ties the row to its preview, which is its description rather than part of its name. */
+	const uid = $props.id();
 
 	let { email, selected = false, onSelect, onClick, onDragStart, active = false }: {
 		email: Email;
@@ -106,6 +110,45 @@
 		thread && !showRecipients && thread.participants.length > 1 ? participantLine(thread.participants, myAddresses) : null
 	);
 	const hasAttachment = $derived(thread?.hasAttachment ?? email.hasAttachment);
+
+	// The row's date slot, as drawn: when it will be sent, that it wasn't, or when it arrived.
+	const whenText = $derived(
+		scheduledSend?.status === 'failed'
+			? 'Not sent'
+			: scheduledSend
+				? formatSendTime(new Date(scheduledSend.sendAt))
+				: formatListDate(email.receivedAt, $now)
+	);
+	// The row link's name for a screen reader (see rowLabel): state, who,
+	// what, when. Without it the name was everything inside the link run
+	// together, the buttons' names and the whole preview included, and
+	// nothing in it said a row was unread.
+	const label = $derived(
+		rowLabel({
+			unread: isUnread,
+			who: writers ? writers.map((w) => w.text).join(', ') : senderName,
+			subject: email.subject ?? '',
+			when: whenText,
+			messageCount,
+			hasDraft: thread?.hasDraft,
+			hasAttachment,
+			starred: isFlagged,
+			returns: reminderAt ? formatReturnTime(reminderAt) : null,
+			labels: appliedLabels.map((l) => l.name)
+		})
+	);
+	// The whole sender for the pointer: the name can be cut short, or run
+	// under the row's buttons while they show.
+	const fullAddress = (a: { name?: string | null; email: string }) => (a.name ? `${a.name} <${a.email}>` : a.email);
+	const senderTitle = $derived(
+		showRecipients
+			? recipients.map(fullAddress).join(', ')
+			: writers && thread
+				? thread.participants.map(fullAddress).join(', ')
+				: person
+					? fullAddress(person)
+					: ''
+	);
 
 	function textColorForBg(hex: string): string {
 		const r = parseInt(hex.slice(1, 3), 16);
@@ -204,13 +247,16 @@
 	ondragstart={(e) => onDragStart?.(email, e)}
 	data-active={active || undefined}
 	data-selected={selected || undefined}
+	aria-label={label}
+	aria-describedby={preview ? `${uid}-preview` : undefined}
 	class="email-row group relative flex items-center gap-3 px-4 transition-colors cursor-pointer no-underline"
 >
 	<!-- The unread dot sits in the row's leading padding, outside the text
 	     column, so reading a message changes nothing else in the row: the
 	     name, subject and preview stay exactly where they were. -->
+	<!-- For the eye only: the row's name says Unread (see `label`). -->
 	{#if !isRead}
-		<span class="absolute start-[5px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-unread" title="Unread"></span>
+		<span class="absolute start-[5px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-unread" title="Unread" aria-hidden="true"></span>
 	{/if}
 	<!-- Leading slot: sender avatar by default, swapping to a selection
 	     checkbox on row hover (or whenever the row is selected, so the
@@ -262,12 +308,12 @@
 				<span class="min-w-0 max-w-full flex items-center gap-2 type-sender leading-5 {isRead ? 'text-text-secondary' : 'text-text'}">
 					{#if writers}
 						<!-- Each name by itself, so only those with something unread are brighter. -->
-						<span class="truncate">
+						<span class="truncate" title={senderTitle || undefined}>
 							{#each writers as writer, i}{#if i > 0}<span class="mr-1 text-text-tertiary">,</span>{/if}<span class={writer.unread ? 'text-text' : 'text-text-secondary'}>{writer.text}</span>{/each}
 						</span>
 					{:else}
 						<!-- dir="auto": an Arabic name truncates at its own end, not its start. -->
-						<span class="truncate" dir="auto">{senderName}</span>
+						<span class="truncate" dir="auto" title={senderTitle || undefined}>{senderName}</span>
 					{/if}
 					{#if messageCount > 1}
 						<span class="shrink-0 text-xs font-normal tabular-nums text-text-tertiary" title="{messageCount} messages" aria-label="{messageCount} messages">{messageCount}</span>
@@ -330,7 +376,7 @@
 		{/if}
 		<!-- text-left keeps a short Arabic preview in line with the rest; a
 		     long one fills the line either way and truncates at its own end. -->
-		<div class="email-preview truncate type-preview leading-4 text-left text-text-tertiary" dir="auto">
+		<div id="{uid}-preview" class="email-preview truncate type-preview leading-4 text-left text-text-tertiary" dir="auto">
 			{preview}
 		</div>
 	</div>

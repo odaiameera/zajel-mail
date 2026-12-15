@@ -291,6 +291,16 @@ describe('Settings → Appearance', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
+	it('names the panel sizes for what each button resets, and the sample for what it is', () => {
+		open();
+		expect(screen.getByText('Panel sizes')).toBeTruthy();
+		expect(screen.queryByText('Column widths')).toBeNull();
+		for (const name of ['Reset folder width', 'Reset list width', 'Reset list height']) {
+			expect(screen.getByRole('button', { name })).toBeTruthy();
+		}
+		expect(screen.getByText('Sample messages. Your inbox stays unchanged.')).toBeTruthy();
+	});
+
 	it('resets only Appearance, after asking, and says what stays', async () => {
 		const confirm = vi.fn((_message: string) => true);
 		vi.stubGlobal('confirm', confirm);

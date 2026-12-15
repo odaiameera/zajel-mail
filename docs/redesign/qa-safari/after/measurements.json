@@ -1,0 +1,668 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-15T14:13:32.361Z",
+  "engine": "Chrome/159.0.8154.59",
+  "setup": {
+    "tabs": {
+      "success": true,
+      "settings": {
+        "inboxTabs": true,
+        "jevEnabled": false,
+        "spamMode": "off"
+      }
+    }
+  },
+  "qa01": {
+    "zoom200-720x450": {
+      "top": {
+        "scroll": {
+          "scrollTop": 0,
+          "max": 2661
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 398,
+            "y": 401,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 640,
+            "y": 401,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "middle": {
+        "scroll": {
+          "scrollTop": 1331,
+          "max": 2661
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 398,
+            "y": 401,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 640,
+            "y": 401,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "end": {
+        "scroll": {
+          "scrollTop": 2661,
+          "max": 2661
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 398,
+            "y": 401,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 640,
+            "y": 401,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "newMenu": [
+        "Message",
+        "Event",
+        "Contact"
+      ],
+      "assistant": {
+        "openedWith": "Ask Zajel",
+        "open": true
+      }
+    },
+    "phone-390x844": {
+      "top": {
+        "scroll": {
+          "scrollTop": 0,
+          "max": 2267
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 206,
+            "y": 795,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 337,
+            "y": 795,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "middle": {
+        "scroll": {
+          "scrollTop": 1134,
+          "max": 2267
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 206,
+            "y": 795,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 337,
+            "y": 795,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "end": {
+        "scroll": {
+          "scrollTop": 2267,
+          "max": 2267
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 206,
+            "y": 795,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 337,
+            "y": 795,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "newMenu": [
+        "Message",
+        "Event",
+        "Contact"
+      ],
+      "assistant": {
+        "openedWith": "Ask Zajel",
+        "open": true
+      }
+    },
+    "phone-320x568": {
+      "top": {
+        "scroll": {
+          "scrollTop": 0,
+          "max": 2543
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 165,
+            "y": 519,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 273,
+            "y": 519,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "middle": {
+        "scroll": {
+          "scrollTop": 1272,
+          "max": 2543
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 165,
+            "y": 519,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 273,
+            "y": 519,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "end": {
+        "scroll": {
+          "scrollTop": 2543,
+          "max": 2543
+        },
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 165,
+            "y": 519,
+            "w": 44,
+            "h": 44
+          },
+          {
+            "label": "New",
+            "x": 273,
+            "y": 519,
+            "w": 44,
+            "h": 44
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "newMenu": [
+        "Message",
+        "Event",
+        "Contact"
+      ],
+      "assistant": {
+        "openedWith": "Ask Zajel",
+        "open": true
+      }
+    },
+    "tablet-900x700": {
+      "top": {
+        "controls": [
+          {
+            "label": "New",
+            "x": 856,
+            "y": 68,
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Ask Zajel",
+            "x": 856,
+            "y": 232,
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "end": {
+        "controls": [
+          {
+            "label": "New",
+            "x": 856,
+            "y": 68,
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "Ask Zajel",
+            "x": 856,
+            "y": 232,
+            "w": 36,
+            "h": 36
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "newMenu": [
+        "Message",
+        "Event",
+        "Contact"
+      ]
+    }
+  },
+  "qa02": {
+    "engineNote": "Chromium accessibility tree (CDP). Safari is checked separately.",
+    "rows": 50,
+    "tab": {
+      "text": "Updates 4",
+      "count": "4 unread"
+    },
+    "unreadDots": 4,
+    "unreadRows": [
+      {
+        "id": "e02",
+        "saysUnread": true,
+        "timesSaid": 1
+      },
+      {
+        "id": "q01",
+        "saysUnread": true,
+        "timesSaid": 1
+      },
+      {
+        "id": "q02",
+        "saysUnread": true,
+        "timesSaid": 1
+      },
+      {
+        "id": "e10",
+        "saysUnread": true,
+        "timesSaid": 1
+      }
+    ],
+    "rowsNamedUnread": 4,
+    "readRowsWhoseNameContainsTheWordUnread": 0,
+    "namesWithButtonText": 0,
+    "namesWithUrl": 0,
+    "longestName": 79,
+    "samples": [
+      {
+        "href": "/email/e02",
+        "name": "Unread, Ortega Studio, Invoice INV-2048 for December, Yesterday, has attachment",
+        "description": "Please find attached invoice INV-2048 for design services delivered in December. Payment is due within 30 days."
+      },
+      {
+        "href": "/email/e22",
+        "name": "Parcel Post, Order #4471 has shipped, Sun",
+        "description": "Your order #4471 has shipped and is on its way."
+      },
+      {
+        "href": "/email/q01",
+        "name": "Unread, Fieldnote Digest, Monthly digest, Sun",
+        "description": "Read the May issue"
+      },
+      {
+        "href": "/email/q02",
+        "name": "Unread, Brightline Store, Your receipt for order 8841, Sun",
+        "description": "Your receipt for order 8841 is ready. Thank you for shopping with us."
+      },
+      {
+        "href": "/email/q03",
+        "name": "Lumen Savings, Your December statement, Sun",
+        "description": "Your December statement is ready. View statement Manage alerts"
+      },
+      {
+        "href": "/email/q04",
+        "name": "Parcel Post, Track your parcel, Sun",
+        "description": "trk.parcelpost.example"
+      }
+    ],
+    "focus": {
+      "before": {
+        "focused": true,
+        "dot": true
+      },
+      "afterFocus": {
+        "dot": true,
+        "label": "Unread, Fieldnote Digest, Monthly digest, Sun"
+      }
+    },
+    "markedReadFrom": "More menu",
+    "afterMarkRead": {
+      "tabCount": "3 unread",
+      "rowsNamedUnread": 3,
+      "q01": "Fieldnote Digest, Monthly digest, Sun"
+    }
+  },
+  "qa03": {
+    "at420": {
+      "q01": {
+        "preview": "Read the May issue",
+        "label": "Unread, Fieldnote Digest, Monthly digest, Sun",
+        "describedBy": "Read the May issue"
+      },
+      "q02": {
+        "preview": "Your receipt for order 8841 is ready. Thank you for shopping with us.",
+        "label": "Unread, Brightline Store, Your receipt for order 8841, Sun",
+        "describedBy": "Your receipt for order 8841 is ready. Thank you for shopping with us."
+      },
+      "q03": {
+        "preview": "Your December statement is ready. View statement Manage alerts",
+        "label": "Lumen Savings, Your December statement, Sun",
+        "describedBy": "Your December statement is ready. View statement Manage alerts"
+      },
+      "q04": {
+        "preview": "trk.parcelpost.example",
+        "label": "Parcel Post, Track your parcel, Sun",
+        "describedBy": "trk.parcelpost.example"
+      },
+      "q05": {
+        "preview": "Your export is ready to download: files.northwind.example The link works for 24 hours.",
+        "label": "Northwind Reports, Your export is ready, Sun",
+        "describedBy": "Your export is ready to download: files.northwind.example The link works for 24 hours."
+      },
+      "q06": {
+        "preview": "خصم ٢٠٪ على كتب التصميم حتى يوم الأحد. Free delivery over 50 د.إ",
+        "label": "Qamar Books, عروض الربيع — Spring offers, Sun",
+        "describedBy": "خصم ٢٠٪ على كتب التصميم حتى يوم الأحد. Free delivery over 50 د.إ"
+      },
+      "q07": {
+        "preview": "The fix is a[i] = b[i] + 1, so total = [x] + 2 when x > 0. See https://aziz.example/notes for the working.",
+        "label": "Sami Aziz, Checking the formula, Sun",
+        "describedBy": "The fix is a[i] = b[i] + 1, so total = [x] + 2 when x > 0. See https://aziz.example/notes for the working."
+      },
+      "q08": {
+        "preview": "Thanks for visiting. Your next check-up is due in June.",
+        "label": "Riverside Dental, Your visit summary, Sun",
+        "describedBy": "Thanks for visiting. Your next check-up is due in June."
+      },
+      "e23": null,
+      "e03": null
+    },
+    "at860": {
+      "q01": {
+        "preview": "Read the May issue",
+        "label": "Unread, Fieldnote Digest, Monthly digest, Sun",
+        "describedBy": "Read the May issue"
+      },
+      "q02": {
+        "preview": "Your receipt for order 8841 is ready. Thank you for shopping with us.",
+        "label": "Unread, Brightline Store, Your receipt for order 8841, Sun",
+        "describedBy": "Your receipt for order 8841 is ready. Thank you for shopping with us."
+      },
+      "q03": {
+        "preview": "Your December statement is ready. View statement Manage alerts",
+        "label": "Lumen Savings, Your December statement, Sun",
+        "describedBy": "Your December statement is ready. View statement Manage alerts"
+      },
+      "q04": {
+        "preview": "trk.parcelpost.example",
+        "label": "Parcel Post, Track your parcel, Sun",
+        "describedBy": "trk.parcelpost.example"
+      },
+      "q05": {
+        "preview": "Your export is ready to download: files.northwind.example The link works for 24 hours.",
+        "label": "Northwind Reports, Your export is ready, Sun",
+        "describedBy": "Your export is ready to download: files.northwind.example The link works for 24 hours."
+      },
+      "q06": {
+        "preview": "خصم ٢٠٪ على كتب التصميم حتى يوم الأحد. Free delivery over 50 د.إ",
+        "label": "Qamar Books, عروض الربيع — Spring offers, Sun",
+        "describedBy": "خصم ٢٠٪ على كتب التصميم حتى يوم الأحد. Free delivery over 50 د.إ"
+      },
+      "q07": {
+        "preview": "The fix is a[i] = b[i] + 1, so total = [x] + 2 when x > 0. See https://aziz.example/notes for the working.",
+        "label": "Sami Aziz, Checking the formula, Sun",
+        "describedBy": "The fix is a[i] = b[i] + 1, so total = [x] + 2 when x > 0. See https://aziz.example/notes for the working."
+      },
+      "q08": {
+        "preview": "Thanks for visiting. Your next check-up is due in June.",
+        "label": "Riverside Dental, Your visit summary, Sun",
+        "describedBy": "Thanks for visiting. Your next check-up is due in June."
+      },
+      "e23": null,
+      "e03": null
+    },
+    "primary": {
+      "q01": null,
+      "q02": null,
+      "q03": null,
+      "q04": null,
+      "q05": null,
+      "q06": null,
+      "q07": null,
+      "q08": null,
+      "e23": {
+        "preview": "x = y + 2 is the line we need on slide 3. The rest can stay as it is 👍🏽",
+        "label": "Sami Aziz, Slide 3, Sun",
+        "describedBy": "x = y + 2 is the line we need on slide 3. The rest can stay as it is 👍🏽"
+      },
+      "e03": {
+        "preview": "تم تأكيد حجزك على الرحلة 204 من دبي إلى عمّان. Your booking reference is ZJ4K2Q.",
+        "label": "Unread, Sahil Airways, تأكيد الحجز — Flight 204, Yesterday",
+        "describedBy": "تم تأكيد حجزك على الرحلة 204 من دبي إلى عمّان. Your booking reference is ZJ4K2Q."
+      }
+    }
+  },
+  "qa04": {
+    "idle": {
+      "mode": "closed",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": false,
+      "focus": "BODY"
+    },
+    "composing": {
+      "mode": "integrated",
+      "promptInPage": false,
+      "promptInDom": false,
+      "promptInAxTree": false,
+      "searchHintInAxTree": false,
+      "composeInAxTree": true,
+      "focus": "To"
+    },
+    "afterEscape": {
+      "mode": "integrated",
+      "promptInPage": false,
+      "promptInDom": false,
+      "promptInAxTree": false,
+      "searchHintInAxTree": false,
+      "composeInAxTree": true,
+      "focus": "To"
+    },
+    "minimized": {
+      "mode": "minimized",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": true,
+      "focus": "BODY"
+    },
+    "restored": {
+      "mode": "integrated",
+      "promptInPage": false,
+      "promptInDom": false,
+      "promptInAxTree": false,
+      "searchHintInAxTree": false,
+      "composeInAxTree": true,
+      "focus": "BODY"
+    },
+    "closed": {
+      "mode": "closed",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": false,
+      "focus": "BODY"
+    },
+    "navWhileComposing": {
+      "sidebarLinkReachable": true,
+      "rowReachable": true
+    }
+  },
+  "qa05": {
+    "appearance": {
+      "rowTitle": "Panel sizes",
+      "buttons": [
+        "Reset folder width",
+        "Reset list width",
+        "Reset list height"
+      ],
+      "caption": "Sample messages. Your inbox stays unchanged."
+    },
+    "cost": [
+      "Off · Tabs shown (pins and your moves only). Nothing sorted this month · under $0.01 · not sorted yet."
+    ],
+    "costWithDetails": [
+      "Off · Tabs shown (pins and your moves only). Nothing sorted this month · under $0.01 · not sorted yet.",
+      "$0.042 per million input tokens",
+      "5.2k input tokens this month, under $0.01"
+    ],
+    "rowHover400": {
+      "listWidth": 400,
+      "actions": [
+        "Archive",
+        "Delete",
+        "More actions"
+      ],
+      "toolbarWidth": 76,
+      "senderLine": 324,
+      "senderTextWidth": 380,
+      "senderCoveredPx": 76,
+      "senderTitle": "Alexandria Montgomery-Fitzwilliam (Northwind Procurement) <alexandria.montgomery-fitzwilliam@northwind.example>"
+    },
+    "moreMenu400": [
+      "Star",
+      "Remind me later",
+      "Mark as unread",
+      "Move to…",
+      "Move to tab…"
+    ],
+    "rowHover640": {
+      "listWidth": 640,
+      "actions": [
+        "Archive",
+        "Star",
+        "Remind me later",
+        "Mark as unread",
+        "Delete",
+        "More actions"
+      ],
+      "toolbarWidth": 154,
+      "senderLine": 380,
+      "senderTextWidth": 380,
+      "senderCoveredPx": 0,
+      "senderTitle": "Alexandria Montgomery-Fitzwilliam (Northwind Procurement) <alexandria.montgomery-fitzwilliam@northwind.example>"
+    },
+    "assistantLabel": {
+      "desktop": [
+        "Ask Zajel"
+      ],
+      "tablet": [
+        "Ask Zajel"
+      ],
+      "phone": [
+        "Ask Zajel"
+      ]
+    }
+  },
+  "qa06": {
+    "focus": "To",
+    "insideForm": false,
+    "passwordFields": 0,
+    "fields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "autocomplete": "off",
+        "aria-label": "To"
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "dir": "auto",
+        "aria-label": "Subject"
+      },
+      {
+        "tag": "div",
+        "dir": "auto",
+        "contenteditable": "true"
+      }
+    ]
+  }
+}

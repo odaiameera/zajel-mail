@@ -1,0 +1,931 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-15T14:04:35.275Z",
+  "engine": "Chrome/159.0.8154.59",
+  "setup": {
+    "tabs": {
+      "success": true,
+      "settings": {
+        "inboxTabs": true,
+        "jevEnabled": false,
+        "spamMode": "off"
+      }
+    }
+  },
+  "qa01": {
+    "zoom200-720x450": {
+      "top": {
+        "scroll": {
+          "scrollTop": 0,
+          "max": 2661
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 598,
+            "y": 298,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 656,
+            "y": 298,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/e19",
+            "px": "22x12"
+          }
+        ],
+        "rows": 41
+      },
+      "middle": {
+        "scroll": {
+          "scrollTop": 1331,
+          "max": 2661
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 598,
+            "y": 298,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 656,
+            "y": 298,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/f07",
+            "px": "41x11"
+          }
+        ],
+        "rows": 41
+      },
+      "end": {
+        "scroll": {
+          "scrollTop": 2661,
+          "max": 2661
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 598,
+            "y": 298,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 656,
+            "y": 298,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/f30",
+            "px": "33x11"
+          }
+        ],
+        "rows": 41
+      },
+      "newMenu": [
+        "Message",
+        "Event",
+        "Contact"
+      ],
+      "assistant": {
+        "openedWith": "Open Zajel",
+        "open": true
+      }
+    },
+    "phone-390x844": {
+      "top": {
+        "scroll": {
+          "scrollTop": 0,
+          "max": 2267
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 268,
+            "y": 692,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 326,
+            "y": 692,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/e07",
+            "px": "48x5"
+          },
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/e07",
+            "px": "48x5"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/e07",
+            "px": "48x5"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/e07",
+            "px": "37x5"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/e09",
+            "px": "22x15"
+          }
+        ],
+        "rows": 41
+      },
+      "middle": {
+        "scroll": {
+          "scrollTop": 1134,
+          "max": 2267
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 268,
+            "y": 692,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 326,
+            "y": 692,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "New",
+            "part": "email-subject",
+            "row": "/email/f11",
+            "px": "12x20"
+          },
+          {
+            "control": "New",
+            "part": "email-subject",
+            "row": "/email/f11",
+            "px": "12x17"
+          },
+          {
+            "control": "New",
+            "part": "email-subject",
+            "row": "/email/f11",
+            "px": "12x12"
+          },
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/f11",
+            "px": "48x2"
+          },
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/f11",
+            "px": "48x2"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/f11",
+            "px": "41x15"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/f11",
+            "px": "48x2"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/f11",
+            "px": "33x2"
+          }
+        ],
+        "rows": 41
+      },
+      "end": {
+        "scroll": {
+          "scrollTop": 2267,
+          "max": 2267
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 268,
+            "y": 692,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 326,
+            "y": 692,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/f30",
+            "px": "48x15"
+          },
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/f30",
+            "px": "48x15"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/f30",
+            "px": "33x11"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/f30",
+            "px": "48x15"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/f30",
+            "px": "37x15"
+          }
+        ],
+        "rows": 41
+      },
+      "newMenu": [
+        "Message",
+        "Event",
+        "Contact"
+      ],
+      "assistant": {
+        "openedWith": "Open Zajel",
+        "open": true
+      }
+    },
+    "phone-320x568": {
+      "top": {
+        "scroll": {
+          "scrollTop": 0,
+          "max": 2543
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 198,
+            "y": 416,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 256,
+            "y": 416,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "New",
+            "part": "email-subject",
+            "row": "/email/e04",
+            "px": "48x12"
+          },
+          {
+            "control": "New",
+            "part": "email-subject",
+            "row": "/email/e04",
+            "px": "48x11"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/e04",
+            "px": "22x15"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-subject",
+            "row": "/email/e04",
+            "px": "5x12"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-subject",
+            "row": "/email/e04",
+            "px": "5x11"
+          }
+        ],
+        "rows": 41
+      },
+      "middle": {
+        "scroll": {
+          "scrollTop": 1272,
+          "max": 2543
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 198,
+            "y": 416,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 256,
+            "y": 416,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/f09",
+            "px": "48x4"
+          },
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/f09",
+            "px": "48x4"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/f09",
+            "px": "41x15"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/f09",
+            "px": "48x4"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/f09",
+            "px": "37x4"
+          }
+        ],
+        "rows": 41
+      },
+      "end": {
+        "scroll": {
+          "scrollTop": 2543,
+          "max": 2543
+        },
+        "controls": [
+          {
+            "label": "New",
+            "x": 198,
+            "y": 416,
+            "w": 48,
+            "h": 48
+          },
+          {
+            "label": "Open Zajel",
+            "x": 256,
+            "y": 416,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [
+          "New",
+          "Open Zajel"
+        ],
+        "hits": [
+          {
+            "control": "New",
+            "part": "email-subject",
+            "row": "/email/f30",
+            "px": "48x20"
+          },
+          {
+            "control": "New",
+            "part": "email-subject",
+            "row": "/email/f30",
+            "px": "48x17"
+          },
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/f30",
+            "px": "48x15"
+          },
+          {
+            "control": "New",
+            "part": "email-preview",
+            "row": "/email/f30",
+            "px": "48x15"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "time",
+            "row": "/email/f30",
+            "px": "33x11"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/f30",
+            "px": "48x15"
+          },
+          {
+            "control": "Open Zajel",
+            "part": "email-preview",
+            "row": "/email/f30",
+            "px": "35x15"
+          }
+        ],
+        "rows": 41
+      },
+      "newMenu": [
+        "Message",
+        "Event",
+        "Contact"
+      ],
+      "assistant": {
+        "openedWith": "Open Zajel",
+        "open": true
+      }
+    },
+    "tablet-900x700": {
+      "top": {
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 856,
+            "y": 188,
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "New",
+            "x": 772,
+            "y": 616,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "end": {
+        "controls": [
+          {
+            "label": "Ask Zajel",
+            "x": 856,
+            "y": 188,
+            "w": 36,
+            "h": 36
+          },
+          {
+            "label": "New",
+            "x": 772,
+            "y": 616,
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "controlsOverList": [],
+        "hits": [],
+        "rows": 41
+      },
+      "newMenu": [
+        "Message",
+        "Event",
+        "Contact"
+      ]
+    }
+  },
+  "qa02": {
+    "engineNote": "Chromium accessibility tree (CDP). Safari is checked separately.",
+    "rows": 50,
+    "tab": {
+      "text": "Updates 4",
+      "count": "4 unread"
+    },
+    "unreadDots": 4,
+    "unreadRows": [
+      {
+        "id": "e02",
+        "saysUnread": false,
+        "timesSaid": 0
+      },
+      {
+        "id": "q01",
+        "saysUnread": false,
+        "timesSaid": 0
+      },
+      {
+        "id": "q02",
+        "saysUnread": false,
+        "timesSaid": 0
+      },
+      {
+        "id": "e10",
+        "saysUnread": false,
+        "timesSaid": 0
+      }
+    ],
+    "rowsNamedUnread": 0,
+    "readRowsWhoseNameContainsTheWordUnread": 46,
+    "namesWithButtonText": 50,
+    "namesWithUrl": 6,
+    "longestName": 418,
+    "samples": [
+      {
+        "href": "/email/e02",
+        "name": "Select email from Ortega Studio Ortega Studio Yesterday Archive Star Remind me later Mark as read Delete More actions Invoice INV-2048 for December Has attachment Please find attached invoice INV-2048 for design services delivered in December. Payment is due within 30 days.",
+        "description": ""
+      },
+      {
+        "href": "/email/e22",
+        "name": "Select email from Parcel Post Parcel Post Sun Archive Star Remind me later Mark as unread Delete More actions Order #4471 has shipped Your order #4471 has shipped and is on its way.",
+        "description": ""
+      },
+      {
+        "href": "/email/q01",
+        "name": "Select email from Fieldnote Digest Fieldnote Digest Sun Archive Star Remind me later Mark as read Delete More actions Monthly digest [image: Example] Monthly digest Read the May issue",
+        "description": ""
+      },
+      {
+        "href": "/email/q02",
+        "name": "Select email from Brightline Store Brightline Store Sun Archive Star Remind me later Mark as read Delete More actions Your receipt for order 8841 https://click.e.brightline.example/ls/click?upn=u001.dGhpcy1pcy1ub3QtYS1yZWFsLXRva2Vu-2FZmFrZS10b2tlbi1mb3ItcmV2aWV3-3D-3D Your receipt for order 8841 is ready. Thank you for shopping with us.",
+        "description": ""
+      },
+      {
+        "href": "/email/q03",
+        "name": "Select email from Lumen Savings Lumen Savings Sun Archive Star Remind me later Mark as unread Delete More actions Your December statement is ready. View statement <https://links.lumen-savings.example/ls/click?upn=u001.c3RhdGVtZW50LWxpbmstZmFrZS10b2tlbi0wMDAx> Manage alerts <https://links.lumen-savings.example/ls/click?upn=u001.YWxlcnRzLWxpbmstZmFrZS10b2tlbi0wMDAy>",
+        "description": ""
+      },
+      {
+        "href": "/email/q04",
+        "name": "Select email from Parcel Post Parcel Post Sun Archive Star Remind me later Mark as unread Delete More actions Track your parcel https://trk.parcelpost.example/c/eJxVjDsOwjAQRK9ibY0dfiGBkoKSA1BwgY29JCts7HhNhBB3x0iUaZ7mjUZv3A4JmQ",
+        "description": ""
+      }
+    ],
+    "focus": {
+      "before": {
+        "focused": true,
+        "dot": true
+      },
+      "afterFocus": {
+        "dot": true,
+        "label": null
+      }
+    },
+    "afterMarkRead": {
+      "tabCount": "3 unread",
+      "rowsNamedUnread": 0,
+      "q01": "Select email from Fieldnote Digest Fieldnote Digest Archive Star Remind me later Mark as unread Delete More actions Monthly digest [image: Example] Monthly digest Read the May issue"
+    }
+  },
+  "qa03": {
+    "at420": {
+      "q01": {
+        "preview": "[image: Example] Monthly digest Read the May issue",
+        "label": null,
+        "describedBy": null
+      },
+      "q02": {
+        "preview": "https://click.e.brightline.example/ls/click?upn=u001.dGhpcy1pcy1ub3QtYS1yZWFsLXRva2Vu-2FZmFrZS10b2tlbi1mb3ItcmV2aWV3-3D-3D Your receipt for order 8841 is ready. Thank you for shopping with us.",
+        "label": null,
+        "describedBy": null
+      },
+      "q03": {
+        "preview": "is ready. View statement <https://links.lumen-savings.example/ls/click?upn=u001.c3RhdGVtZW50LWxpbmstZmFrZS10b2tlbi0wMDAx> Manage alerts <https://links.lumen-savings.example/ls/click?upn=u001.YWxlcnRzLWxpbmstZmFrZS10b2tlbi0wMDAy>",
+        "label": null,
+        "describedBy": null
+      },
+      "q04": {
+        "preview": "https://trk.parcelpost.example/c/eJxVjDsOwjAQRK9ibY0dfiGBkoKSA1BwgY29JCts7HhNhBB3x0iUaZ7mjUZv3A4JmQ",
+        "label": null,
+        "describedBy": null
+      },
+      "q05": {
+        "preview": "to download: https://files.northwind.example/exports/2026-05.zip?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=FAKEKEY%2F20261213%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Signature=3f9a1c0de2b74f5a8e6d9c0b1a2f3e4d5c6b7a8f9e0d1c2b3a4f5e6d7c8b9a0f The link works for 24 hours.",
+        "label": null,
+        "describedBy": null
+      },
+      "q06": {
+        "preview": "[image: شعار قمر] عروض الربيع — Spring offers <https://trk.qamar-books.example/c/eJxVjDsOwjAQRK9ibY0dfiGBkoKSA1BwgY29> خصم ٢٠٪ على كتب التصميم حتى يوم الأحد. Free delivery over 50 د.إ",
+        "label": null,
+        "describedBy": null
+      },
+      "q07": {
+        "preview": "The fix is a[i] = b[i] + 1, so total = [x] + 2 when x > 0. See https://aziz.example/notes for the working.",
+        "label": null,
+        "describedBy": null
+      },
+      "q08": {
+        "preview": "[image: Riverside Dental] [image: banner] Thanks for visiting. Your next check-up is due in June.",
+        "label": null,
+        "describedBy": null
+      },
+      "e23": null,
+      "e03": null
+    },
+    "at860": {
+      "q01": {
+        "preview": "[image: Example] Monthly digest Read the May issue",
+        "label": null,
+        "describedBy": null
+      },
+      "q02": {
+        "preview": "https://click.e.brightline.example/ls/click?upn=u001.dGhpcy1pcy1ub3QtYS1yZWFsLXRva2Vu-2FZmFrZS10b2tlbi1mb3ItcmV2aWV3-3D-3D Your receipt for order 8841 is ready. Thank you for shopping with us.",
+        "label": null,
+        "describedBy": null
+      },
+      "q03": {
+        "preview": "is ready. View statement <https://links.lumen-savings.example/ls/click?upn=u001.c3RhdGVtZW50LWxpbmstZmFrZS10b2tlbi0wMDAx> Manage alerts <https://links.lumen-savings.example/ls/click?upn=u001.YWxlcnRzLWxpbmstZmFrZS10b2tlbi0wMDAy>",
+        "label": null,
+        "describedBy": null
+      },
+      "q04": {
+        "preview": "https://trk.parcelpost.example/c/eJxVjDsOwjAQRK9ibY0dfiGBkoKSA1BwgY29JCts7HhNhBB3x0iUaZ7mjUZv3A4JmQ",
+        "label": null,
+        "describedBy": null
+      },
+      "q05": {
+        "preview": "to download: https://files.northwind.example/exports/2026-05.zip?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=FAKEKEY%2F20261213%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Signature=3f9a1c0de2b74f5a8e6d9c0b1a2f3e4d5c6b7a8f9e0d1c2b3a4f5e6d7c8b9a0f The link works for 24 hours.",
+        "label": null,
+        "describedBy": null
+      },
+      "q06": {
+        "preview": "[image: شعار قمر] عروض الربيع — Spring offers <https://trk.qamar-books.example/c/eJxVjDsOwjAQRK9ibY0dfiGBkoKSA1BwgY29> خصم ٢٠٪ على كتب التصميم حتى يوم الأحد. Free delivery over 50 د.إ",
+        "label": null,
+        "describedBy": null
+      },
+      "q07": {
+        "preview": "The fix is a[i] = b[i] + 1, so total = [x] + 2 when x > 0. See https://aziz.example/notes for the working.",
+        "label": null,
+        "describedBy": null
+      },
+      "q08": {
+        "preview": "[image: Riverside Dental] [image: banner] Thanks for visiting. Your next check-up is due in June.",
+        "label": null,
+        "describedBy": null
+      },
+      "e23": null,
+      "e03": null
+    },
+    "primary": {
+      "q01": null,
+      "q02": null,
+      "q03": null,
+      "q04": null,
+      "q05": null,
+      "q06": null,
+      "q07": null,
+      "q08": null,
+      "e23": {
+        "preview": "x = y + 2 is the line we need on slide 3. The rest can stay as it is 👍🏽",
+        "label": null,
+        "describedBy": null
+      },
+      "e03": {
+        "preview": "تم تأكيد حجزك على الرحلة 204 من دبي إلى عمّان. Your booking reference is ZJ4K2Q.",
+        "label": null,
+        "describedBy": null
+      }
+    }
+  },
+  "qa04": {
+    "idle": {
+      "mode": "closed",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": false,
+      "focus": "BODY"
+    },
+    "composing": {
+      "mode": "integrated",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": true,
+      "focus": "To"
+    },
+    "afterEscape": {
+      "mode": "integrated",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": true,
+      "focus": "To"
+    },
+    "minimized": {
+      "mode": "minimized",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": true,
+      "focus": "BODY"
+    },
+    "restored": {
+      "mode": "integrated",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": true,
+      "focus": "BODY"
+    },
+    "closed": {
+      "mode": "closed",
+      "promptInPage": true,
+      "promptInDom": true,
+      "promptInAxTree": true,
+      "searchHintInAxTree": true,
+      "composeInAxTree": false,
+      "focus": "BODY"
+    },
+    "navWhileComposing": {
+      "sidebarLinkReachable": true,
+      "rowReachable": true
+    }
+  },
+  "qa05": {
+    "appearance": {
+      "rowTitle": "Column widths",
+      "buttons": [
+        "Folders",
+        "Message list",
+        "List height"
+      ],
+      "caption": "Made-up mail. Nothing here is opened or marked read."
+    },
+    "cost": [
+      "Off · Tabs shown (pins and your moves only). Nothing sorted this month · about under $0.01 · not sorted yet."
+    ],
+    "costWithDetails": [
+      "Off · Tabs shown (pins and your moves only). Nothing sorted this month · about under $0.01 · not sorted yet.",
+      "$0.042 per million input tokens",
+      "5.2k input tokens this month, about under $0.01"
+    ],
+    "rowHover400": {
+      "listWidth": 400,
+      "actions": [
+        "Archive",
+        "Star",
+        "Remind me later",
+        "Mark as unread",
+        "Delete",
+        "More actions"
+      ],
+      "toolbarWidth": 154,
+      "senderLine": 324,
+      "senderTextWidth": 380,
+      "senderCoveredPx": 154,
+      "senderTitle": null
+    },
+    "moreMenu400": [
+      "Move to…",
+      "Move to tab…"
+    ],
+    "rowHover640": {
+      "listWidth": 640,
+      "actions": [
+        "Archive",
+        "Star",
+        "Remind me later",
+        "Mark as unread",
+        "Delete",
+        "More actions"
+      ],
+      "toolbarWidth": 154,
+      "senderLine": 380,
+      "senderTextWidth": 380,
+      "senderCoveredPx": 0,
+      "senderTitle": null
+    },
+    "assistantLabel": {
+      "desktop": [
+        "Ask Zajel"
+      ],
+      "tablet": [
+        "Ask Zajel"
+      ],
+      "phone": [
+        "Open Zajel"
+      ]
+    }
+  },
+  "qa06": {
+    "focus": "To",
+    "insideForm": false,
+    "passwordFields": 0,
+    "fields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "autocomplete": "off",
+        "aria-label": "To"
+      },
+      {
+        "tag": "input",
+        "type": "text",
+        "dir": "auto",
+        "aria-label": "Subject"
+      },
+      {
+        "tag": "div",
+        "dir": "auto",
+        "contenteditable": "true"
+      }
+    ]
+  }
+}

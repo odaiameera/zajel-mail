@@ -53,7 +53,7 @@ vi.mock('$lib/stores/profilePhoto', () => ({
 import Signatures from '../../routes/(app)/settings/messages/signatures/+page.svelte';
 import Harness from '../../routes/(app)/settings/SettingsHarness.svelte';
 import ProfileCard from '$lib/components/ProfileCard.svelte';
-import CornerActions from '$lib/components/CornerActions.svelte';
+import NewButton from '$lib/components/NewButton.svelte';
 import { newRequest } from '$lib/stores/create';
 import { setComposerLeaveGuard } from '$lib/stores/compose';
 import { barShown } from './save-bar.testing';
@@ -138,9 +138,9 @@ describe('switching the account from the profile card', () => {
 	});
 });
 
-describe('the corner’s new event and contact', () => {
+describe('the New button’s event and contact', () => {
 	async function pick(name: 'Event' | 'Contact') {
-		render(CornerActions, { props: { assistantOpen: false, onToggleAssistant: () => {} } });
+		render(NewButton);
 		await fireEvent.click(screen.getByRole('button', { name: 'New' }));
 		await fireEvent.click(screen.getByRole('menuitem', { name }));
 	}

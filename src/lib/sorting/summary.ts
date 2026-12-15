@@ -18,6 +18,15 @@ export function formatCost(usd: number): string {
 	return usd < 0.01 ? 'under $0.01' : `$${usd.toFixed(2)}`;
 }
 
+/**
+ * A cost as it reads in a sentence: "about $0.05", or "under $0.01" for
+ * anything above nothing and below a cent, which is already a bound and
+ * takes no "about" ("about under $0.01" said it twice). Nothing is "$0".
+ */
+export function approxCost(usd: number): string {
+	return usd >= 0.01 ? `about ${formatCost(usd)}` : formatCost(usd);
+}
+
 export function formatTokens(n: number): string {
 	if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
 	if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
@@ -36,7 +45,7 @@ export function outcomeText(a: AccountSorting, now = Date.now()): string {
 	const parts: string[] = [];
 	if (m.sorted === 0) parts.push('Nothing sorted this month');
 	else parts.push(`This month: ${m.sorted.toLocaleString()} sorted, ${m.corrected.toLocaleString()} moved by you`);
-	if (m.inputTokens > 0) parts.push(`about ${formatCost(m.costUsd)}`);
+	if (m.inputTokens > 0) parts.push(approxCost(m.costUsd));
 	parts.push(a.lastSortedAt ? `last sorted ${relativeTime(new Date(a.lastSortedAt).toISOString(), now)}` : 'not sorted yet');
 	return parts.join(' · ');
 }

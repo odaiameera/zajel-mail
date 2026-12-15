@@ -3,8 +3,9 @@
 	import type { IconName } from '$lib/icons';
 	import { page } from '$app/state';
 	import { isPhone } from '$lib/stores/viewport';
+	import NewButton from '$lib/components/NewButton.svelte';
 
-	/** The assistant, opened from the rail on tablets and desktops (phones keep it in the corner). */
+	/** The assistant, opened from here at every width: the rail, or the phone's tab bar. */
 	let { assistantOpen = false, onToggleAssistant }: { assistantOpen?: boolean; onToggleAssistant?: () => void } = $props();
 
 	type RailItem = {
@@ -67,9 +68,18 @@
 
 <!-- A vertical rail from `md` up; on phones the same items lay out as a
      bottom tab bar (the layout puts it in the grid's last row), minus what
-     isn't built yet. -->
+     isn't built yet.
+
+     New (+) and Ask Zajel are part of it wherever the left column's Create
+     button isn't on screen. They used to float over the corner of the
+     content, where the list scrolled beneath them and they covered
+     previews and dates; here nothing passes under them. -->
 <div class="md:col-start-4 md:row-start-2 max-md:row-start-3 w-[52px] shrink-0 bg-surface flex flex-col items-center py-3 gap-1 overflow-hidden
 	max-md:w-full max-md:h-[calc(3.5rem+env(safe-area-inset-bottom))] max-md:flex-row max-md:justify-around max-md:py-0 max-md:pb-[env(safe-area-inset-bottom)] max-md:border-t max-md:border-border">
+	<!-- Tablets: New at the head of the rail. Desktops have Create in the left column. -->
+	<div class="max-md:hidden lg:hidden mb-1">
+		<NewButton class="w-9 h-9" />
+	</div>
 	{#each items as item (item.id)}
 		<a
 			href={item.href}
@@ -94,12 +104,12 @@
 			title="Ask Zajel"
 			aria-label="Ask Zajel"
 			aria-pressed={assistantOpen}
-			class="max-md:hidden w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer
+			class="w-9 h-9 max-md:w-11 max-md:h-11 rounded-lg flex items-center justify-center transition-colors cursor-pointer
 				{assistantOpen
 					? 'text-accent-fg bg-accent/10'
 					: 'text-text-tertiary hover:text-text hover:bg-surface-hover'}"
 		>
-			<Icon name="assistant" size={18} />
+			<Icon name="assistant" size={$isPhone ? 20 : 18} />
 		</button>
 	{/if}
 
@@ -123,4 +133,9 @@
 	>
 		<Icon name="settings" size={$isPhone ? 20 : 18} />
 	</a>
+
+	<!-- Phones: New at the end of the tab bar, under the thumb. -->
+	<div class="md:hidden">
+		<NewButton class="w-11 h-11" />
+	</div>
 </div>

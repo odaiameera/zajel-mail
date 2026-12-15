@@ -1,0 +1,204 @@
+{
+  "axTrusted": false,
+  "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+  "qa01.phone-320x568.end": {
+    "controls": [
+      "New @198,416 48px",
+      "Open Zajel @256,416 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 5,
+    "viewport": [
+      320,
+      568
+    ]
+  },
+  "qa01.phone-320x568.middle": {
+    "controls": [
+      "New @198,416 48px",
+      "Open Zajel @256,416 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 3,
+    "viewport": [
+      320,
+      568
+    ]
+  },
+  "qa01.phone-320x568.top": {
+    "controls": [
+      "New @198,416 48px",
+      "Open Zajel @256,416 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 5,
+    "viewport": [
+      320,
+      568
+    ]
+  },
+  "qa01.phone-390x844.end": {
+    "controls": [
+      "New @268,692 48px",
+      "Open Zajel @326,692 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 3,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "qa01.phone-390x844.middle": {
+    "controls": [
+      "New @268,692 48px",
+      "Open Zajel @326,692 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 6,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "qa01.phone-390x844.top": {
+    "controls": [
+      "New @268,692 48px",
+      "Open Zajel @326,692 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 3,
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "qa01.zoom200-720x450.end": {
+    "controls": [
+      "New @598,298 48px",
+      "Open Zajel @656,298 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 1,
+    "viewport": [
+      720,
+      450
+    ]
+  },
+  "qa01.zoom200-720x450.middle": {
+    "controls": [
+      "New @598,298 48px",
+      "Open Zajel @656,298 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 1,
+    "viewport": [
+      720,
+      450
+    ]
+  },
+  "qa01.zoom200-720x450.top": {
+    "controls": [
+      "New @598,298 48px",
+      "Open Zajel @656,298 48px"
+    ],
+    "controlsOverList": [
+      "New",
+      "Open Zajel"
+    ],
+    "rows": 41,
+    "textPiecesCovered": 1,
+    "viewport": [
+      720,
+      450
+    ]
+  },
+  "qa02": {
+    "dotHidden": false,
+    "labelled": 0,
+    "readRowsLabelledUnread": 0,
+    "rows": 50,
+    "tab": "4 unread",
+    "unreadDots": 4,
+    "unreadLabels": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "qa03": {
+    "q01": "[image: Example] Monthly digest Read the May issue",
+    "q02": "https://click.e.brightline.example/ls/click?upn=u001.dGhpcy1pcy1ub3QtYS1yZWFsLXRva2Vu-2FZmFrZS10b2tlbi1mb3ItcmV2aWV3-3D-3D Your receipt for order 8841 is ready. Thank you for shopping with us.",
+    "q03": "is ready. View statement <https://links.lumen-savings.example/ls/click?upn=u001.c3RhdGVtZW50LWxpbmstZmFrZS10b2tlbi0wMDAx> Manage alerts <https://links.lumen-savings.example/ls/click?upn=u001.YWxlcnRzLWxpbmstZmFrZS10b2tlbi0wMDAy>",
+    "q04": "https://trk.parcelpost.example/c/eJxVjDsOwjAQRK9ibY0dfiGBkoKSA1BwgY29JCts7HhNhBB3x0iUaZ7mjUZv3A4JmQ",
+    "q05": "to download: https://files.northwind.example/exports/2026-05.zip?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=FAKEKEY%2F20261213%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Signature=3f9a1c0de2b74f5a8e6d9c0b1a2f3e4d5c6b7a8f9e0d1c2b3a4f5e6d7c8b9a0f The link works for 24 hours.",
+    "q06": "[image: شعار قمر] عروض الربيع — Spring offers <https://trk.qamar-books.example/c/eJxVjDsOwjAQRK9ibY0dfiGBkoKSA1BwgY29> خصم ٢٠٪ على كتب التصميم حتى يوم الأحد. Free delivery over 50 د.إ",
+    "q07": "The fix is a[i] = b[i] + 1, so total = [x] + 2 when x > 0. See https://aziz.example/notes for the working.",
+    "q08": "[image: Riverside Dental] [image: banner] Thanks for visiting. Your next check-up is due in June."
+  },
+  "qa04.closed": {
+    "mode": "integrated",
+    "promptInPage": true
+  },
+  "qa04.composing": {
+    "focus": "To",
+    "mode": "integrated",
+    "promptInDom": true,
+    "promptInPage": true
+  },
+  "qa04.idle": {
+    "promptInPage": true
+  },
+  "qa04.minimized": {
+    "mode": "minimized",
+    "promptInPage": true
+  },
+  "qa05.appearance": {
+    "buttons": [],
+    "caption": "Made-up mail. Nothing here is opened or marked read.",
+    "columnWidths": true,
+    "panelSizes": false
+  },
+  "qa05.cost": [
+    "about under $0.01"
+  ],
+  "window": {
+    "active": false,
+    "isVisible": true,
+    "onScreen": false,
+    "screens": 2
+  }
+}

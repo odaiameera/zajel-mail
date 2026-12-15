@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ZajelBird from './ZajelBird.svelte';
 	import { asReaderSlot } from '$lib/stores/reader-slot';
+	import { composer } from '$lib/stores/compose';
 	import { shortcutLabel } from '$lib/utils/platform';
 	import Icon from '$lib/components/Icon.svelte';
 	import EmailListItem from './EmailListItem.svelte';
@@ -80,6 +81,12 @@
 	// EmailListItems so they can render per-row hover actions without a
 	// long prop chain.
 	setContext('listMailboxId', () => mailboxId);
+	// A narrow list (the default 400px beside the reading pane is one): the
+	// row's hover toolbar keeps Archive, Delete and More, and More holds the
+	// rest, so six buttons don't take half of the sender's line.
+	const COMPACT_ROW_ACTIONS_BELOW = 520;
+	let listColumnWidth = $state(0);
+	setContext('compactRowActions', () => listColumnWidth > 0 && listColumnWidth < COMPACT_ROW_ACTIONS_BELOW);
 	// threadId → the row's conversation, when the list is of conversations
 	// (Conversation view on, and not Drafts, Scheduled or Search).
 	const threads = $derived((page.data.threads ?? null) as Record<string, ThreadSummary> | null);
@@ -615,6 +622,7 @@
 <div class="h-full flex {paneOpen && paneBelow ? 'flex-col' : ''} overflow-hidden" bind:clientWidth={rowWidth} bind:clientHeight={rowHeight}>
 	<!-- Email list column -->
 	<div class="flex flex-col shrink-0 min-w-0 min-h-0 overflow-hidden max-md:w-full! max-md:flex-1"
+		bind:clientWidth={listColumnWidth}
 		style={!paneOpen ? 'flex: 1 1 0%; min-width: 0' : paneBelow ? `height: ${listHeightPx}px; width: 100%` : `width: ${listPx}px`}>
 		<!-- 48px, the height of every pane's top bar, so this lines up with the
 		     reading pane's toolbar across the divider. -->
@@ -897,14 +905,22 @@
 				<div use:asReaderSlot class="h-full grid place-items-center px-6 text-center">
 					<!-- Quiet on purpose (review §6): the pigeon, one line, and only
 					     shortcuts that exist. Search (/ or ⌘K) is the one there is;
-					     nothing here asks the assistant anything. -->
-					<div class="flex flex-col items-center gap-3">
-						<ZajelBird size={56} class="opacity-80" />
-						<p class="text-sm font-medium text-text-secondary">Select a message to read</p>
-						<p class="text-xs text-text-tertiary">
-							Search with <kbd class="kbd">/</kbd> or <kbd class="kbd">{shortcutLabel('K')}</kbd>
-						</p>
-					</div>
+					     nothing here asks the assistant anything.
+
+					     Not while a message is being written here (Integrated mode):
+					     the composer lies over this pane, and the prompt behind it
+					     was still read out by a screen reader beside the editor. The
+					     pane itself stays, as it is what the composer is measured
+					     against; the prompt comes back when the composer leaves. -->
+					{#if $composer.mode !== 'integrated'}
+						<div class="flex flex-col items-center gap-3">
+							<ZajelBird size={56} class="opacity-80" />
+							<p class="text-sm font-medium text-text-secondary">Select a message to read</p>
+							<p class="text-xs text-text-tertiary">
+								Search with <kbd class="kbd">/</kbd> or <kbd class="kbd">{shortcutLabel('K')}</kbd>
+							</p>
+						</div>
+					{/if}
 				</div>
 			{/if}
 		</div>
