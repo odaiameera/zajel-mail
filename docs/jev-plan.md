@@ -1,6 +1,6 @@
 # Jev: what is left to build
 
-Jev is TypeSafe's decision model. Zajel Mail uses it to sort the Inbox into tabs and to act as a spam layer. The README's [Jev section](../README.md#jev-an-inbox-that-sorts-itself) describes what is built: tabs, learning from your moves and pins, the spam layer with its watch-only mode, and sorting the mail already in the Inbox.
+Jev is TypeSafe's decision model. Zajel Mail uses it to sort the Inbox into tabs and to act as a spam layer. The [Jev section of the guide](guide.md#jev-an-inbox-that-sorts-itself) describes what is built: tabs, learning from your moves and pins, the spam layer with its watch-only mode, and sorting the mail already in the Inbox.
 
 This page keeps what is not built yet, and the rules any new Jev work has to keep.
 
