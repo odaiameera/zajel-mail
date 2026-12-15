@@ -466,6 +466,15 @@ export async function runIndexer(): Promise<void> {
 	}
 }
 
+/**
+ * Whether the background embedding loop (pump) is still going. For the
+ * tests, which wait for it to end so one test's loop can't run on into the
+ * next.
+ */
+export function embeddingActive(): boolean {
+	return pumping;
+}
+
 /** Run a pass now rather than at the next minute, as when indexing is switched on. */
 export function kickIndexer(): void {
 	runIndexer().catch((err) => logEvent('warn', 'search', 'sync_failed', errorFields(err)));
