@@ -9,6 +9,7 @@ vi.mock('$env/dynamic/private', () => ({
 	}
 }));
 
+import { runChat } from './chat';
 import { aiModel, aiProvider, MailAssistantError, runAIChat } from './mail-assistant';
 
 afterEach(() => {
@@ -77,6 +78,28 @@ describe('runAIChat with OpenAI', () => {
 
 		const body = JSON.parse(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body));
 		expect(body.text.format).toEqual({ type: 'json_schema', name: 'answer', schema, strict: false });
+	});
+
+	it.each([401, 429, 503])('sanitizes a %i writing failure and never tries Ollama', async (status) => {
+		const fetchMock = vi.fn().mockResolvedValue(new Response('secret detail', { status }));
+		vi.stubGlobal('fetch', fetchMock);
+		const error = await runChat({ system: 's', messages: [] }).catch((err) => err);
+		expect(error).toBeInstanceOf(MailAssistantError);
+		expect(error.transient).toBe(status !== 401);
+		expect(error.message).not.toContain('secret detail');
+		expect(fetchMock).toHaveBeenCalledOnce();
+	});
+
+	it('rejects partial writing, refusals and unexpected tool requests', async () => {
+		const fetchMock = vi.fn()
+			.mockResolvedValueOnce(Response.json({ status: 'incomplete', output_text: 'partial' }))
+			.mockResolvedValueOnce(Response.json({ output: [{ type: 'message', content: [{ type: 'refusal' }] }] }))
+			.mockResolvedValueOnce(Response.json({ output: [{ type: 'function_call', name: 'send_email', call_id: 'c', arguments: '{}' }] }));
+		vi.stubGlobal('fetch', fetchMock);
+		for (const reason of ['did not complete', 'declined', 'invalid']) {
+			await expect(runChat({ system: 's', messages: [] })).rejects.toThrow(reason);
+		}
+		expect(fetchMock).toHaveBeenCalledTimes(3);
 	});
 
 	it('points to Settings for an unknown model and skips Ollama tag listing', async () => {

@@ -11,7 +11,8 @@ import {
 	supportsFallbacks,
 	writerModel
 } from './claude';
-import { aiModel, aiProvider, listAvailableModels, MailAssistantError, runAIChat, upstreamErrorMessage } from './mail-assistant';
+import { aiModel, aiProvider, listAvailableModels, MailAssistantError, runOllamaChat, upstreamErrorMessage } from './mail-assistant';
+import { openaiAgentModel, openaiWriterModel, openaiEffort, openaiResponse } from './openai';
 import { availableProviders, type Effort, type ProviderName } from './settings';
 import { schemasRefused, sendWithStrictFallback } from '$lib/server/agent/runtime';
 import { toolsFor } from '$lib/server/agent/tools';
@@ -29,7 +30,6 @@ export interface AssistantStatus {
 	available: ProviderName[];
 	agentModel: string | null;
 	writerModel: string | null;
-	/** Claude only. */
 	agentEffort: Effort | null;
 }
 
@@ -40,7 +40,9 @@ export function assistantStatus(): AssistantStatus {
 	}
 	const provider = aiProvider();
 	if (!provider) return { provider: null, available, agentModel: null, writerModel: null, agentEffort: null };
-	// OpenAI and Ollama use one model for everything.
+	if (provider === 'openai') {
+		return { provider, available, agentModel: openaiAgentModel(), writerModel: openaiWriterModel(), agentEffort: openaiEffort() };
+	}
 	return { provider, available, agentModel: aiModel(), writerModel: aiModel(), agentEffort: null };
 }
 
@@ -51,7 +53,7 @@ export interface ModelOption {
 
 // OpenAI lists every model it has; only the chat ones belong in the picker.
 const OPENAI_CHAT = /^(gpt-|o\d)/;
-const OPENAI_NOT_CHAT = /(audio|realtime|image|tts|transcribe|embedding|search|moderation)/;
+const OPENAI_NOT_CHAT = /(audio|realtime|image|tts|transcribe|embedding|search|moderation|instruct|chat-latest|deep-research)/;
 
 /** The models a provider offers this key. Asking costs nothing. */
 export async function listModels(provider: ProviderName): Promise<ModelOption[]> {
@@ -68,6 +70,7 @@ export async function listModels(provider: ProviderName): Promise<ModelOption[]>
 	}
 	if (provider === 'openai') {
 		const response = await fetch('https://api.openai.com/v1/models', {
+			redirect: 'error',
 			headers: { Authorization: `Bearer ${env.OPENAI_API_KEY ?? ''}` },
 			signal: AbortSignal.timeout(10_000)
 		});
@@ -177,14 +180,34 @@ async function checkClaude(models: string[]): Promise<string | null> {
 	return probeOnce(`anthropic|${models.join('|')}|${agentEffort()}`, probeClaude);
 }
 
+async function probeOpenAI(): Promise<string | null> {
+	const agent = openaiAgentModel();
+	const writer = openaiWriterModel();
+	for (const role of ['agent', 'writer']) {
+		const model = role === 'agent' ? agent : writer;
+		try {
+			const result = await openaiResponse({
+				model, instructions: PROBE, input: [{ role: 'user', content: PROBE }],
+				effort: role === 'agent' ? openaiEffort() : 'low',
+				tools: role === 'agent' ? toolsFor('chat') : undefined,
+				purpose: 'check', timeout: 30_000
+			});
+			if (result.refused || result.calls.length) return `${model} did not answer the connection check`;
+		} catch (err) {
+			return err instanceof MailAssistantError ? err.message : 'Could not reach OpenAI';
+		}
+	}
+	return null;
+}
+
 /**
- * OpenAI and Ollama: the same small chat request a turn would send, through
+ * Ollama: the same small chat request a turn would send, through
  * the same code, so a key that can list models but not use one, or a model
  * that refuses the request's shape, fails here and not in the first turn.
  */
 async function probeChat(): Promise<string | null> {
 	try {
-		await runAIChat({ system: PROBE, messages: [{ role: 'user', content: PROBE }], temperature: 0 });
+		await runOllamaChat({ system: PROBE, messages: [{ role: 'user', content: PROBE }], temperature: 0 });
 		return null;
 	} catch (err) {
 		return err instanceof MailAssistantError ? err.message : 'Could not reach the assistant';
@@ -195,13 +218,15 @@ export async function checkAssistant(): Promise<{ ok: boolean; error?: string }>
 	const status = assistantStatus();
 	// The fallback takes a turn when the agent model is down, so when the
 	// operator named one it must work too.
-	const claudeModels = [status.agentModel!, status.writerModel!, ...(env.ANTHROPIC_FALLBACK_MODEL ? [fallbackModel()] : [])];
+	const claudeModels = [status.agentModel!, status.writerModel!, ...(status.provider === 'anthropic' && env.ANTHROPIC_FALLBACK_MODEL ? [fallbackModel()] : [])];
 	const error =
 		status.provider === 'anthropic'
 			? await checkClaude(claudeModels)
-			: status.provider === 'openai' || status.provider === 'ollama'
-				? await probeOnce(`${status.provider}|${status.agentModel}`, probeChat)
-				: 'No AI provider is set up';
+			: status.provider === 'openai'
+				? await probeOnce(`openai|${status.agentModel}|${status.writerModel}|${status.agentEffort}`, probeOpenAI)
+				: status.provider === 'ollama'
+					? await probeOnce(`ollama|${status.agentModel}`, probeChat)
+					: 'No AI provider is set up';
 	logEvent(error ? 'warn' : 'info', 'ai', 'check', { provider: status.provider, ...(error ? { error } : {}) });
 	return error ? { ok: false, error } : { ok: true };
 }

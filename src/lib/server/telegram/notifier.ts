@@ -19,7 +19,7 @@ import {
 } from './bot';
 import { markdownToTelegram } from './format';
 import { chatInTelegram, pressAgentButton, startNewConversation } from './chat';
-import { claudeConfigured } from '$lib/server/ai/claude';
+import { agentProvider } from '$lib/server/ai/settings';
 import {
 	claimAlert,
 	claimReminder,
@@ -115,7 +115,7 @@ function emailButtons(userId: string, accountId: string, emailId: string): Inlin
 	});
 	const url = openUrl(emailId);
 	// Zajel drafts the reply in this chat, saved to Drafts, with Send on it.
-	const draft: InlineButton[] = claudeConfigured()
+	const draft: InlineButton[] = agentProvider()
 		? [{ text: 'Draft reply', callback_data: createAgentButton({ userId, accountId, kind: 'draft_reply', ref: emailId }) }]
 		: [];
 	const second = [...draft, ...(url ? [{ text: 'Open', url }] : [])];

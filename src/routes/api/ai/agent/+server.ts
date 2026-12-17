@@ -6,7 +6,7 @@ import {
 	runMailAgent,
 	type MailAgentAction
 } from '$lib/server/ai/mail-agent';
-import { claudeConfigured } from '$lib/server/ai/claude';
+import { agentProvider } from '$lib/server/ai/settings';
 import { runAgentTurn } from '$lib/server/agent/runtime';
 import { pendingView } from '$lib/server/agent/actions';
 import { endTurnJournal, noteTurnProgress, startTurnJournal, takeInterruptedTurns } from '$lib/server/agent/store';
@@ -135,8 +135,9 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	const started = Date.now();
 	const auth = locals.auth;
 
-	// With Claude: the tool-using agent, which can act on the mailbox.
-	if (claudeConfigured() && locals.user && locals.activeAccountId) {
+	const provider = agentProvider();
+	if (provider) {
+		if (!locals.user || !locals.activeAccountId) return json({ error: 'Select a mail account first' }, { status: 403 });
 		const userId = locals.user.id;
 		const accountRowId = locals.activeAccountId;
 		return reply(
@@ -175,16 +176,19 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 						message: result.message,
 						html: renderAgentMarkdown(result.message),
 						done: result.done,
+						taskProposal: result.taskProposal,
 						pending: result.pending.map(pendingView),
 						conversationId,
 						taskProviders: taskAdapterProviders()
 					};
 				} catch (error) {
-					return failure(error, 'anthropic', started);
+					return failure(error, provider, started);
 				}
 			})()
 		);
 	}
+
+	if (aiProvider() !== 'ollama') return json({ error: 'The selected AI provider is unavailable' }, { status: 503 });
 
 	return reply(
 		conversationId,

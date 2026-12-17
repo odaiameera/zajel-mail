@@ -1,19 +1,10 @@
 import { env } from '$env/dynamic/private';
 import { aiSettings, chosenProvider } from './settings';
+import { MailAssistantError } from './error';
+import { openaiWriterModel, runOpenAIWriting } from './openai';
 
+export { MailAssistantError };
 export type MailAssistantAction = 'summarize' | 'answer' | 'draft';
-
-export class MailAssistantError extends Error {
-	constructor(
-		message: string,
-		public status: number,
-		/** Likely to clear on its own (a rate limit, an overload, the network): scheduled jobs retry it without counting it. */
-		public transient = false
-	) {
-		super(message);
-		this.name = 'MailAssistantError';
-	}
-}
 
 /** Default endpoint. Self-hosted Ollama installs override it with OLLAMA_URL. */
 const DEFAULT_AI_URL = 'https://ollama.com';
@@ -32,37 +23,15 @@ const DEFAULT_AI_URL = 'https://ollama.com';
  */
 const DEFAULT_AI_MODEL = 'deepseek-v4-flash:cloud';
 
-const OPENAI_URL = 'https://api.openai.com/v1';
-
-/**
- * OpenAI's model when OPENAI_MODEL is unset: GPT-5.6's balanced tier.
- * `gpt-5.6-luna` is the faster, cheaper one.
- */
-const DEFAULT_OPENAI_MODEL = 'gpt-5.6-terra';
-
 export type AIProvider = 'openai' | 'ollama';
 
-/**
- * The provider chosen in Settings → Assistant when it is OpenAI or Ollama, else
- * the one AI_PROVIDER names, else OpenAI when its key is set, otherwise the
- * Ollama endpoint, if any.
- */
 export function aiProvider(): AIProvider | null {
-	const chosen = chosenProvider();
-	if (chosen === 'openai' || chosen === 'ollama') return chosen;
-	const ollama = !!(env.OLLAMA_API_KEY || env.OLLAMA_URL);
-	if (env.AI_PROVIDER?.trim().toLowerCase() === 'ollama' && ollama) return 'ollama';
-	if (env.OPENAI_API_KEY) return 'openai';
-	return ollama ? 'ollama' : null;
+	const provider = chosenProvider();
+	return provider === 'anthropic' ? null : provider;
 }
 
 export function mailAssistantConfigured(): boolean {
 	return aiProvider() !== null;
-}
-
-/** Endpoint base URL, trailing slashes trimmed. */
-export function aiEndpoint(): string {
-	return aiProvider() === 'openai' ? OPENAI_URL : ollamaEndpoint();
 }
 
 function ollamaEndpoint(): string {
@@ -72,17 +41,12 @@ function ollamaEndpoint(): string {
 /** Model sent with every chat and extraction request. */
 export function aiModel(): string {
 	const chosen = aiSettings();
-	if (aiProvider() === 'openai') return chosen.openaiModel || env.OPENAI_MODEL || DEFAULT_OPENAI_MODEL;
+	if (aiProvider() === 'openai') return openaiWriterModel();
 	return chosen.ollamaModel || env.OLLAMA_MODEL || DEFAULT_AI_MODEL;
 }
 
-function chatPath(): string {
-	return aiProvider() === 'openai' ? '/responses' : '/api/chat';
-}
-
-function authHeader(provider = aiProvider()): Record<string, string> {
-	const key = provider === 'openai' ? env.OPENAI_API_KEY : env.OLLAMA_API_KEY;
-	return key ? { Authorization: `Bearer ${key}` } : {};
+function ollamaHeaders(): Record<string, string> {
+	return env.OLLAMA_API_KEY ? { Authorization: `Bearer ${env.OLLAMA_API_KEY}` } : {};
 }
 
 /**
@@ -112,7 +76,7 @@ export function upstreamErrorMessage(status: number): string {
 export async function listAvailableModels(): Promise<string[]> {
 	try {
 		const response = await fetch(`${ollamaEndpoint()}/api/tags`, {
-			headers: authHeader('ollama'),
+			headers: ollamaHeaders(),
 			signal: AbortSignal.timeout(10_000)
 		});
 		if (!response.ok) return [];
@@ -136,16 +100,15 @@ export async function listAvailableModels(): Promise<string[]> {
  */
 export async function logUpstreamFailure(status: number, detail: string): Promise<void> {
 	console.warn(
-		`[ai] ${aiEndpoint()}${chatPath()} ${status} for model ${aiModel()}: ${detail.slice(0, 300)}`
+		`[ai] ${ollamaEndpoint()}/api/chat ${status} for model ${aiModel()}: ${detail.slice(0, 300)}`
 	);
-	// Listing tags is Ollama's; OpenAI's own error names the missing model.
-	if ((status !== 404 && status !== 410) || aiProvider() === 'openai') return;
+	if (status !== 404 && status !== 410) return;
 
 	const available = await listAvailableModels();
 	console.warn(
 		available.length
-			? `[ai] ${aiEndpoint()} serves: ${available.join(', ')} — choose one in Settings → Assistant`
-			: `[ai] could not list models from ${aiEndpoint()}/api/tags — check OLLAMA_URL and OLLAMA_API_KEY`
+			? `[ai] ${ollamaEndpoint()} serves: ${available.join(', ')} — choose one in Settings → Assistant`
+			: `[ai] could not list models from ${ollamaEndpoint()}/api/tags — check OLLAMA_URL and OLLAMA_API_KEY`
 	);
 }
 
@@ -162,21 +125,6 @@ type AIChatInput = {
 };
 
 function chatBody(input: AIChatInput): Record<string, unknown> {
-	if (aiProvider() === 'openai') {
-		// The Responses API. GPT-5.6 reasons before answering and takes no
-		// temperature; low effort keeps each of Zajel's tool rounds quick.
-		// store: false so OpenAI keeps no copy of the mail it was shown.
-		return {
-			model: aiModel(),
-			instructions: input.system,
-			input: input.messages,
-			reasoning: { effort: 'low' },
-			store: false,
-			...(input.format
-				? { text: { format: { type: 'json_schema', name: 'answer', schema: input.format, strict: false } } }
-				: {})
-		};
-	}
 	return {
 		model: aiModel(),
 		stream: false,
@@ -187,19 +135,6 @@ function chatBody(input: AIChatInput): Record<string, unknown> {
 }
 
 function chatText(data: unknown): string {
-	if (aiProvider() === 'openai') {
-		const response = data as {
-			output_text?: string;
-			output?: { type?: string; content?: { type?: string; text?: string }[] }[];
-		} | null;
-		if (typeof response?.output_text === 'string') return response.output_text;
-		return (response?.output ?? [])
-			.filter((item) => item.type === 'message')
-			.flatMap((item) => item.content ?? [])
-			.filter((part) => part.type === 'output_text')
-			.map((part) => part.text ?? '')
-			.join('');
-	}
 	return (data as { message?: { content?: string } } | null)?.message?.content ?? '';
 }
 
@@ -208,15 +143,21 @@ function chatText(data: unknown): string {
  * extraction: OpenAI's Responses API, or an Ollama-compatible `/api/chat`.
  */
 export async function runAIChat(input: AIChatInput): Promise<string> {
-	if (!mailAssistantConfigured()) {
-		throw new MailAssistantError('The mail assistant is not configured', 501);
-	}
+	const provider = aiProvider();
+	if (!provider) throw new MailAssistantError('The mail assistant is not configured', 501);
+	if (provider === 'openai') return runOpenAIWriting(input);
+	return runOllamaChat(input);
+}
+
+/** Keep all rounds of the legacy proposal flow on Ollama, including after a settings change. */
+export async function runOllamaChat(input: AIChatInput): Promise<string> {
+	if (aiProvider() !== 'ollama') throw new MailAssistantError('The mail assistant is not configured for Ollama', 501);
 
 	let response: Response;
 	try {
-		response = await fetch(`${aiEndpoint()}${chatPath()}`, {
+		response = await fetch(`${ollamaEndpoint()}/api/chat`, {
 			method: 'POST',
-			headers: { 'Content-Type': 'application/json', ...authHeader() },
+			headers: { 'Content-Type': 'application/json', ...ollamaHeaders() },
 			body: JSON.stringify(chatBody(input)),
 			signal: AbortSignal.timeout(60_000)
 		});
@@ -260,8 +201,7 @@ export async function runMailAssistant(
 		bodyText: string;
 		question?: string;
 	},
-	// The route passes the provider-neutral runner (Claude's writer model
-	// when configured); this stays the default for direct callers.
+	// The route passes the provider-neutral writing runner.
 	run: (input: AIChatInput) => Promise<string> = runAIChat
 ): Promise<string> {
 	if (input.action === 'answer' && !input.question?.trim()) {

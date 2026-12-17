@@ -60,13 +60,27 @@ describe('PUT /api/agent/assistant', () => {
 		expect(aiSettings().provider).toBeNull();
 	});
 
-	it('files a model change under the provider actually running, not a stale choice', async () => {
+	it('requires an explicit switch when the chosen provider disappears', async () => {
 		await put({ provider: 'ollama' });
-		// The Ollama endpoint goes away: Claude takes over again.
+		// Removing the endpoint must never reroute mail to Claude.
 		delete env.OLLAMA_URL;
-		const res = await put({ agentModel: 'claude-sonnet-5-5' });
+		expect((await put({ agentModel: 'claude-sonnet-5-5' })).status).toBe(400);
+		const res = await put({ provider: 'anthropic', agentModel: 'claude-sonnet-5-5' });
 		expect(res.status).toBe(200);
 		expect(res.body).toMatchObject({ provider: 'anthropic', agentModel: 'claude-sonnet-5-5' });
+	});
+
+	it('keeps the two OpenAI models and effort independent of Claude across reloads', async () => {
+		env.OPENAI_API_KEY = 'test';
+		const openai = { provider: 'openai', agentModel: 'gpt-5.6-terra', writerModel: 'gpt-4.1', agentEffort: 'high' };
+		expect((await put(openai, false)).status).toBe(403);
+		expect((await put(openai)).body).toMatchObject(openai);
+		expect((await put({ provider: 'anthropic' })).body).toMatchObject({ agentEffort: 'medium', agentModel: 'claude-opus-5-5' });
+		forgetAiSettingsForTests();
+		expect((await put({ provider: 'openai' })).body).toMatchObject(openai);
+		expect((await put({ model: 'gpt-5-mini' })).body).toMatchObject({ agentModel: 'gpt-5-mini', writerModel: 'gpt-5-mini' });
+		expect((await put({ agentEffort: 'invalid' })).status).toBe(400);
+		expect((await put({ agentModel: 'a', model: 'b' })).status).toBe(400);
 	});
 
 	it('refuses model ids that would be path tricks', async () => {

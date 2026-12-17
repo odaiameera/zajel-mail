@@ -4,9 +4,7 @@ import { assistantConfigured, runChat } from './chat';
 
 /**
  * LLM-backed event extraction from unstructured email text, through the
- * shared chat transport: Claude's writer model when ANTHROPIC_API_KEY is
- * set, OpenAI when OPENAI_API_KEY is, otherwise the Ollama endpoint
- * (OLLAMA_URL / OLLAMA_API_KEY / OLLAMA_MODEL). The model must follow
+ * selected provider's writing model. The model must follow
  * JSON-schema output.
  *
  * Structured invitations (text/calendar parts) never go through here —

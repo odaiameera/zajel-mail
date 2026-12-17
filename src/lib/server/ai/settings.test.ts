@@ -21,9 +21,10 @@ import {
 	type AiSettings
 } from './settings';
 import { agentEffort, agentModel, claudeConfigured, writerModel } from './claude';
+import { runChat } from './chat';
 import { aiModel, aiProvider } from './mail-assistant';
 
-const NONE: AiSettings = { provider: null, agentModel: null, writerModel: null, agentEffort: null, openaiModel: null, ollamaModel: null, embedUrl: null, embedModel: null };
+const NONE: AiSettings = { provider: null, agentModel: null, writerModel: null, agentEffort: null, openaiModel: null, openaiWriterModel: null, openaiEffort: null, ollamaModel: null, embedUrl: null, embedModel: null };
 
 beforeAll(() => runMigrations());
 
@@ -41,7 +42,7 @@ describe('AI settings', () => {
 		expect(aiSettings()).toMatchObject({ provider: 'openai', openaiModel: 'gpt-5.6-luna' });
 	});
 
-	it('offers only providers with a key, and ignores a choice whose key is gone', () => {
+	it('disables the assistant when the chosen key disappears', () => {
 		env.ANTHROPIC_API_KEY = 'sk-ant';
 		env.OLLAMA_URL = 'http://ollama:11434';
 		expect(availableProviders()).toEqual(['anthropic', 'ollama']);
@@ -49,6 +50,16 @@ describe('AI settings', () => {
 		expect(chosenProvider()).toBeNull();
 		saveAiSettings({ ...NONE, provider: 'ollama' });
 		expect(chosenProvider()).toBe('ollama');
+	});
+
+	it.each(['openai', 'unknown'])('fails closed with AI_PROVIDER=%s and other keys available', async (provider) => {
+		env.AI_PROVIDER = provider;
+		env.ANTHROPIC_API_KEY = 'test';
+		env.OLLAMA_URL = 'http://ollama:11434';
+		expect(chosenProvider()).toBeNull();
+		expect(claudeConfigured()).toBe(false);
+		expect(aiProvider()).toBeNull();
+		await expect(runChat({ system: 's', messages: [] })).rejects.toThrow('not configured');
 	});
 
 	it('puts a chosen provider ahead of AI_PROVIDER', () => {

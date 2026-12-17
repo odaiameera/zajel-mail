@@ -21,6 +21,8 @@ export interface AiSettings {
 	writerModel: string | null;
 	agentEffort: Effort | null;
 	openaiModel: string | null;
+	openaiWriterModel: string | null;
+	openaiEffort: Effort | null;
 	ollamaModel: string | null;
 	/** Semantic search's Ollama, over EMBED_URL. */
 	embedUrl: string | null;
@@ -34,6 +36,8 @@ const NONE: AiSettings = {
 	writerModel: null,
 	agentEffort: null,
 	openaiModel: null,
+	openaiWriterModel: null,
+	openaiEffort: null,
 	ollamaModel: null,
 	embedUrl: null,
 	embedModel: null
@@ -57,15 +61,18 @@ export function aiSettings(): AiSettings {
 	try {
 		const row = getDb()
 			.prepare(
-				'SELECT provider, agent_model, writer_model, agent_effort, openai_model, ollama_model, embed_url, embed_model FROM ai_settings WHERE id = 1'
+				'SELECT provider, agent_model, writer_model, agent_effort, openai_model, openai_writer_model, openai_effort, ollama_model, embed_url, embed_model FROM ai_settings WHERE id = 1'
 			)
 			.get() as Record<string, string | null> | undefined;
+		if (row?.provider != null && !PROVIDERS.includes(row.provider as ProviderName)) throw new Error('Invalid stored AI provider');
 		cached = {
-			provider: PROVIDERS.includes(row?.provider as ProviderName) ? (row!.provider as ProviderName) : null,
+			provider: (row?.provider as ProviderName | undefined) ?? null,
 			agentModel: row?.agent_model ?? null,
 			writerModel: row?.writer_model ?? null,
 			agentEffort: EFFORTS.includes(row?.agent_effort as Effort) ? (row!.agent_effort as Effort) : null,
 			openaiModel: row?.openai_model ?? null,
+			openaiWriterModel: row?.openai_writer_model ?? null,
+			openaiEffort: EFFORTS.includes(row?.openai_effort as Effort) ? (row!.openai_effort as Effort) : null,
 			ollamaModel: row?.ollama_model ?? null,
 			embedUrl: row?.embed_url ?? null,
 			embedModel: row?.embed_model ?? null
@@ -84,9 +91,9 @@ export function aiSettings(): AiSettings {
 				return aiSettings();
 			}
 		}
-		// Every setting reads as "not chosen" until this is fixed, so say so.
+		// Never route mail using environment defaults after a failed settings read.
 		logEvent('error', 'ai', 'settings_unreadable', errorFields(err));
-		return NONE;
+		throw err;
 	}
 }
 
@@ -109,11 +116,13 @@ export function repairAiSettingsColumns(): string[] {
 export function saveAiSettings(next: AiSettings): void {
 	getDb()
 		.prepare(
-			`INSERT INTO ai_settings (id, provider, agent_model, writer_model, agent_effort, openai_model, ollama_model, embed_url, embed_model, updated_at)
-			 VALUES (1, @provider, @agentModel, @writerModel, @agentEffort, @openaiModel, @ollamaModel, @embedUrl, @embedModel, datetime('now'))
+			`INSERT INTO ai_settings (id, provider, agent_model, writer_model, agent_effort, openai_model, openai_writer_model, openai_effort, ollama_model, embed_url, embed_model, updated_at)
+			 VALUES (1, @provider, @agentModel, @writerModel, @agentEffort, @openaiModel, @openaiWriterModel, @openaiEffort, @ollamaModel, @embedUrl, @embedModel, datetime('now'))
 			 ON CONFLICT(id) DO UPDATE SET
 			   provider = excluded.provider, agent_model = excluded.agent_model, writer_model = excluded.writer_model,
-			   agent_effort = excluded.agent_effort, openai_model = excluded.openai_model, ollama_model = excluded.ollama_model,
+			   agent_effort = excluded.agent_effort, openai_model = excluded.openai_model,
+			   openai_writer_model = excluded.openai_writer_model, openai_effort = excluded.openai_effort,
+			   ollama_model = excluded.ollama_model,
 			   embed_url = excluded.embed_url, embed_model = excluded.embed_model,
 			   updated_at = excluded.updated_at`
 		)
@@ -128,10 +137,17 @@ export function availableProviders(): ProviderName[] {
 	);
 }
 
-/** The chosen provider, if one is chosen and still has its key. */
+/** Only auto-select when neither Settings nor AI_PROVIDER names a provider. */
 export function chosenProvider(): ProviderName | null {
-	const chosen = aiSettings().provider;
-	return chosen && availableProviders().includes(chosen) ? chosen : null;
+	const available = availableProviders();
+	const pick = aiSettings().provider ?? env.AI_PROVIDER?.trim().toLowerCase();
+	if (!pick) return available[0] ?? null;
+	return available.find((provider) => provider === (pick === 'claude' ? 'anthropic' : pick)) ?? null;
+}
+
+export function agentProvider(): 'anthropic' | 'openai' | null {
+	const provider = chosenProvider();
+	return provider === 'ollama' ? null : provider;
 }
 
 /** For tests: drop the cached row, and allow another repair. */

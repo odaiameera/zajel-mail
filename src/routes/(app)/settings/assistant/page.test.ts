@@ -110,8 +110,11 @@ describe('Settings → Assistant', () => {
 		await fireEvent.click(saveButton());
 		expect(await screen.findByText('Saved')).toBeTruthy();
 		expect(writes()).toEqual([{ url: '/api/agent/assistant', method: 'PUT', body: { provider: 'openai' } }]);
-		// One model for everything, under the new provider.
-		expect(await select('Model')).toBeTruthy();
+		expect(await select('Agent model')).toBeTruthy();
+		await fireEvent.change(await select('Writing model'), { target: { value: 'model-a' } });
+		await fireEvent.change(await select('Agent effort'), { target: { value: 'low' } });
+		await fireEvent.click(saveButton());
+		await vi.waitFor(() => expect(writes()[1].body).toEqual({ writerModel: 'model-a', agentEffort: 'low' }));
 		expect(screen.queryByText(/Save to switch/)).toBeNull();
 	});
 

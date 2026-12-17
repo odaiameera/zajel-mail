@@ -41,23 +41,23 @@ export const PUT: RequestHandler = async ({ locals, request }) => {
 		if (!availableProviders().includes(body.provider as ProviderName)) error(400, 'That provider has no key on this server');
 		next.provider = body.provider as ProviderName;
 	}
-	// Model fields belong to the provider in use after this change: the one
-	// just chosen, or else the one actually running, which isn't the stored
-	// choice when that provider has since lost its key.
+	// Keep each provider's model choices independent across switches.
 	const provider = body.provider !== undefined ? next.provider : assistantStatus().provider;
 	if (body.agentModel !== undefined || body.writerModel !== undefined || body.agentEffort !== undefined) {
-		if (provider !== 'anthropic') error(400, 'Only Claude has separate agent and writing models');
-		if (body.agentModel !== undefined) next.agentModel = model('agentModel');
-		if (body.writerModel !== undefined) next.writerModel = model('writerModel');
+		if (provider !== 'anthropic' && provider !== 'openai') error(400, 'Choose Claude or OpenAI for separate models');
+		if (body.model !== undefined) error(400, 'Choose one model or separate model settings');
+		const openai = provider === 'openai';
+		if (body.agentModel !== undefined) next[openai ? 'openaiModel' : 'agentModel'] = model('agentModel');
+		if (body.writerModel !== undefined) next[openai ? 'openaiWriterModel' : 'writerModel'] = model('writerModel');
 		if (body.agentEffort !== undefined) {
 			if (!EFFORTS.includes(body.agentEffort as Effort)) error(400, 'Effort must be low, medium or high');
-			next.agentEffort = body.agentEffort as Effort;
+			next[openai ? 'openaiEffort' : 'agentEffort'] = body.agentEffort as Effort;
 		}
 	}
 	if (body.model !== undefined) {
-		if (provider === 'openai') next.openaiModel = model('model');
+		if (provider === 'openai') next.openaiModel = next.openaiWriterModel = model('model');
 		else if (provider === 'ollama') next.ollamaModel = model('model');
-		else error(400, 'Claude takes agentModel and writerModel');
+		else error(400, 'Choose a provider that accepts model');
 	}
 
 	saveAiSettings(next);

@@ -106,7 +106,8 @@ Choose **Ask Zajel** in the app navigation. Suggestions depend on what you have 
 - **Calendar proposals.** Zajel proposes events, and even deletions, as cards that name the event and date. Nothing changes until you confirm. The card shows the calendar, the time, every invitee and the description that goes out.
 - **Persistent conversations** with history. Answers are rendered in Markdown.
 
-**On Claude, Zajel acts.** With `ANTHROPIC_API_KEY` set, Zajel runs on **Claude Opus 5.5** for the agent and **Claude Haiku 5.5** for writing, with native tool use.
+**Claude and OpenAI share the same agent tools.** Both can look up contacts by name or address on accounts with JMAP Contacts. Lookup is read-only and returns up to ten matches with names, email addresses and phone numbers. When a name is ambiguous, check the recipient on the card before sending.
+
 - **Your own mailbox:** it marks, stars, archives, moves, labels and snoozes mail, saves drafts (to anyone; a draft stays in Drafts until you send it) and sets Telegram reminders. These changes are reversible, happen straight away and are logged. Limits per request:
   - archive or move: 100 messages
   - move to Trash: 30 messages
@@ -127,15 +128,11 @@ Choose **Ask Zajel** in the app navigation. Suggestions depend on what you have 
   - **Cards:** with **Confirm from Telegram** on, an instruction may also prepare up to 5 emails, invitations or deletions per run. They arrive as cards after its report, and nothing goes out until you press. Its drafts arrive the same way.
 - **Choosing the AI:** Settings → Ask Zajel picks the provider, the models and the agent's effort, from the models each provider offers your key. **Check** sends a real request to the provider in use, and checks the fallback model when `ANTHROPIC_FALLBACK_MODEL` is set.
 
-**Only on Claude:** acting on your mailbox, Telegram reminders, and scheduled jobs, which only Zajel can set up (`schedule_job`). Telegram alerts for urgent mail come from Jev and work with any provider.
+**Task proposals** are available in web chat. Zajel prepares a task for **Todoist**, **Linear**, **Notion**, a generic **webhook** or an **MCP-to-HTTP bridge**, and creates it only after you confirm.
 
-**Only on OpenAI and Ollama:** task proposals. Zajel prepares a task for **Todoist**, **Linear**, **Notion**, a generic **webhook** or an **MCP-to-HTTP bridge**, and creates it only after you confirm. The Claude agent has no task tool yet.
+**Ollama** supports questions, writing and proposals through an Ollama-compatible endpoint. The tool-using agent and Telegram chat require Claude or OpenAI. Urgent alerts from Jev work with any provider.
 
-Without an Anthropic key, Zajel answers and proposes but doesn't act. It runs on **OpenAI's GPT-5.6** when `OPENAI_API_KEY` is set:
-- `gpt-5.6-terra` by default, the balanced tier
-- `gpt-5.6-luna` for speed and price
-
-Otherwise it runs on **any Ollama-compatible endpoint**: Ollama Cloud, or a model on your own hardware. Requests to OpenAI are sent with `store: false`, so they aren't stored for later retrieval. OpenAI still keeps API content in its abuse-monitoring logs for up to 30 days by default, unless your organisation has [Zero Data Retention](https://developers.openai.com/api/docs/guides/your-data). If mail must never leave your hardware, use a local Ollama model.
+Requests to OpenAI are sent with `store: false`, so they aren't stored for later retrieval. OpenAI still keeps API content in its abuse-monitoring logs for up to 30 days by default, unless your organisation has [Zero Data Retention](https://developers.openai.com/api/docs/guides/your-data). If mail must never leave your hardware, use a local Ollama model.
 
 ### Connect Claude
 
@@ -299,7 +296,7 @@ Zajel Mail holds the keys to your mail, so security comes first.
 **Assistant permissions**
 
 - Sending mail, changing calendar events, issuing invitations and scheduling an automation require confirmation.
-- The Claude agent can perform reversible mailbox actions immediately, including saving drafts. Review changes in **Settings → Ask Zajel → Activity history**. The separate [MCP connector](#connect-claude) has its own permissions.
+- The Claude and OpenAI agents can perform reversible mailbox actions immediately, including saving drafts. Review changes in **Settings → Ask Zajel → Activity history**. The separate [MCP connector](#connect-claude) has its own permissions.
 
 ### Where your data goes
 
@@ -446,9 +443,9 @@ environment:
 
 ### Setting up Zajel
 
-The assistant is optional. Choose one of these providers. When several keys are set, Claude wins, then OpenAI, then Ollama, unless `AI_PROVIDER` names one (`claude` or `anthropic`, `openai`, `ollama`). A provider chosen in Settings → Ask Zajel wins over both.
+The assistant is optional. Choose one of these providers. When several keys are set, Claude wins, then OpenAI, then Ollama, unless `AI_PROVIDER` names one (`claude` or `anthropic`, `openai`, `ollama`). A provider chosen in Settings → Ask Zajel wins over both. If an explicit selection is unavailable, the assistant stays off until you restore the key or endpoint or choose another provider. A failed request never switches providers. Claude’s existing fallback uses another Anthropic model.
 
-**Claude (the agent that acts):**
+**Claude**
 
 ```yaml
 environment:
@@ -458,14 +455,23 @@ environment:
   # - ANTHROPIC_FAST_MODEL=claude-haiku-5-5
 ```
 
-**OpenAI (GPT-5.6):**
+**OpenAI**
 
 ```yaml
 environment:
-  - OPENAI_API_KEY=<your OpenAI API key>
-  # Optional. Defaults to gpt-5.6-terra; gpt-5.6-luna is faster and cheaper.
-  # - OPENAI_MODEL=gpt-5.6-luna
+  - AI_PROVIDER=openai
+  - OPENAI_API_KEY=${OPENAI_API_KEY}
+  # Optional overrides
+  - OPENAI_AGENT_MODEL=gpt-5.6-terra
+  - OPENAI_WRITER_MODEL=gpt-5.6-luna
+  - OPENAI_REASONING_EFFORT=low
 ```
+
+Keep the key on the server. In **Settings → Ask Zajel**, save OpenAI as the provider, then choose the agent model, writing model and agent effort. **Check** sends two billable test requests without mailbox data. The agent check includes the actual function definitions. The writing check tests the model used for summaries, drafts, digests and event extraction.
+
+Both roles default to `OPENAI_MODEL` or `gpt-5.6-terra`. An existing saved single model carries over to both roles. Saved choices override the environment. The agent supports low (default), medium and high effort on compatible models. Writing uses low effort when available. Choose an agent model that supports [Responses function calling](https://developers.openai.com/api/docs/guides/function-calling).
+
+With `LOG_FILE` enabled, sum **openai_usage** events for per-request costs across agent rounds, writing and checks. The **turn** event summarizes agent rounds separately. Avoid adding both totals together. Input includes [cached reads and writes](https://developers.openai.com/api/docs/guides/prompt-caching), and output includes [reasoning tokens](https://developers.openai.com/api/docs/guides/reasoning). `costUsd` estimates [standard text pricing](https://developers.openai.com/api/docs/pricing) at the returned model’s rate with the default cache lifetime. Missing usage or unlisted rates give a null cost. Use the provider invoice for negotiated rates and actual charges.
 
 **Ollama, in the cloud or on your own hardware:**
 
@@ -478,9 +484,9 @@ environment:
 
 `OLLAMA_MODEL` has to name a tag your endpoint actually serves. Ollama Cloud uses `-cloud` tags; a bare library tag resolves only on a self-hosted endpoint that has pulled it. Settings → Ask Zajel lists the models your endpoint or key offers, and **Check** sends the model a real request.
 
-If a model request fails, the server log has an `[ai]` line with the provider's own explanation. That detail is kept out of the browser on purpose.
+OpenAI errors omit raw response bodies to keep credentials and mail out of logs and the browser.
 
-To let Zajel propose tasks (OpenAI and Ollama), configure any combination of Todoist, Linear, Notion or a generic task adapter (see [Configuration](#configuration)). When more than one is connected, the confirmation card lets you choose.
+To let Zajel propose tasks in web chat, configure any combination of Todoist, Linear, Notion or a generic task adapter (see [Configuration](#configuration)). When more than one is connected, the confirmation card lets you choose.
 
 ---
 
