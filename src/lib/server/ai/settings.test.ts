@@ -21,9 +21,10 @@ import {
 	type AiSettings
 } from './settings';
 import { agentEffort, agentModel, claudeConfigured, writerModel } from './claude';
+import { assistantConfigured, runChat } from './chat';
 import { aiModel, aiProvider } from './mail-assistant';
 
-const NONE: AiSettings = { provider: null, agentModel: null, writerModel: null, agentEffort: null, openaiModel: null, ollamaModel: null, embedUrl: null, embedModel: null };
+const NONE: AiSettings = { provider: null, agentModel: null, writerModel: null, agentEffort: null, openaiModel: null, openaiWriterModel: null, openaiEffort: null, ollamaModel: null, embedUrl: null, embedModel: null };
 
 beforeAll(() => runMigrations());
 
@@ -41,7 +42,7 @@ describe('AI settings', () => {
 		expect(aiSettings()).toMatchObject({ provider: 'openai', openaiModel: 'gpt-5.6-luna' });
 	});
 
-	it('offers only providers with a key, and ignores a choice whose key is gone', () => {
+	it('disables the assistant when the chosen key disappears', () => {
 		env.ANTHROPIC_API_KEY = 'sk-ant';
 		env.OLLAMA_URL = 'http://ollama:11434';
 		expect(availableProviders()).toEqual(['anthropic', 'ollama']);
@@ -49,6 +50,31 @@ describe('AI settings', () => {
 		expect(chosenProvider()).toBeNull();
 		saveAiSettings({ ...NONE, provider: 'ollama' });
 		expect(chosenProvider()).toBe('ollama');
+	});
+
+	it.each(['openai', 'unknown'])('fails closed with AI_PROVIDER=%s and other keys available', async (provider) => {
+		env.AI_PROVIDER = provider;
+		env.ANTHROPIC_API_KEY = 'test';
+		env.OLLAMA_URL = 'http://ollama:11434';
+		expect(chosenProvider()).toBeNull();
+		expect(claudeConfigured()).toBe(false);
+		expect(aiProvider()).toBeNull();
+		await expect(runChat({ system: 's', messages: [] })).rejects.toThrow('not configured');
+	});
+
+	it('disables AI on an unreadable settings row even with a configured fallback', async () => {
+		env.OPENAI_API_KEY = 'test';
+		env.AI_PROVIDER = 'openai';
+		const db = getDb();
+		db.exec("INSERT INTO ai_settings (id, provider) VALUES (1, 'invalid')");
+		forgetAiSettingsForTests();
+		expect(assistantConfigured()).toBe(false);
+		expect(chosenProvider()).toBeNull();
+		await expect(runChat({ system: 's', messages: [] })).rejects.toThrow('not configured');
+		// A settings write must still fail instead of overwriting unreadable values with defaults.
+		expect(aiSettings).toThrow('Invalid stored AI provider');
+		db.exec("UPDATE ai_settings SET provider = 'openai' WHERE id = 1");
+		expect(assistantConfigured()).toBe(true);
 	});
 
 	it('puts a chosen provider ahead of AI_PROVIDER', () => {

@@ -13,7 +13,8 @@ import {
 	parseCreateProposal,
 	type CalendarProposal
 } from './calendar-actions';
-import { runAIChat, type AIChatMessage } from './mail-assistant';
+import { TASK_SCHEMA, parseTaskProposal, type TaskProposal } from './task-proposal';
+import { runOllamaChat, type AIChatMessage } from './mail-assistant';
 import {
 	buildMailFilter,
 	describeMailSearch,
@@ -31,12 +32,7 @@ export type MailAgentAction =
 	| 'propose_task'
 	| 'propose_event';
 
-export interface TaskProposal {
-	title: string;
-	description: string;
-	dueDate: string | null;
-	destination: 'todoist' | 'linear' | 'notion' | null;
-}
+export type { TaskProposal } from './task-proposal';
 
 export interface MailAgentInput {
 	action: MailAgentAction;
@@ -58,17 +54,6 @@ export interface MailAgentResult {
 	/** A calendar change awaiting the user's confirmation. Never applied here. */
 	calendarProposal?: CalendarProposal;
 }
-
-const TASK_SCHEMA = {
-	type: 'object',
-	properties: {
-		title: { type: 'string' },
-		description: { type: 'string' },
-		dueDate: { type: ['string', 'null'] },
-		destination: { type: ['string', 'null'], enum: ['todoist', 'linear', 'notion', null] }
-	},
-	required: ['title', 'description', 'dueDate', 'destination']
-};
 
 export function inferMailAgentAction(
 	requested: MailAgentAction,
@@ -196,30 +181,6 @@ function safeConversation(conversation: AIChatMessage[]): AIChatMessage[] {
 		.map((message) => ({ role: message.role, content: message.content.slice(0, 1500) }));
 }
 
-function parseTaskProposal(content: string): TaskProposal | null {
-	const stripped = content.replace(/```(?:json)?/g, '').trim();
-	const start = stripped.indexOf('{');
-	const end = stripped.lastIndexOf('}');
-	if (start === -1 || end <= start) return null;
-	try {
-		const raw = JSON.parse(stripped.slice(start, end + 1)) as Record<string, unknown>;
-		const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 200) : '';
-		const description =
-			typeof raw.description === 'string' ? raw.description.trim().slice(0, 2000) : '';
-		const due = typeof raw.dueDate === 'string' ? raw.dueDate.trim() : null;
-		const dueDate = due && /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(due)
-			? due
-			: null;
-		const destination =
-			raw.destination === 'todoist' || raw.destination === 'linear' || raw.destination === 'notion'
-				? raw.destination
-				: null;
-		return title ? { title, description, dueDate, destination } : null;
-	} catch {
-		return null;
-	}
-}
-
 /** Format one search's hits compactly enough to fit several rounds of them. */
 function formatSearchResults(spec: MailSearchSpec, emails: Email[], total: number): string {
 	if (!emails.length) return `${describeMailSearch(spec)}\nNo messages matched.`;
@@ -309,7 +270,7 @@ enough. Return done as soon as you can answer; do not search for its own sake.`;
 	for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
 		let call;
 		try {
-			const raw = await runAIChat({
+			const raw = await runOllamaChat({
 				system,
 				messages: [
 					...conversation.slice(-6),
@@ -489,7 +450,7 @@ export async function runMailAgent(
 		.join('\n');
 
 	if (action === 'propose_task') {
-		const content = await runAIChat({
+		const content = await runOllamaChat({
 			system: `${normalSystemPrompt(input.timeZone)}
 Prepare exactly one useful task proposal from the user's request, conversation, and relevant account context.
 Return JSON only. The dueDate must be an ISO date or datetime when the source provides one; otherwise use null. Do not invent a deadline.
@@ -510,7 +471,7 @@ Set destination to todoist, linear, or notion only when the user explicitly name
 
 	if (action === 'propose_event') {
 		const today = localDate(input.todayStartMs, input.timeZone);
-		const content = await runAIChat({
+		const content = await runOllamaChat({
 			system: `${normalSystemPrompt(input.timeZone)}
 Prepare exactly one calendar change from the user's request and the supplied context. Return JSON only.
 Today is ${today.iso} (${today.weekday}). The user's timezone is ${input.timeZone}.
@@ -581,7 +542,7 @@ empty title so the request is refused rather than deleting the wrong event.`,
 			'Summarize the current email, identify requests and deadlines, and state the next action clearly.'
 	};
 
-	const message = await runAIChat({
+	const message = await runOllamaChat({
 		system: normalSystemPrompt(input.timeZone),
 		messages: [
 			...conversation,

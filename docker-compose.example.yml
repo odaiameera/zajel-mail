@@ -43,9 +43,13 @@ services:
       # token here, then link your chat in Settings → Notifications. It
       # sends urgent mail (judged by Jev) and reminders to that one chat.
       # - TELEGRAM_BOT_TOKEN=<token from @BotFather>
-      # OpenAI, when its key is set (OPENAI_MODEL defaults to gpt-5.6-terra):
-      # - OPENAI_API_KEY=sk-...
-      # - OPENAI_MODEL=gpt-5.6-luna
+      # OpenAI supports the same tools, Telegram and automations as Claude.
+      # Use AI_PROVIDER=openai to select it when both keys are present.
+      # - OPENAI_API_KEY=${OPENAI_API_KEY}
+      # - OPENAI_MODEL=gpt-5.6-terra
+      # - OPENAI_AGENT_MODEL=gpt-5.6-terra
+      # - OPENAI_WRITER_MODEL=gpt-5.6-luna
+      # - OPENAI_REASONING_EFFORT=low
       # Otherwise Ollama Cloud or any self-hosted Ollama-compatible endpoint:
       # - OLLAMA_URL=https://ollama.com
       # - OLLAMA_API_KEY=<your ollama cloud api key>

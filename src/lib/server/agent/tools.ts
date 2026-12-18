@@ -1,5 +1,9 @@
+import { TASK_SCHEMA, taskProposal, type TaskProposal } from '$lib/server/ai/task-proposal';
+import { fetchSession } from '$lib/jmap/auth';
+import { queryContacts, resolveContactsAccount } from '$lib/jmap/contacts';
+import { contactDisplayName, contactEmails, contactPhones } from '$lib/contacts/model';
 import type { JMAPClient } from '$lib/jmap/client';
-import type { AuthState, Email, Mailbox } from '$lib/jmap/types';
+import type { AuthState, ContactCard, Email, Mailbox } from '$lib/jmap/types';
 import { getEmailDetail, searchEmails, updateEmailMailboxes } from '$lib/jmap/email';
 import { getMailboxes } from '$lib/jmap/mailbox';
 import { canMoveInto, mailboxKind } from '$lib/mailboxes';
@@ -41,6 +45,7 @@ import { addReminder, getLink } from '$lib/server/telegram/store';
  */
 
 export interface ToolContext {
+	provider?: 'anthropic' | 'openai';
 	auth: AuthState;
 	client: JMAPClient;
 	userId: string;
@@ -59,6 +64,7 @@ export interface ToolContext {
 }
 
 export interface ToolResult {
+	taskProposal?: TaskProposal;
 	/** What the model is told. */
 	content: string;
 	isError?: boolean;
@@ -578,7 +584,57 @@ const sendEmail: AgentTool = {
 	}
 };
 
+// The existing web-only task card has its own confirmation endpoint. This
+// tool just formats the proposal and has no access to the external adapters.
+const proposeTask: AgentTool = {
+	name: 'propose_task',
+	tier: 'read',
+	description: 'Prepare one task for review on a card. Never claim it was created. Use null for an unspecified dueDate (ISO) or destination.',
+	input_schema: TASK_SCHEMA,
+	async run(_ctx, input) {
+		const proposal = taskProposal(input);
+		if (!proposal) return { content: 'A task title is required.', isError: true };
+		return { content: 'Waiting for the user to confirm the task. Nothing has been created.', taskProposal: proposal };
+	}
+};
+
+const MAX_CONTACTS = 10;
+const MAX_CONTACT_PAGES = 5;
+
+const searchContacts: AgentTool = {
+	name: 'search_contacts',
+	tier: 'read',
+	description: 'Look up a person by name or address in this account’s contacts. Ask which person when ambiguous. Never guess a recipient.',
+	input_schema: schema({ query: { type: 'string' } }),
+	async run(ctx, input) {
+		const query = str(input.query, 150);
+		if (!query) return { content: 'Give a name or address to look up.', isError: true };
+		const { accountId } = resolveContactsAccount(await fetchSession(ctx.auth));
+		const contacts = new Map<string, ContactCard>();
+		let position = 0;
+		let total = 0;
+		// Lists consume positions in JMAP even though queryContacts filters them out.
+		for (let i = 0; i < MAX_CONTACT_PAGES; i++) {
+			const page = await queryContacts(ctx.client, accountId, query, MAX_CONTACTS, position);
+			for (const card of page.contacts) contacts.set(card.id, card);
+			position += page.fetched;
+			total = page.total;
+			if (position >= total || !page.fetched || contacts.size >= MAX_CONTACTS) break;
+		}
+		const matches = [...contacts.values()].slice(0, MAX_CONTACTS).map((card, i) => fence('contact', String(i + 1), JSON.stringify({
+			name: contactDisplayName(card).slice(0, 150),
+			emails: contactEmails(card).slice(0, 3).map((email) => email.address.slice(0, 254)),
+			phones: contactPhones(card).slice(0, 3).map((phone) => phone.number.slice(0, 60))
+		})));
+		if (position < total || contacts.size > MAX_CONTACTS) {
+			matches.unshift('Partial contact results. Ask for a more specific name or address before choosing a recipient.');
+		}
+		return { content: matches.join('\n') || 'No contacts found.' };
+	}
+};
+
 export const AGENT_TOOLS: AgentTool[] = [
+	searchContacts,
 	searchMail,
 	readEmail,
 	listFolders,
@@ -599,14 +655,14 @@ export const AGENT_TOOLS: AgentTool[] = [
 ];
 
 /**
- * Tools allowed for a source. Chat has them all. Telegram has them all but
+ * Web chat alone can show a task proposal. Telegram also excludes
  * schedule_job, which is set up in the web app (it needs a fresh re-check).
  * A job gets outward tools only when `outward` says its cards can reach the
  * user (Telegram, with buttons), and only a job can stay quiet. Whatever the
  * source, an outward tool only ever prepares a card.
  */
 export function toolsFor(source: AgentSource, opts: { outward?: boolean } = {}): AgentTool[] {
-	if (source === 'chat') return AGENT_TOOLS;
+	if (source === 'chat') return [...AGENT_TOOLS, proposeTask];
 	const notJobs = AGENT_TOOLS.filter((t) => t.name !== 'schedule_job');
 	if (source === 'telegram') return notJobs;
 	return [...(opts.outward ? notJobs : AGENT_TOOLS.filter((t) => t.tier !== 'outward')), stayQuiet];

@@ -99,7 +99,7 @@ Settings that store values nothing reads, copy that promises features that do no
 
 Changes that remove code and make the next fix cheaper. Each should be its own pull request with no behaviour change.
 
-- One agent stack. The OpenAI/Ollama path (`ai/mail-agent.ts`, `mail-search.ts`, `calendar-actions.ts`, `/api/ai/calendar`, `/api/ai/tasks`, the rail's proposal cards) is about 1,200 lines that duplicate the Claude runtime and carry most of the open AI findings. Either put OpenAI behind a provider adapter in `agent/runtime.ts` or declare the non-Claude path answer-only and delete it.
+- [x] OpenAI and Claude use the shared tool runtime in `agent/runtime.ts`. Ollama keeps the proposal flow.
 - One preference API. `/api/preferences/*` validates per key; `/api/user-state/settings` writes the same row unvalidated. Fold page size into the first and delete the second.
 - One popover. Six menus each carry their own open, close, position and keyboard code; one `Popover` primitive (anchor, align, portal, Escape, outside click) removes about 300 lines and fixes the menus that lack Escape.
 - Split `ComposerShell.svelte` (draft lifecycle, attachments, formatting toolbar, send-later menu, editor setup) and `EmailDetail.svelte` (verification-code card, assistant panel, unsubscribe, spam verdict, body frame).
@@ -109,6 +109,6 @@ Changes that remove code and make the next fix cheaper. Each should be its own p
 
 ## Phase 5: features
 
-- Task proposals on Claude (Todoist, Linear, Notion, webhook): the README promises them and they only work on OpenAI/Ollama.
-- Provider parity, or an honest matrix in the README of which abilities each provider has.
+- [x] Claude and OpenAI can prepare task proposals in web chat.
+- [x] Claude and OpenAI share agent capabilities. The [guide](guide.md#zajel-the-ai-agent) covers Ollama’s capabilities.
 - Then the product roadmap in the README: IMAP and POP3 with Gmail first, Tasks and Notes on a local store, the shared canvas.

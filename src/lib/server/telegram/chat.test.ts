@@ -14,9 +14,9 @@ const mocks = vi.hoisted(() => ({
 	decidePendingAction: vi.fn(),
 	sendSavedDraft: vi.fn(),
 	cancelScheduledSend: vi.fn(),
-	claude: true
+	openai: true
 }));
-vi.mock('$env/dynamic/private', () => ({ env: { ORIGIN: 'https://mail.example.test' } }));
+vi.mock('$env/dynamic/private', () => ({ env: { ORIGIN: 'https://mail.example.test', get OPENAI_API_KEY() { return mocks.openai ? 'test' : undefined; } } }));
 vi.mock('./bot', async (importOriginal) => ({
 	...(await importOriginal<typeof import('./bot')>()),
 	telegramConfigured: () => true,
@@ -25,7 +25,6 @@ vi.mock('./bot', async (importOriginal) => ({
 	answerCallback: mocks.answerCallback,
 	clearButtons: mocks.clearButtons
 }));
-vi.mock('$lib/server/ai/claude', () => ({ claudeConfigured: () => mocks.claude }));
 vi.mock('$lib/server/agent/runtime', () => ({ runAgentTurn: mocks.runAgentTurn }));
 vi.mock('$lib/server/agent/compose', () => ({ sendSavedDraft: mocks.sendSavedDraft }));
 vi.mock('$lib/server/scheduled-send', () => ({ cancelScheduledSend: mocks.cancelScheduledSend }));
@@ -86,7 +85,7 @@ beforeAll(() => {
 beforeEach(() => {
 	vi.clearAllMocks();
 	resetChatState();
-	mocks.claude = true;
+	mocks.openai = true;
 	getDb().exec('DELETE FROM telegram_links; DELETE FROM telegram_agent_buttons; DELETE FROM agent_actions; DELETE FROM ai_messages; DELETE FROM ai_conversations; DELETE FROM telegram_outbox;');
 	linkChatWithCode(createLinkCode('user-1', Date.now(), 'Asia/Amman'), String(CHAT), 'me');
 	mocks.runAgentTurn.mockResolvedValue(turnResult());
@@ -147,8 +146,8 @@ describe('a message typed in the chat', () => {
 		expect(turnRunning(conversation)).toBe(false);
 	});
 
-	it('says so when the agent isn’t on Claude', async () => {
-		mocks.claude = false;
+	it('says so when the agent has no supported provider', async () => {
+		mocks.openai = false;
 		await chatInTelegram(link(), 'Hi');
 		expect(mocks.runAgentTurn).not.toHaveBeenCalled();
 		expect(texts()[0]).toContain('needs Claude');

@@ -1,14 +1,14 @@
 import { claudeConfigured, runClaudeWriting } from './claude';
-import { mailAssistantConfigured, runAIChat, type AIChatMessage } from './mail-assistant';
+import { runAIChat, type AIChatMessage } from './mail-assistant';
+import { chosenProvider } from './settings';
 
 /**
- * One way in for every AI call that isn't the tool-using agent: Claude's
- * writer model when an Anthropic key is set, otherwise OpenAI or Ollama as
- * before.
+ * One way in for every AI call that isn't the tool-using agent: the
+ * selected provider's writing model.
  */
 
 export function assistantConfigured(): boolean {
-	return claudeConfigured() || mailAssistantConfigured();
+	return chosenProvider() !== null;
 }
 
 export function runChat(input: {

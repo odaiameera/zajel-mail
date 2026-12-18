@@ -5,10 +5,10 @@ vi.mock('$lib/jmap/auth', () => ({ createClient: vi.fn() }));
 vi.mock('$lib/jmap/email', () => ({ getEmailDetail: vi.fn() }));
 vi.mock('$lib/jmap/mailbox', () => ({ getMailboxes: vi.fn() }));
 vi.mock('$lib/server/calendar/service', () => ({ getEventsInRange: vi.fn() }));
-vi.mock('./mail-assistant', () => ({ runAIChat: vi.fn() }));
+vi.mock('./mail-assistant', () => ({ runOllamaChat: vi.fn() }));
 
 import type { AuthState } from '$lib/jmap/types';
-import { runAIChat } from './mail-assistant';
+import { runOllamaChat } from './mail-assistant';
 import { inferMailAgentAction, runMailAgent } from './mail-agent';
 
 describe('inferMailAgentAction', () => {
@@ -56,17 +56,17 @@ describe("today's date in the prompts", () => {
 	}
 
 	function systemPrompts(): string[] {
-		return vi.mocked(runAIChat).mock.calls.map(([options]) => options.system ?? '');
+		return vi.mocked(runOllamaChat).mock.calls.map(([options]) => options.system ?? '');
 	}
 
 	it('gives the retrieval loop the local date, not the UTC one', async () => {
-		vi.mocked(runAIChat).mockReset().mockResolvedValue('{"tool":"done"}');
+		vi.mocked(runOllamaChat).mockReset().mockResolvedValue('{"tool":"done"}');
 		await runMailAgent({ accountId: 'a' } as AuthState, 'me@example.com', ammanInput('Who wrote to me?'));
 		expect(systemPrompts()[0]).toContain('Today is 2026-11-01 (Sunday) in timezone Asia/Amman.');
 	});
 
 	it('gives the event proposal the local date, not the UTC one', async () => {
-		vi.mocked(runAIChat).mockReset().mockResolvedValue('{"tool":"done"}');
+		vi.mocked(runOllamaChat).mockReset().mockResolvedValue('{"tool":"done"}');
 		await runMailAgent(
 			{ accountId: 'a' } as AuthState,
 			'me@example.com',

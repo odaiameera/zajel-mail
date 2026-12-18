@@ -1,5 +1,5 @@
 import { env } from '$env/dynamic/private';
-import { aiSettings } from '$lib/server/ai/settings';
+import { readableAiSettings } from '$lib/server/ai/settings';
 
 /**
  * Text embeddings from an Ollama endpoint on the operator's own server.
@@ -20,7 +20,8 @@ export interface EmbedSettings {
 
 /** Settings → Assistant first, then the environment, then the built-in model. */
 export function embedSettings(): EmbedSettings | null {
-	const chosen = aiSettings();
+	const chosen = readableAiSettings();
+	if (!chosen) return null;
 	const url = (chosen.embedUrl || env.EMBED_URL)?.trim().replace(/\/+$/, '');
 	if (!url) return null;
 	return { url, model: chosen.embedModel || env.EMBED_MODEL?.trim() || DEFAULT_EMBED_MODEL };

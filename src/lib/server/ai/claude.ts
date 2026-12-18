@@ -24,11 +24,7 @@ export const DEFAULT_WRITER_MODEL = 'claude-haiku-5-5';
 export const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
 export function claudeConfigured(): boolean {
-	if (!env.ANTHROPIC_API_KEY) return false;
-	const chosen = chosenProvider();
-	if (chosen) return chosen === 'anthropic';
-	const pick = env.AI_PROVIDER?.trim().toLowerCase();
-	return !pick || pick === 'anthropic' || pick === 'claude';
+	return chosenProvider() === 'anthropic';
 }
 
 export function agentModel(): string {

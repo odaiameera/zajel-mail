@@ -277,6 +277,7 @@ function buildOldDatabase(o: Opened, { beforeStage1 = false } = {}): void {
 	if (beforeStage1) db.prepare(`DELETE FROM _migrations WHERE name LIKE 'data/%'`).run();
 
 	db.exec(`
+		INSERT INTO ai_settings (id, provider, openai_model) VALUES (1, 'openai', 'gpt-5.6-luna');
 		INSERT INTO app_user (id, email, password_hash) VALUES ('u1', 'login@example.test', 'scrypt-hash');
 		INSERT INTO mail_accounts (id, user_id, email, server_url, jmap_account_id, secret_enc, display_name, sort_order) VALUES
 			('${A}', 'u1', '${OWNER}', 'https://mail.example.test', 'jmap-a', 'iv.tag.secret', 'Owner', 0),
@@ -471,8 +472,14 @@ describe('upgrading the owner’s database (stages 1 and 2 done) in one start', 
 
 	it('says, before it starts, which database it is upgrading and what is to run', () => {
 		expect(announced).toEqual([
-			`[migrate] Upgrading the database at ${process.env.DATABASE_PATH}: 7 migrations and 2 one-time steps to apply`
+			`[migrate] Upgrading the database at ${process.env.DATABASE_PATH}: 8 migrations and 2 one-time steps to apply`
 		]);
+	});
+
+	it('preserves the OpenAI choice for both roles', () => {
+		expect(o.db.prepare('SELECT provider, openai_model, openai_writer_model, openai_effort FROM ai_settings').get()).toEqual({
+			provider: 'openai', openai_model: 'gpt-5.6-luna', openai_writer_model: 'gpt-5.6-luna', openai_effort: null
+		});
 	});
 
 	it('brings every rule, colour, place and setting across, and drops only what nothing uses', () => {
@@ -530,7 +537,7 @@ describe('upgrading from before stage 1 in one start', () => {
 	it('runs the three rule steps in order and ends in the same shape', () => {
 		expectUpgraded(o);
 		expect(announced).toEqual([
-			`[migrate] Upgrading the database at ${process.env.DATABASE_PATH}: 7 migrations and 4 one-time steps to apply`
+			`[migrate] Upgrading the database at ${process.env.DATABASE_PATH}: 8 migrations and 4 one-time steps to apply`
 		]);
 	});
 

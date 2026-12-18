@@ -52,7 +52,7 @@ Install Zajel as a web app. Open a message full screen, read Arabic and English 
 
 *“Which messages still need a reply?”* &nbsp; *“What’s on my calendar tomorrow?”*
 
-Connect **Claude**, **OpenAI** or **Ollama** for summaries and drafts. With Claude, Zajel can also file, label and snooze mail. Those actions can take effect immediately. Sending a reply or changing a calendar event requires confirmation.
+Connect **Claude**, **OpenAI** or **Ollama** for summaries and drafts. With Claude or OpenAI, Zajel can also search contacts, file, label and snooze mail, chat on Telegram and run scheduled jobs. Those actions can take effect immediately. Sending a reply or changing a calendar event requires confirmation.
 
 [Assistant setup](docs/guide.md#setting-up-zajel) &nbsp; · &nbsp; [Claude via MCP](docs/guide.md#connect-claude) &nbsp; · &nbsp; [Automatic sorting with Jev](docs/guide.md#jev-an-inbox-that-sorts-itself)
 
@@ -126,9 +126,11 @@ Start with the [Compose example](docker-compose.example.yml) or [development env
 | `ANTHROPIC_API_KEY` | AI only | Runs Zajel on Claude, as an agent that acts on your mailbox. |
 | `ANTHROPIC_MODEL`, `ANTHROPIC_FAST_MODEL` | No | The agent and writing models. Default to Claude Opus 5.5 and Claude Haiku 5.5. Settings → Ask Zajel can override them. |
 | `ANTHROPIC_FALLBACK_MODEL` | No | Takes a turn when the agent model is rate-limited. Defaults to Claude Sonnet 5.5. Settings → Ask Zajel → Check tests it when set. |
-| `AI_PROVIDER` | No | `claude` (or `anthropic`), `openai` or `ollama`, when more than one key is set. Otherwise Claude wins, then OpenAI. Settings → Ask Zajel overrides it. |
+| `AI_PROVIDER` | No | `claude` (or `anthropic`), `openai` or `ollama`, when more than one key is set. Settings → Ask Zajel takes precedence. An unavailable selection disables AI. Without a selection the order is Claude, OpenAI, Ollama. |
 | `OPENAI_API_KEY` | AI only | Runs Zajel and event extraction on OpenAI. |
-| `OPENAI_MODEL` | No | OpenAI model. Defaults to `gpt-5.6-terra`. |
+| `OPENAI_MODEL` | No | Shared default for both roles. Defaults to `gpt-5.6-terra`. |
+| `OPENAI_AGENT_MODEL`, `OPENAI_WRITER_MODEL` | No | Override the shared default for native tool calls and writing respectively. Settings → Ask Zajel takes precedence. |
+| `OPENAI_REASONING_EFFORT` | No | Agent reasoning on supported models. Choose `low` (default), `medium` or `high`. |
 | `OLLAMA_URL` | AI only | Ollama-compatible endpoint. |
 | `OLLAMA_API_KEY` | AI only | Bearer token, when the endpoint requires one. |
 | `OLLAMA_MODEL` | AI only | Model tag the endpoint serves. Settings → Ask Zajel lists them. |

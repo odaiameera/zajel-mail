@@ -6,10 +6,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 process.env.DATABASE_PATH = join(mkdtempSync(join(tmpdir(), 'ameera-agent-route-')), 'test.db');
 
 const mocks = vi.hoisted(() => ({ runAgentTurn: vi.fn() }));
-vi.mock('$lib/server/ai/claude', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/server/ai/claude')>()),
-	claudeConfigured: () => true
-}));
+const env = vi.hoisted(() => ({ OPENAI_API_KEY: 'test', ANTHROPIC_API_KEY: 'test', AI_PROVIDER: 'openai' }));
+vi.mock('$env/dynamic/private', () => ({ env }));
 vi.mock('$lib/server/agent/runtime', () => ({ runAgentTurn: mocks.runAgentTurn }));
 
 import { getDb } from '$lib/server/db/index';
@@ -57,7 +55,8 @@ beforeEach(() => {
 	vi.clearAllMocks();
 });
 
-describe('POST /api/ai/agent', () => {
+describe.each(['anthropic', 'openai'])('POST /api/ai/agent with %s', (provider) => {
+	beforeEach(() => { env.AI_PROVIDER = provider; });
 	it('names the session in a header before the reply, and keeps the turn', async () => {
 		mocks.runAgentTurn.mockResolvedValue(result({ message: 'Marked it read.' }));
 		const response = await ask('Mark the newsletter read');

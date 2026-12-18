@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/private';
 import type { AuthState } from '$lib/jmap/types';
 import { authStateForAccount, getAccount, listAccounts, type MailAccountRow } from '$lib/server/auth/accounts';
-import { claudeConfigured } from '$lib/server/ai/claude';
+import { agentProvider } from '$lib/server/ai/settings';
 import { localDate } from '$lib/server/ai/mail-agent';
 import { MailAssistantError } from '$lib/server/ai/mail-assistant';
 import { decidePendingAction, pendingView, STEP_UP_KINDS, type PendingView } from '$lib/server/agent/actions';
@@ -171,8 +171,8 @@ export function startNewConversation(link: TelegramLink): void {
 export async function chatInTelegram(link: TelegramLink, text: string, opts: { replyTo?: number; accountId?: string } = {}): Promise<boolean> {
 	const { chatId, userId } = link;
 	try {
-		if (!claudeConfigured()) {
-			await say(chatId, 'Chatting with Zajel here needs Claude as the AI provider (Settings → Assistant).', opts.replyTo);
+		if (!agentProvider()) {
+			await say(chatId, 'Chatting with Zajel here needs Claude or OpenAI as the AI provider (Settings → Assistant).', opts.replyTo);
 			return false;
 		}
 		if (running.has(userId)) {

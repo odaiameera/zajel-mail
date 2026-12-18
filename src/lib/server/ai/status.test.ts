@@ -161,11 +161,21 @@ describe('checking OpenAI and Ollama', () => {
 
 	it('sends OpenAI a small real chat request, the way a turn would', async () => {
 		env.OPENAI_API_KEY = 'sk-test';
-		fetchMock.mockResolvedValue(new Response(JSON.stringify({ output_text: 'OK' }), { status: 200 }));
+		env.OPENAI_WRITER_MODEL = 'gpt-4.1-mini';
+		env.OPENAI_REASONING_EFFORT = 'high';
+		fetchMock.mockImplementation(async () => Response.json({ output_text: 'OK' }));
 		expect(await checkAssistant()).toEqual({ ok: true });
 		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
 		expect(String(url)).toBe('https://api.openai.com/v1/responses');
-		expect(JSON.parse(String(init.body))).toMatchObject({ model: 'gpt-5.6-terra', store: false });
+		const body = JSON.parse(String(init.body));
+		expect(body).toMatchObject({ model: 'gpt-5.6-terra', store: false, reasoning: { effort: 'high' } });
+		expect(body.tools).toContainEqual(expect.objectContaining({ type: 'function', name: 'schedule_job' }));
+		const writer = JSON.parse(fetchMock.mock.calls[1][1].body);
+		expect(writer.model).toBe('gpt-4.1-mini');
+		expect(writer).not.toHaveProperty('tools');
+		expect(writer).not.toHaveProperty('reasoning');
+		await checkAssistant();
+		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 
 	it('reports what the chat request failed with', async () => {

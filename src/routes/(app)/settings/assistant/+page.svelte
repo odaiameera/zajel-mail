@@ -74,11 +74,11 @@
 				// A new provider is saved on its own. Its models are only known
 				// (and offered) once it is the one in use.
 				body = { provider: changed.provider };
-			} else if (all.provider === 'anthropic') {
-				body = { ...changed };
+			} else if (all.provider === 'ollama') {
+				// Ollama uses one model for everything, sent as `model`.
+				body = { expectedProvider: all.provider, model: all.agentModel };
 			} else {
-				// OpenAI and Ollama use one model for everything, sent as `model`.
-				body = changed.agentModel !== undefined ? { model: changed.agentModel } : {};
+				body = { expectedProvider: all.provider, ...changed };
 			}
 			const data = (await sendJson('/api/agent/assistant', body, { method: 'PUT', stepUp: true })) as Assistant;
 			const providerChanged = data.provider !== assistant?.provider;
@@ -108,15 +108,13 @@
 		const res = await fetch('/api/agent');
 		if (!res.ok) return;
 		const data = await res.json();
-		const providerChanged = data.assistant?.provider !== assistant?.provider;
-		assistant = data.assistant;
-		// The pickers are filled once. This also runs after every job change,
-		// and must not put back a choice that is waiting for Save.
+		// A job refresh must not mix a different provider's models into this draft.
 		if (!seeded) {
 			seeded = true;
+			assistant = data.assistant;
 			draft.seed(choiceOf(assistant));
+			if (assistant?.provider) void loadModels(assistant.provider);
 		}
-		if (providerChanged && assistant?.provider) void loadModels(assistant.provider);
 		paused = data.paused;
 		jobs = data.jobs;
 		activity = data.activity;
@@ -221,7 +219,7 @@
 			</SettingRow>
 			<!-- The model rows are for the provider in use; a provider picked but
 			     not yet saved has none to show (see pickProvider). -->
-			{#if providerSaved && draft.baseline.provider === 'anthropic'}
+			{#if providerSaved && (draft.baseline.provider === 'anthropic' || draft.baseline.provider === 'openai')}
 				<SettingRow title="Agent model">
 					{#snippet control()}
 						<Select ariaLabel="Agent model" value={draft.value.agentModel} options={modelOptions(draft.baseline.agentModel)} onchange={(next) => (draft.value.agentModel = next)} />
@@ -232,7 +230,7 @@
 						<Select ariaLabel="Writing model" value={draft.value.writerModel} options={modelOptions(draft.baseline.writerModel)} onchange={(next) => (draft.value.writerModel = next)} />
 					{/snippet}
 				</SettingRow>
-				<SettingRow title="Agent effort">
+				<SettingRow title="Agent effort" description={draft.baseline.provider === 'openai' ? 'Applies to models with configurable reasoning. Writing uses low effort when supported.' : undefined}>
 					{#snippet control()}
 						<Select ariaLabel="Agent effort" value={draft.value.agentEffort} options={EFFORTS} onchange={(next) => (draft.value.agentEffort = next)} />
 					{/snippet}

@@ -67,7 +67,7 @@ describe('Settings → Assistant', () => {
 		await fireEvent.click(saveButton());
 		expect(await screen.findByText('Saved')).toBeTruthy();
 		expect(writes()).toEqual([
-			{ url: '/api/agent/assistant', method: 'PUT', body: { agentModel: 'model-b', agentEffort: 'high' } }
+			{ url: '/api/agent/assistant', method: 'PUT', body: { expectedProvider: 'anthropic', agentModel: 'model-b', agentEffort: 'high' } }
 		]);
 		expect(barSave()).toBeNull();
 	});
@@ -110,9 +110,22 @@ describe('Settings → Assistant', () => {
 		await fireEvent.click(saveButton());
 		expect(await screen.findByText('Saved')).toBeTruthy();
 		expect(writes()).toEqual([{ url: '/api/agent/assistant', method: 'PUT', body: { provider: 'openai' } }]);
-		// One model for everything, under the new provider.
-		expect(await select('Model')).toBeTruthy();
+		expect(await select('Agent model')).toBeTruthy();
+		await fireEvent.change(await select('Writing model'), { target: { value: 'model-a' } });
+		await fireEvent.change(await select('Agent effort'), { target: { value: 'low' } });
+		await fireEvent.click(saveButton());
+		await vi.waitFor(() => expect(writes()[1].body).toEqual({ expectedProvider: 'openai', writerModel: 'model-a', agentEffort: 'low' }));
 		expect(screen.queryByText(/Save to switch/)).toBeNull();
+	});
+
+	it('scopes a single-model edit to Ollama', async () => {
+		assistant = { provider: 'ollama', available: ['ollama'], agentModel: 'model-a', writerModel: 'model-a', agentEffort: null };
+		open();
+		const model = await select('Model');
+		await vi.waitFor(() => expect(model.options).toHaveLength(2));
+		await fireEvent.change(model, { target: { value: 'model-b' } });
+		await fireEvent.click(saveButton());
+		expect(writes()[0].body).toEqual({ expectedProvider: 'ollama', model: 'model-b' });
 	});
 
 	it('goes back to the provider in use, and its models, on Discard', async () => {
