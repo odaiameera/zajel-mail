@@ -1,5 +1,6 @@
 import { claudeConfigured, runClaudeWriting } from './claude';
-import { mailAssistantConfigured, runAIChat, type AIChatMessage } from './mail-assistant';
+import { runAIChat, type AIChatMessage } from './mail-assistant';
+import { chosenProvider } from './settings';
 
 /**
  * One way in for every AI call that isn't the tool-using agent: the
@@ -7,7 +8,7 @@ import { mailAssistantConfigured, runAIChat, type AIChatMessage } from './mail-a
  */
 
 export function assistantConfigured(): boolean {
-	return claudeConfigured() || mailAssistantConfigured();
+	return chosenProvider() !== null;
 }
 
 export function runChat(input: {

@@ -137,10 +137,22 @@ export function availableProviders(): ProviderName[] {
 	);
 }
 
+/** Optional features stay off on a read error. Edits still require the full row from aiSettings(). */
+export function readableAiSettings(): AiSettings | null {
+	try {
+		return aiSettings();
+	} catch {
+		// aiSettings logs the failure. Leave the cache empty so the next read can recover.
+		return null;
+	}
+}
+
 /** Only auto-select when neither Settings nor AI_PROVIDER names a provider. */
 export function chosenProvider(): ProviderName | null {
+	const settings = readableAiSettings();
+	if (!settings) return null;
 	const available = availableProviders();
-	const pick = aiSettings().provider ?? env.AI_PROVIDER?.trim().toLowerCase();
+	const pick = settings.provider ?? env.AI_PROVIDER?.trim().toLowerCase();
 	if (!pick) return available[0] ?? null;
 	return available.find((provider) => provider === (pick === 'claude' ? 'anthropic' : pick)) ?? null;
 }

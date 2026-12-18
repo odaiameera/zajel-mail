@@ -74,11 +74,11 @@
 				// A new provider is saved on its own. Its models are only known
 				// (and offered) once it is the one in use.
 				body = { provider: changed.provider };
-			} else if (all.provider === 'anthropic' || all.provider === 'openai') {
-				body = { ...changed };
-			} else {
+			} else if (all.provider === 'ollama') {
 				// Ollama uses one model for everything, sent as `model`.
-				body = changed.agentModel !== undefined ? { model: changed.agentModel } : {};
+				body = { expectedProvider: all.provider, model: all.agentModel };
+			} else {
+				body = { expectedProvider: all.provider, ...changed };
 			}
 			const data = (await sendJson('/api/agent/assistant', body, { method: 'PUT', stepUp: true })) as Assistant;
 			const providerChanged = data.provider !== assistant?.provider;
@@ -108,15 +108,13 @@
 		const res = await fetch('/api/agent');
 		if (!res.ok) return;
 		const data = await res.json();
-		const providerChanged = data.assistant?.provider !== assistant?.provider;
-		assistant = data.assistant;
-		// The pickers are filled once. This also runs after every job change,
-		// and must not put back a choice that is waiting for Save.
+		// A job refresh must not mix a different provider's models into this draft.
 		if (!seeded) {
 			seeded = true;
+			assistant = data.assistant;
 			draft.seed(choiceOf(assistant));
+			if (assistant?.provider) void loadModels(assistant.provider);
 		}
-		if (providerChanged && assistant?.provider) void loadModels(assistant.provider);
 		paused = data.paused;
 		jobs = data.jobs;
 		activity = data.activity;

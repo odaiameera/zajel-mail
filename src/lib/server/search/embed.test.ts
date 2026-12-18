@@ -41,6 +41,12 @@ describe('embedSettings', () => {
 		saveAiSettings({ ...aiSettings(), embedUrl: 'http://ollama:11434' });
 		expect(embedSettings()).toEqual({ url: 'http://ollama:11434', model: DEFAULT_EMBED_MODEL });
 	});
+
+	it('keeps keyword search available without falling back to EMBED_URL on a settings failure', () => {
+		env.EMBED_URL = 'http://ollama:11434';
+		getDb().exec("INSERT INTO ai_settings (id, provider) VALUES (1, 'invalid')");
+		expect(embedSettings()).toBeNull();
+	});
 });
 
 describe('cleanEmbedUrl', () => {

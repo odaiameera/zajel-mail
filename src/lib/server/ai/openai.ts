@@ -19,8 +19,14 @@ export function openaiEffort(): Effort {
 	return aiSettings().openaiEffort ?? EFFORTS.find((effort) => effort === env.OPENAI_REASONING_EFFORT) ?? 'low';
 }
 
+function usesReasoning(model: string): boolean {
+	return /^(gpt-[56](?:[.-]|$)|o[134](?:-|$))/.test(model) && !model.includes('-chat');
+}
+
 function supportsEffort(model: string): boolean {
-	return /^(gpt-[56](?:[.-]|$)|o[134](?:-|$))/.test(model) && !/(?:-chat|-pro|^o1-mini|^o1-preview)/.test(model);
+	// Pro models still need encrypted reasoning for tool rounds, even when
+	// they don't accept the full range of effort levels offered in Settings.
+	return usesReasoning(model) && !/(?:-pro|^o1-mini|^o1-preview)/.test(model);
 }
 
 interface OutputItem {
@@ -66,7 +72,7 @@ export async function openaiResponse(request: Request) {
 	if (!env.OPENAI_API_KEY) throw new MailAssistantError('OpenAI is not configured', 503);
 	const body = {
 		model, instructions, input, store: false,
-		...(tools && supportsEffort(model) ? { include: ['reasoning.encrypted_content'] } : {}),
+		...(tools && usesReasoning(model) ? { include: ['reasoning.encrypted_content'] } : {}),
 		max_output_tokens: purpose === 'check' ? 1024 : 16000,
 		...(supportsEffort(model) ? { reasoning: { effort } } : {}),
 		...(tools ? {

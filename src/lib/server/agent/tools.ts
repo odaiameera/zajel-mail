@@ -3,7 +3,7 @@ import { fetchSession } from '$lib/jmap/auth';
 import { queryContacts, resolveContactsAccount } from '$lib/jmap/contacts';
 import { contactDisplayName, contactEmails, contactPhones } from '$lib/contacts/model';
 import type { JMAPClient } from '$lib/jmap/client';
-import type { AuthState, Email, Mailbox } from '$lib/jmap/types';
+import type { AuthState, ContactCard, Email, Mailbox } from '$lib/jmap/types';
 import { getEmailDetail, searchEmails, updateEmailMailboxes } from '$lib/jmap/email';
 import { getMailboxes } from '$lib/jmap/mailbox';
 import { canMoveInto, mailboxKind } from '$lib/mailboxes';
@@ -598,6 +598,9 @@ const proposeTask: AgentTool = {
 	}
 };
 
+const MAX_CONTACTS = 10;
+const MAX_CONTACT_PAGES = 5;
+
 const searchContacts: AgentTool = {
 	name: 'search_contacts',
 	tier: 'read',
@@ -607,12 +610,25 @@ const searchContacts: AgentTool = {
 		const query = str(input.query, 150);
 		if (!query) return { content: 'Give a name or address to look up.', isError: true };
 		const { accountId } = resolveContactsAccount(await fetchSession(ctx.auth));
-		const { contacts } = await queryContacts(ctx.client, accountId, query, 10);
-		const matches = contacts.slice(0, 10).map((card, i) => fence('contact', String(i + 1), JSON.stringify({
+		const contacts = new Map<string, ContactCard>();
+		let position = 0;
+		let total = 0;
+		// Lists consume positions in JMAP even though queryContacts filters them out.
+		for (let i = 0; i < MAX_CONTACT_PAGES; i++) {
+			const page = await queryContacts(ctx.client, accountId, query, MAX_CONTACTS, position);
+			for (const card of page.contacts) contacts.set(card.id, card);
+			position += page.fetched;
+			total = page.total;
+			if (position >= total || !page.fetched || contacts.size >= MAX_CONTACTS) break;
+		}
+		const matches = [...contacts.values()].slice(0, MAX_CONTACTS).map((card, i) => fence('contact', String(i + 1), JSON.stringify({
 			name: contactDisplayName(card).slice(0, 150),
 			emails: contactEmails(card).slice(0, 3).map((email) => email.address.slice(0, 254)),
 			phones: contactPhones(card).slice(0, 3).map((phone) => phone.number.slice(0, 60))
 		})));
+		if (position < total || contacts.size > MAX_CONTACTS) {
+			matches.unshift('Partial contact results. Ask for a more specific name or address before choosing a recipient.');
+		}
 		return { content: matches.join('\n') || 'No contacts found.' };
 	}
 };

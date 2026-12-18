@@ -56,6 +56,7 @@ vi.mock('$lib/server/mail-pipeline/hold', async (orig) => ({
 
 import { getDb } from '$lib/server/db/index';
 import { runMigrations } from '$lib/server/db/migrate';
+import { forgetAiSettingsForTests } from '$lib/server/ai/settings';
 import { forgetInboxHolds } from '$lib/server/mail-pipeline/hold';
 import { setMailboxMeta } from '$lib/server/db/queries/mailbox-meta';
 import { INBOX_HOLD_MS } from '$lib/inbox-hold';
@@ -87,6 +88,19 @@ beforeEach(() => {
 	state.requests = [];
 	state.mailboxGate = null;
 	forgetInboxHolds();
+});
+
+it('loads the mailbox with AI disabled when the saved provider is invalid', async () => {
+	getDb().exec("INSERT INTO ai_settings (id, provider) VALUES (1, 'invalid')");
+	forgetAiSettingsForTests();
+	try {
+		const data = await run();
+		expect(data).toMatchObject({ aiEnabled: false });
+		expect(unread(data)).toEqual({ in1: 5, mb1: 3 });
+	} finally {
+		getDb().exec('DELETE FROM ai_settings');
+		forgetAiSettingsForTests();
+	}
 });
 
 describe('the layout and the Inbox hold', () => {

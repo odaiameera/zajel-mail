@@ -21,7 +21,7 @@ import {
 	type AiSettings
 } from './settings';
 import { agentEffort, agentModel, claudeConfigured, writerModel } from './claude';
-import { runChat } from './chat';
+import { assistantConfigured, runChat } from './chat';
 import { aiModel, aiProvider } from './mail-assistant';
 
 const NONE: AiSettings = { provider: null, agentModel: null, writerModel: null, agentEffort: null, openaiModel: null, openaiWriterModel: null, openaiEffort: null, ollamaModel: null, embedUrl: null, embedModel: null };
@@ -60,6 +60,21 @@ describe('AI settings', () => {
 		expect(claudeConfigured()).toBe(false);
 		expect(aiProvider()).toBeNull();
 		await expect(runChat({ system: 's', messages: [] })).rejects.toThrow('not configured');
+	});
+
+	it('disables AI on an unreadable settings row even with a configured fallback', async () => {
+		env.OPENAI_API_KEY = 'test';
+		env.AI_PROVIDER = 'openai';
+		const db = getDb();
+		db.exec("INSERT INTO ai_settings (id, provider) VALUES (1, 'invalid')");
+		forgetAiSettingsForTests();
+		expect(assistantConfigured()).toBe(false);
+		expect(chosenProvider()).toBeNull();
+		await expect(runChat({ system: 's', messages: [] })).rejects.toThrow('not configured');
+		// A settings write must still fail instead of overwriting unreadable values with defaults.
+		expect(aiSettings).toThrow('Invalid stored AI provider');
+		db.exec("UPDATE ai_settings SET provider = 'openai' WHERE id = 1");
+		expect(assistantConfigured()).toBe(true);
 	});
 
 	it('puts a chosen provider ahead of AI_PROVIDER', () => {
